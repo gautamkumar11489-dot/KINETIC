@@ -35,9 +35,6 @@ jobs:
           fi
           chmod +x setup.sh
           ./setup.sh
-          sed -i 's/attachSpringPress(/attachSpringFeedback(/g' app/src/main/java/com/kinetic/browser/MainActivity.kt
-          sed -i 's/perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>/perms: List<GeckoSession.PermissionDelegate.ContentPermission>/g' app/src/main/java/com/kinetic/browser/MainActivity.kt
-          sed -i '/destroyAgentSession/,/hideKeyboard/s/GeckoEngineHolder.clearStorageIfInitialized()/GeckoEngineHolder.clearCacheIfInitialized()/' app/src/main/java/com/kinetic/browser/MainActivity.kt
 
       - name: Build Release APK
         run: gradle assembleRelease --no-daemon --stacktrace
@@ -58,15 +55,15 @@ jobs:
       - name: Upload APK Artifact (Instant Backup)
         uses: actions/upload-artifact@v4
         with:
-          name: KINETIC-v2.2.0-Build-${{ github.run_number }}
+          name: KINETIC-v2.4.0-Build-${{ github.run_number }}
           path: KINETIC.apk
 
       - name: Publish KINETIC.apk to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v2.2.0-build-${{ github.run_number }}"
+          TAG="v2.4.0-build-${{ github.run_number }}"
           gh release create "$TAG" KINETIC.apk \
-            --title "KINETIC v2.2.0 (Build ${{ github.run_number }})" \
-            --notes "Automated KINETIC v2.2.0 Three Experiences release build (com.kinetic.browser) — Normal Mode, 2-Section Reel Mode, Zero-Trace Agent Mode, and persistent PiP/Background Audio fix." \
+            --title "KINETIC v2.4.0 (Build ${{ github.run_number }})" \
+            --notes "Automated KINETIC v2.4.0 release build (com.kinetic.browser) — DynamicAnimation spring physics, 3-theme live engine (Ultraviolet Obsidian, AMOLED Stealth, Electric Volt), styled BottomSheets, Reel Mode Zen/Speed controls, and keyless + Gemini 2.5 Flash Agent Mode." \
             --latest
