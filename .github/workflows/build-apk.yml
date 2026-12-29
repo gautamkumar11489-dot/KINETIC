@@ -30,6 +30,9 @@ jobs:
 
       - name: Generate KINETIC Android Project
         run: |
+          if [ -f "Setup.sh" ] && [ ! -f "setup.sh" ]; then
+            mv Setup.sh setup.sh
+          fi
           chmod +x setup.sh
           ./setup.sh
 
@@ -49,15 +52,18 @@ jobs:
           cp "$APK_PATH" KINETIC.apk
           ls -lh KINETIC.apk
 
-      - name: Publish KINETIC.apk to GitHub Releases
-        uses: softprops/action-gh-release@v2
+      - name: Upload APK Artifact (Instant Backup)
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: v1.0.0-build-${{ github.run_number }}
-          name: KINETIC v1.0.0 (Build ${{ github.run_number }})
-          body: |
-            Automated KINETIC Milestone 1 release build (`com.kinetic.browser`).
-            - Dual-Engine Core: ⚡ Turbo Chromium WebView + 🛡️ Lazy-Loaded Shield GeckoView (`133.0.+`)
-            - Zero-Telemetry Privacy: Tracking parameter stripper + 1-Tap Burn wipe
-            - 120Hz One-Handed UI in Deep Carbon (`#0A0A0C`) & Electric Volt (`#D4FF00`)
-          files: KINETIC.apk
-          make_latest: true
+          name: KINETIC-v2.0.2-Build-${{ github.run_number }}
+          path: KINETIC.apk
+
+      - name: Publish KINETIC.apk to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v2.0.2-build-${{ github.run_number }}"
+          gh release create "$TAG" KINETIC.apk \
+            --title "KINETIC v2.0.2 (Build ${{ github.run_number }})" \
+            --notes "Automated KINETIC v2.0.2 Ultraviolet release build (com.kinetic.browser) — Dual-Engine Core (Turbo Chromium + Shield GeckoView 133), Isolated Private Mode, Background YouTube Shield, and 120Hz Ultraviolet UI." \
+            --latest
