@@ -9503,7 +9503,7 @@ class MainActivity : AppCompatActivity() {
         )
         val targetX = segW * targetIndex
         var completed = false
-        val spring = SpringAnimation(indicator, DynamicAnimation.TRANSLATION_X, targetX).apply {
+        val slideAnim = SpringAnimation(indicator, DynamicAnimation.TRANSLATION_X, targetX).apply {
             spring.stiffness = SpringForce.STIFFNESS_MEDIUM
             spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
             addEndListener { _, canceled, _, _ ->
@@ -9513,7 +9513,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        spring.start()
+        slideAnim.start()
     }
 
     private fun playHomeEntranceChoreography() {
