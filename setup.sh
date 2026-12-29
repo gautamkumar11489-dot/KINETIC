@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v2.0.4 (com.kinetic.browser, Build 8) Ultraviolet project..."
+echo "Initializing KINETIC Browser v2.1.0 (com.kinetic.browser, Build 9) Ultraviolet project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
@@ -55,7 +55,7 @@ android.nonTransitiveRClass=true
 EOF
 
 # =============================================================================
-# 2. App Module Gradle Configuration (v2.0.4 / versionCode 8)
+# 2. App Module Gradle Configuration (v2.1.0 / versionCode 9)
 # =============================================================================
 cat << 'EOF' > app/build.gradle
 plugins {
@@ -71,8 +71,8 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 8
-        versionName "2.0.4"
+        versionCode 9
+        versionName "2.1.0"
 
         ndk {
             abiFilters "arm64-v8a"
@@ -128,6 +128,7 @@ dependencies {
     implementation 'androidx.activity:activity-ktx:1.9.0'
     implementation 'androidx.webkit:webkit:1.11.0'
     implementation 'androidx.media:media:1.7.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'org.mozilla.geckoview:geckoview-arm64-v8a:133.0.20241209150345'
 }
 EOF
@@ -157,6 +158,7 @@ cat << 'EOF' > app/src/main/AndroidManifest.xml
     <application
         android:name=".KineticApplication"
         android:allowBackup="false"
+        android:enableOnBackInvokedCallback="false"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -1330,6 +1332,70 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
             </LinearLayout>
         </LinearLayout>
 
+        <!-- URL Quick-Action Bar (appears when urlInput gains focus) -->
+        <LinearLayout
+            android:id="@+id/urlQuickActionsBar"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="@color/canvas_obsidian"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/chipCopyUrl"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_url_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Copy URL"
+                android:textColor="@color/ice_white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/chipPasteGo"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_shield_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Paste &amp; Go"
+                android:textColor="@color/ice_white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/chipShareUrl"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_url_pill"
+                android:clickable="true"
+                android:focusable="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="Share"
+                android:textColor="@color/ice_white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <!-- Inline Find-in-Page Bar -->
         <LinearLayout
             android:id="@+id/findInPageBar"
@@ -1408,12 +1474,18 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
             android:layout_weight="1"
             android:background="@color/canvas_obsidian">
 
-            <FrameLayout
-                android:id="@+id/engineHost"
+            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+                android:id="@+id/swipeRefreshLayout"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@color/canvas_obsidian"
-                android:visibility="gone" />
+                android:visibility="gone">
+
+                <FrameLayout
+                    android:id="@+id/engineHost"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/canvas_obsidian" />
+            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             <!-- Ultraviolet Home Screen (kinetic://home) -->
             <ScrollView
@@ -1710,6 +1782,16 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                 android:src="@drawable/ic_kinetic_logo" />
         </FrameLayout>
     </FrameLayout>
+
+    <!-- Fullscreen Video Overlay (Landscape / Vertical Video) -->
+    <FrameLayout
+        android:id="@+id/fullscreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone" />
 </FrameLayout>
 EOF
 
@@ -2277,6 +2359,58 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/menuReload"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Reload"
+                android:src="@drawable/ic_refresh" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Reload Page"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuReaderMode"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Reader Mode"
+                android:src="@drawable/ic_night_mode" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Reader Mode"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/menuFindInPage"
             android:layout_width="match_parent"
             android:layout_height="46dp"
@@ -2393,7 +2527,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Version 2.0.4  •  Build 8"
+                    android:text="Version 2.1.0  •  Build 9"
                     android:textColor="@color/muted_lavender"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -2713,12 +2847,360 @@ cat << 'EOF' > app/src/main/res/layout/dialog_settings.xml
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
                     android:text="Ultraviolet"
                     android:textColor="@color/ultraviolet_glow"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Browsing &amp; Media"
+                android:textColor="@color/muted_lavender"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_ultraviolet"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <LinearLayout
+                    android:id="@+id/settingSearchEngineRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Search Engine"
+                        android:src="@drawable/ic_find" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Search Engine"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/settingSearchEngineValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Google"
+                        android:textColor="@color/ultraviolet_glow"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rim_border" />
+
+                <LinearLayout
+                    android:id="@+id/settingDefaultEngineRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Default Engine"
+                        android:src="@drawable/ic_bolt" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Default Engine"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/settingDefaultEngineValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Turbo Chromium"
+                        android:textColor="@color/electric_azure"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rim_border" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Auto PiP"
+                        android:src="@drawable/ic_play" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Auto Picture-in-Picture"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchAutoPip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Clear Browsing Data"
+                android:textColor="@color/muted_lavender"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_ultraviolet"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <LinearLayout
+                    android:id="@+id/settingClearCacheRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Clear Cache"
+                        android:src="@drawable/ic_trash" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Clear HTTP Cache"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rim_border" />
+
+                <LinearLayout
+                    android:id="@+id/settingClearCookiesRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Clear Cookies"
+                        android:src="@drawable/ic_trash" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Clear Cookies"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rim_border" />
+
+                <LinearLayout
+                    android:id="@+id/settingClearHistoryRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Clear History"
+                        android:src="@drawable/ic_history" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Clear History"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
+    </ScrollView>
+</LinearLayout>
+EOF
+
+cat << 'EOF' > app/src/main/res/layout/dialog_manager_screen.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas_obsidian"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp">
+
+        <ImageView
+            android:id="@+id/managerBackBtn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:clickable="true"
+            android:contentDescription="Back"
+            android:focusable="true"
+            android:padding="8dp"
+            android:src="@drawable/ic_arrow_back" />
+
+        <TextView
+            android:id="@+id/managerTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-black"
+            android:text="History"
+            android:textColor="@color/ice_white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/managerActionBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_shield_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Clear All"
+            android:textColor="@color/ice_white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_url_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="Search"
+            android:src="@drawable/ic_find" />
+
+        <EditText
+            android:id="@+id/managerSearchInput"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:fontFamily="sans-serif-medium"
+            android:hint="Filter items..."
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:singleLine="true"
+            android:textColor="@color/ice_white"
+            android:textColorHint="@color/muted_lavender"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/managerEmptyText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="48dp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:text="Nothing here yet."
+        android:textColor="@color/muted_lavender"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout
+            android:id="@+id/managerListContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
     </ScrollView>
 </LinearLayout>
 EOF
@@ -2815,7 +3297,7 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "2.0.4",
+  "version": "2.1.0",
   "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
@@ -2936,6 +3418,14 @@ cat << 'EOF' > app/src/main/assets/shield/background.js
             } catch (e) {}
           });
         });
+      } else if (msg.type === "reader") {
+        browser.tabs.query({ active: true }).then(function (tabs) {
+          tabs.forEach(function (t) {
+            try {
+              browser.tabs.sendMessage(t.id, { type: "reader" });
+            } catch (e) {}
+          });
+        });
       }
     });
   } catch (e) {}
@@ -2982,10 +3472,62 @@ cat << 'EOF' > app/src/main/assets/shield/pip_bridge.js
     } catch (e) {}
   }
 
+  function toggleReaderOverlay() {
+    if (window !== window.top) return;
+    var id = "kinetic-reader-overlay";
+    var existing = document.getElementById(id);
+    if (existing) {
+      existing.remove();
+      return;
+    }
+    try {
+      var title = document.title || location.hostname;
+      var root = document.querySelector("article, main, [role='main']") || document.body;
+      var nodes = root ? root.querySelectorAll("h1, h2, h3, p, li, blockquote") : [];
+      var parts = [];
+      for (var i = 0; i < nodes.length; i++) {
+        var text = (nodes[i].innerText || "").trim();
+        if (text.length >= 28 || nodes[i].tagName === "H1" || nodes[i].tagName === "H2") {
+          parts.push({ tag: nodes[i].tagName, text: text });
+        }
+      }
+      var ov = document.createElement("div");
+      ov.id = id;
+      ov.style.cssText = "position:fixed;inset:0;z-index:2147483647;background:#06050C;color:#F5F3FF;overflow-y:auto;padding:24px 20px 80px;font-family:-apple-system,Roboto,sans-serif;line-height:1.72;";
+      var closeBtn = document.createElement("button");
+      closeBtn.textContent = "Exit Reader";
+      closeBtn.style.cssText = "position:sticky;top:0;float:right;background:#9D4EDD;color:#F5F3FF;border:none;border-radius:18px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer;";
+      closeBtn.onclick = function () { ov.remove(); };
+      ov.appendChild(closeBtn);
+      var h = document.createElement("h1");
+      h.textContent = title;
+      h.style.cssText = "font-size:24px;line-height:1.3;margin:8px 0 18px;color:#F5F3FF;clear:both;";
+      ov.appendChild(h);
+      if (parts.length === 0) {
+        var pEmpty = document.createElement("p");
+        pEmpty.textContent = "No readable article text detected on this page.";
+        pEmpty.style.cssText = "color:#988EB3;font-size:15px;";
+        ov.appendChild(pEmpty);
+      } else {
+        for (var j = 0; j < parts.length; j++) {
+          var el = document.createElement(parts[j].tag === "H2" ? "h2" : "p");
+          el.textContent = parts[j].text;
+          el.style.cssText = parts[j].tag === "H2"
+            ? "font-size:19px;margin:20px 0 10px;color:#D946EF;"
+            : "font-size:16px;margin:0 0 14px;color:#F5F3FF;";
+          ov.appendChild(el);
+        }
+      }
+      document.documentElement.appendChild(ov);
+    } catch (e) {}
+  }
+
   try {
     browser.runtime.onMessage.addListener(function (msg) {
       if (msg && msg.type === "pip") {
         applyPipStyle(!!msg.active);
+      } else if (msg && msg.type === "reader") {
+        toggleReaderOverlay();
       }
     });
   } catch (e) {}
@@ -3358,6 +3900,18 @@ class KineticStore(context: Context) {
         get() = prefs.getBoolean("pref_night_mode", true)
         set(value) = prefs.edit().putBoolean("pref_night_mode", value).apply()
 
+    var searchEngine: String
+        get() = prefs.getString("pref_search_engine", "google") ?: "google"
+        set(value) = prefs.edit().putString("pref_search_engine", value).apply()
+
+    var defaultEngine: String
+        get() = prefs.getString("pref_default_engine", "turbo") ?: "turbo"
+        set(value) = prefs.edit().putString("pref_default_engine", value).apply()
+
+    var autoPipEnabled: Boolean
+        get() = prefs.getBoolean("pref_auto_pip", true)
+        set(value) = prefs.edit().putBoolean("pref_auto_pip", value).apply()
+
     fun getBookmarks(): List<SavedEntry> = readList("data_bookmarks")
 
     fun addBookmark(title: String, url: String) {
@@ -3379,8 +3933,16 @@ class KineticStore(context: Context) {
         writeList("data_history", current.take(150))
     }
 
+    fun removeHistory(url: String) {
+        writeList("data_history", getHistory().filterNot { it.url == url })
+    }
+
     fun clearHistory() {
         prefs.edit().remove("data_history").apply()
+    }
+
+    fun clearBookmarks() {
+        prefs.edit().remove("data_bookmarks").apply()
     }
 
     fun getDownloads(): List<SavedEntry> = readList("data_downloads")
@@ -3389,6 +3951,14 @@ class KineticStore(context: Context) {
         val current = getDownloads().toMutableList()
         current.add(0, SavedEntry(fileName, url))
         writeList("data_downloads", current.take(60))
+    }
+
+    fun removeDownload(url: String, timestamp: Long) {
+        writeList("data_downloads", getDownloads().filterNot { it.url == url && it.timestamp == timestamp })
+    }
+
+    fun clearDownloads() {
+        prefs.edit().remove("data_downloads").apply()
     }
 
     fun getCustomShortcuts(): List<SavedEntry> = readList("data_shortcuts")
@@ -3471,7 +4041,11 @@ object UrlSanitizer {
         "^(localhost|[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+)(:\\d{1,5})?(/.*)?$"
     )
 
-    fun normalizeInput(rawInput: String, httpsFirst: Boolean = true): String {
+    fun normalizeInput(
+        rawInput: String,
+        httpsFirst: Boolean = true,
+        searchEngine: String = "google"
+    ): String {
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty() || trimmed.equals(HOME_URL, ignoreCase = true)) {
             return HOME_URL
@@ -3486,7 +4060,13 @@ object UrlSanitizer {
             return sanitize("https://$trimmed", httpsFirst)
         }
 
-        return "https://www.google.com/search?q=${Uri.encode(trimmed)}"
+        val encoded = Uri.encode(trimmed)
+        return when (searchEngine.lowercase(Locale.US)) {
+            "brave" -> "https://search.brave.com/search?q=$encoded"
+            "duckduckgo" -> "https://duckduckgo.com/?q=$encoded"
+            "startpage" -> "https://www.startpage.com/sp/search?query=$encoded"
+            else -> "https://www.google.com/search?q=$encoded"
+        }
     }
 
     fun sanitize(url: String, httpsFirst: Boolean = true): String {
@@ -3933,6 +4513,25 @@ object GeckoEngineHolder {
         }
     }
 
+    fun toggleReaderMode() {
+        try {
+            shieldPort?.postMessage(
+                JSONObject().apply {
+                    put("type", "reader")
+                }
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    fun clearCacheIfInitialized() {
+        runtime?.storageController?.clearData(StorageController.ClearFlags.ALL_CACHES)
+    }
+
+    fun clearCookiesIfInitialized() {
+        runtime?.storageController?.clearData(StorageController.ClearFlags.COOKIES)
+    }
+
     fun clearStorageIfInitialized() {
         runtime?.storageController?.clearData(StorageController.ClearFlags.ALL)
     }
@@ -4262,7 +4861,7 @@ class MediaPlaybackService : Service() {
 }
 EOF
 
-# MainActivity.kt — Complete v2.0.4 Ultraviolet + YouTube Focus Fix & Swipe Tab Navigation
+# MainActivity.kt — Complete v2.1.0 Ultraviolet + Fullscreen Video, Managers, Context Menu & Speed
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MainActivity.kt
 package com.kinetic.browser
 
@@ -4275,9 +4874,11 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.net.http.SslError
@@ -4318,9 +4919,15 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import android.text.Editable
+import android.text.TextWatcher
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -4334,6 +4941,10 @@ import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
 import java.io.ByteArrayInputStream
+import java.net.InetAddress
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -4352,6 +4963,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var urlBlockedCount: TextView
     private lateinit var urlReloadBtn: ImageView
     private lateinit var urlOverflowBtn: ImageView
+    private lateinit var urlQuickActionsBar: LinearLayout
+    private lateinit var chipCopyUrl: TextView
+    private lateinit var chipPasteGo: TextView
+    private lateinit var chipShareUrl: TextView
 
     private lateinit var findInPageBar: LinearLayout
     private lateinit var findInput: EditText
@@ -4361,7 +4976,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var pageProgressBar: ProgressBar
     private lateinit var viewportContainer: FrameLayout
+    private lateinit var swipeRefreshLayout: SwipeRefreshLayout
     private lateinit var engineHost: FrameLayout
+    private lateinit var fullscreenContainer: FrameLayout
     private lateinit var homeScreen: ScrollView
     private lateinit var homeSearchInput: EditText
     private lateinit var homeSearchGoBtn: FrameLayout
@@ -4381,7 +4998,16 @@ class MainActivity : AppCompatActivity() {
 
     @Volatile
     private var isMediaPlaying: Boolean = false
+    @Volatile
+    private var activeVideoIsPortrait: Boolean = false
     private var activeGeckoMediaSession: MediaSession? = null
+    private var customView: View? = null
+    private var customViewCallback: WebChromeClient.CustomViewCallback? = null
+    private var isGeckoFullscreen: Boolean = false
+    private var geckoScrollY: Int = 0
+
+    private val isFullscreenVideo: Boolean
+        get() = customView != null || isGeckoFullscreen
     private data class PendingDownload(
         val url: String,
         val userAgent: String?,
@@ -4420,9 +5046,28 @@ class MainActivity : AppCompatActivity() {
         setupMediaServiceCommands()
         requestNotificationPermissionIfNeeded()
 
+        tabManager.activeTab.engineType = getDefaultEngineType()
+        prewarmSpeedDialDns()
         handleIncomingIntent(intent)
         renderActiveTab(animateDirection = 0)
         checkPreviousCrashLog()
+    }
+
+    private fun getDefaultEngineType(): EngineType =
+        if (store.defaultEngine == "shield") EngineType.SHIELD_GECKO else EngineType.TURBO_CHROMIUM
+
+    private fun prewarmSpeedDialDns() {
+        Thread {
+            listOf("m.youtube.com", "www.google.com", "www.instagram.com").forEach { host ->
+                try {
+                    InetAddress.getByName(host)
+                } catch (_: Exception) {
+                }
+            }
+        }.apply {
+            isDaemon = true
+            start()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -4527,6 +5172,10 @@ class MainActivity : AppCompatActivity() {
         urlBlockedCount = findViewById(R.id.urlBlockedCount)
         urlReloadBtn = findViewById(R.id.urlReloadBtn)
         urlOverflowBtn = findViewById(R.id.urlOverflowBtn)
+        urlQuickActionsBar = findViewById(R.id.urlQuickActionsBar)
+        chipCopyUrl = findViewById(R.id.chipCopyUrl)
+        chipPasteGo = findViewById(R.id.chipPasteGo)
+        chipShareUrl = findViewById(R.id.chipShareUrl)
 
         findInPageBar = findViewById(R.id.findInPageBar)
         findInput = findViewById(R.id.findInput)
@@ -4536,7 +5185,28 @@ class MainActivity : AppCompatActivity() {
 
         pageProgressBar = findViewById(R.id.pageProgressBar)
         viewportContainer = findViewById(R.id.viewportContainer)
+        swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout)
         engineHost = findViewById(R.id.engineHost)
+        fullscreenContainer = findViewById(R.id.fullscreenContainer)
+
+        swipeRefreshLayout.setColorSchemeColors(
+            ContextCompat.getColor(this, R.color.ultraviolet_glow),
+            ContextCompat.getColor(this, R.color.electric_azure)
+        )
+        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(
+            ContextCompat.getColor(this, R.color.elevated_card)
+        )
+        swipeRefreshLayout.setOnChildScrollUpCallback { _, _ ->
+            val tab = tabManager.activeTab
+            when (tab.engineType) {
+                EngineType.TURBO_CHROMIUM -> (webViews[tab.id]?.scrollY ?: 0) > 0
+                EngineType.SHIELD_GECKO -> geckoScrollY > 0
+            }
+        }
+        swipeRefreshLayout.setOnRefreshListener {
+            reloadActiveTab()
+            swipeRefreshLayout.postDelayed({ swipeRefreshLayout.isRefreshing = false }, 1200L)
+        }
         homeScreen = findViewById(R.id.homeScreen)
         homeSearchInput = findViewById(R.id.homeSearchInput)
         homeSearchGoBtn = findViewById(R.id.homeSearchGoBtn)
@@ -4720,7 +5390,7 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton("Add") { _, _ ->
                 val rawUrl = urlField.text.toString().trim()
                 if (rawUrl.isNotEmpty()) {
-                    val normalized = UrlSanitizer.normalizeInput(rawUrl, store.httpsFirst)
+                    val normalized = UrlSanitizer.normalizeInput(rawUrl, store.httpsFirst, store.searchEngine)
                     store.addCustomShortcut(nameInput.text.toString().trim(), normalized)
                     renderSpeedDialShortcuts()
                 }
@@ -4739,20 +5409,48 @@ class MainActivity : AppCompatActivity() {
             urlReloadBtn.animate().rotationBy(360f).setDuration(320L).start()
             val tab = tabManager.activeTab
             if (tab.isHome) return@setOnClickListener
-            when (tab.engineType) {
-                EngineType.TURBO_CHROMIUM -> {
-                    webViews[tab.id]?.let { wv ->
-                        if (tab.isLoading) wv.stopLoading() else wv.reload()
-                    }
-                }
-                EngineType.SHIELD_GECKO -> {
-                    geckoSessions[tab.id]?.let { session ->
-                        if (tab.isLoading) session.stop() else session.reload()
-                    }
-                }
-            }
+            if (tab.isLoading) stopActiveTabLoading() else reloadActiveTab()
         }
         urlOverflowBtn.setOnClickListener { showMenuDrawer() }
+
+        urlInput.setOnFocusChangeListener { _, hasFocus ->
+            urlQuickActionsBar.visibility = if (hasFocus && !isFullscreenVideo && !isInPictureInPictureMode) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
+        }
+
+        chipCopyUrl.setOnClickListener {
+            val current = tabManager.activeTab.url
+            if (current != UrlSanitizer.HOME_URL) {
+                copyToClipboard("URL", current)
+                Toast.makeText(this, "URL copied", Toast.LENGTH_SHORT).show()
+            }
+            urlInput.clearFocus()
+            hideKeyboard(urlInput)
+        }
+
+        chipPasteGo.setOnClickListener {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            val clip = cm?.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.trim()
+            if (!clip.isNullOrEmpty()) {
+                urlInput.clearFocus()
+                hideKeyboard(urlInput)
+                navigateActiveTab(clip)
+            } else {
+                Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        chipShareUrl.setOnClickListener {
+            val tab = tabManager.activeTab
+            urlInput.clearFocus()
+            hideKeyboard(urlInput)
+            if (!tab.isHome) {
+                shareText(tab.title, tab.url)
+            }
+        }
 
         urlInput.setOnEditorActionListener { _, actionId, event ->
             if (isSubmitAction(actionId, event)) {
@@ -4765,6 +5463,38 @@ class MainActivity : AppCompatActivity() {
                 false
             }
         }
+    }
+
+    private fun reloadActiveTab() {
+        val tab = tabManager.activeTab
+        if (tab.isHome) return
+        when (tab.engineType) {
+            EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.reload()
+            EngineType.SHIELD_GECKO -> geckoSessions[tab.id]?.reload()
+        }
+    }
+
+    private fun stopActiveTabLoading() {
+        val tab = tabManager.activeTab
+        if (tab.isHome) return
+        when (tab.engineType) {
+            EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.stopLoading()
+            EngineType.SHIELD_GECKO -> geckoSessions[tab.id]?.stop()
+        }
+    }
+
+    private fun copyToClipboard(label: String, text: String) {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        cm?.setPrimaryClip(ClipData.newPlainText(label, text))
+    }
+
+    private fun shareText(subject: String, text: String) {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        startActivity(Intent.createChooser(shareIntent, "Share via KINETIC"))
     }
 
     private fun setupFindBar() {
@@ -4891,6 +5621,10 @@ class MainActivity : AppCompatActivity() {
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
+                    if (isFullscreenVideo) {
+                        exitFullscreenVideo()
+                        return
+                    }
                     if (findInPageBar.visibility == View.VISIBLE) {
                         closeFindBar()
                         return
@@ -5020,11 +5754,15 @@ class MainActivity : AppCompatActivity() {
     private fun pauseInactiveTabMedia(previousTabId: String?, nextTabId: String) {
         if (previousTabId == null || previousTabId == nextTabId) return
         webViews[previousTabId]?.let { oldWv ->
-            oldWv.evaluateJavascript(
-                "(function(){document.querySelectorAll('video,audio').forEach(function(m){m.pause();});})();",
-                null
-            )
-            oldWv.onPause()
+            if (!isMediaPlaying) {
+                oldWv.onPause()
+            } else {
+                oldWv.evaluateJavascript(
+                    "(function(){document.querySelectorAll('video,audio').forEach(function(m){m.pause();});})();",
+                    null
+                )
+                oldWv.onPause()
+            }
         }
         if (geckoSessions.containsKey(previousTabId)) {
             activeGeckoMediaSession?.pause()
@@ -5032,18 +5770,82 @@ class MainActivity : AppCompatActivity() {
         stopMediaPlaybackState()
     }
 
+    private fun setImmersiveFullscreen(enable: Boolean) {
+        try {
+            val controller = WindowCompat.getInsetsController(window, window.decorView)
+            if (enable) {
+                controller.systemBarsBehavior =
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            } else {
+                controller.show(WindowInsetsCompat.Type.systemBars())
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun enterFullscreenChrome(isPortraitVideo: Boolean) {
+        topUrlBar.visibility = View.GONE
+        urlQuickActionsBar.visibility = View.GONE
+        findInPageBar.visibility = View.GONE
+        pageProgressBar.visibility = View.GONE
+        bottomDockContainer.visibility = View.GONE
+        (viewportContainer.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+            lp.bottomMargin = 0
+            viewportContainer.layoutParams = lp
+        }
+        setImmersiveFullscreen(true)
+        requestedOrientation = if (isPortraitVideo) {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        }
+    }
+
+    private fun exitFullscreenVideo() {
+        customView?.let { view ->
+            fullscreenContainer.removeView(view)
+            fullscreenContainer.visibility = View.GONE
+            try {
+                customViewCallback?.onCustomViewHidden()
+            } catch (_: Exception) {
+            }
+            customView = null
+            customViewCallback = null
+        }
+        if (isGeckoFullscreen) {
+            isGeckoFullscreen = false
+            geckoSessions[tabManager.activeTab.id]?.exitFullScreen()
+        }
+        setImmersiveFullscreen(false)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        if (!isInPictureInPictureMode) {
+            bottomDockContainer.visibility = View.VISIBLE
+            (viewportContainer.layoutParams as? LinearLayout.LayoutParams)?.let { lp ->
+                lp.bottomMargin = (58 * resources.displayMetrics.density).toInt()
+                viewportContainer.layoutParams = lp
+            }
+            updateChromeForActiveTab()
+        }
+    }
+
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (isMediaPlaying &&
+        if (store.autoPipEnabled &&
+            isMediaPlaying &&
             !tabManager.activeTab.isHome &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
         ) {
             try {
-                val params = PictureInPictureParams.Builder()
-                    .setAspectRatio(Rational(16, 9))
-                    .build()
-                enterPictureInPictureMode(params)
+                val aspect = if (activeVideoIsPortrait) Rational(9, 16) else Rational(16, 9)
+                val rect = Rect()
+                engineHost.getGlobalVisibleRect(rect)
+                val builder = PictureInPictureParams.Builder().setAspectRatio(aspect)
+                if (!rect.isEmpty) {
+                    builder.setSourceRectHint(rect)
+                }
+                enterPictureInPictureMode(builder.build())
             } catch (_: Exception) {
             }
         }
@@ -5058,6 +5860,7 @@ class MainActivity : AppCompatActivity() {
         val vpParams = viewportContainer.layoutParams as? LinearLayout.LayoutParams
         if (isInPictureInPictureMode) {
             topUrlBar.visibility = View.GONE
+            urlQuickActionsBar.visibility = View.GONE
             findInPageBar.visibility = View.GONE
             pageProgressBar.visibility = View.GONE
             bottomDockContainer.visibility = View.GONE
@@ -5069,10 +5872,12 @@ class MainActivity : AppCompatActivity() {
                 EngineType.SHIELD_GECKO -> GeckoEngineHolder.sendPipState(true)
             }
         } else {
-            bottomDockContainer.visibility = View.VISIBLE
-            topUrlBar.visibility = if (tab.isHome) View.GONE else View.VISIBLE
-            vpParams?.bottomMargin = (58 * resources.displayMetrics.density).toInt()
-            viewportContainer.layoutParams = vpParams
+            if (!isFullscreenVideo) {
+                bottomDockContainer.visibility = View.VISIBLE
+                topUrlBar.visibility = if (tab.isHome) View.GONE else View.VISIBLE
+                vpParams?.bottomMargin = (58 * resources.displayMetrics.density).toInt()
+                viewportContainer.layoutParams = vpParams
+            }
             updateProgressBar(tab)
 
             when (tab.engineType) {
@@ -5176,7 +5981,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun navigateActiveTab(rawInput: String) {
-        val resolved = UrlSanitizer.normalizeInput(rawInput, store.httpsFirst)
+        val resolved = UrlSanitizer.normalizeInput(rawInput, store.httpsFirst, store.searchEngine)
         val tab = tabManager.activeTab
         tab.url = resolved
         if (resolved == UrlSanitizer.HOME_URL) {
@@ -5327,15 +6132,17 @@ class MainActivity : AppCompatActivity() {
             urlInput.setText("")
 
             topUrlBar.visibility = View.GONE
+            urlQuickActionsBar.visibility = View.GONE
             findInPageBar.visibility = View.GONE
             engineHost.removeAllViews()
-            engineHost.visibility = View.GONE
+            swipeRefreshLayout.isRefreshing = false
+            swipeRefreshLayout.visibility = View.GONE
             homeScreen.visibility = View.VISIBLE
             animateViewportTransition(homeScreen, animateDirection)
         } else {
-            topUrlBar.visibility = if (isInPictureInPictureMode) View.GONE else View.VISIBLE
+            topUrlBar.visibility = if (isInPictureInPictureMode || isFullscreenVideo) View.GONE else View.VISIBLE
             homeScreen.visibility = View.GONE
-            engineHost.visibility = View.VISIBLE
+            swipeRefreshLayout.visibility = View.VISIBLE
             when (tab.engineType) {
                 EngineType.TURBO_CHROMIUM -> {
                     val existing = webViews[tab.id]
@@ -5362,7 +6169,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun attachEngineView(view: View) {
         homeScreen.visibility = View.GONE
-        engineHost.visibility = View.VISIBLE
+        swipeRefreshLayout.visibility = View.VISIBLE
         if (engineHost.childCount == 1 && engineHost.getChildAt(0) === view) return
         (view.parent as? ViewGroup)?.removeView(view)
         engineHost.removeAllViews()
@@ -5388,6 +6195,13 @@ class MainActivity : AppCompatActivity() {
                     val resolvedTitle = cleaned ?: tabManager.activeTab.title
                     onMediaPlaybackUpdated(playing, resolvedTitle, "KINETIC Turbo")
                 }
+            }
+        }
+
+        @JavascriptInterface
+        fun onVideoDimensions(width: Int, height: Int) {
+            if (width > 0 && height > 0 && tabManager.activeTab.id == tabId) {
+                activeVideoIsPortrait = height > width
             }
         }
     }
@@ -5425,6 +6239,7 @@ class MainActivity : AppCompatActivity() {
                 loadWithOverviewMode = true
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 allowFileAccess = false
+                cacheMode = if (tab.isPrivate) WebSettings.LOAD_NO_CACHE else WebSettings.LOAD_DEFAULT
                 mediaPlaybackRequiresUserGesture = false
                 setSupportMultipleWindows(false)
                 if (tab.isDesktopMode) {
@@ -5437,6 +6252,31 @@ class MainActivity : AppCompatActivity() {
 
             setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
                 enqueueDownload(url, userAgent, contentDisposition, mimeType, tab.isPrivate)
+            }
+
+            setOnLongClickListener {
+                val hit = hitTestResult
+                val extra = hit.extra
+                if (!extra.isNullOrBlank()) {
+                    when (hit.type) {
+                        WebView.HitTestResult.SRC_ANCHOR_TYPE,
+                        WebView.HitTestResult.ANCHOR_TYPE -> {
+                            showContextMenuSheet(linkUrl = extra, imageUrl = null)
+                            true
+                        }
+                        WebView.HitTestResult.IMAGE_TYPE -> {
+                            showContextMenuSheet(linkUrl = null, imageUrl = extra)
+                            true
+                        }
+                        WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
+                            showContextMenuSheet(linkUrl = extra, imageUrl = extra)
+                            true
+                        }
+                        else -> false
+                    }
+                } else {
+                    false
+                }
             }
 
             webViewClient = object : WebViewClient() {
@@ -5526,7 +6366,20 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     if (tabManager.activeTab.id == tab.id) {
+                        swipeRefreshLayout.isRefreshing = false
                         updateChromeForActiveTab()
+                    }
+                }
+
+                override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                    super.doUpdateVisitedHistory(view, url, isReload)
+                    if (!url.isNullOrBlank() && url != "about:blank") {
+                        tab.url = url
+                        tab.canGoBack = view.canGoBack()
+                        tab.canGoForward = view.canGoForward()
+                        if (tabManager.activeTab.id == tab.id) {
+                            updateChromeForActiveTab()
+                        }
                     }
                 }
             }
@@ -5544,6 +6397,30 @@ class MainActivity : AppCompatActivity() {
                     if (!title.isNullOrBlank()) {
                         tab.title = title
                     }
+                }
+
+                override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                    if (view == null) return
+                    if (customView != null) {
+                        callback?.onCustomViewHidden()
+                        return
+                    }
+                    customView = view
+                    customViewCallback = callback
+                    fullscreenContainer.removeAllViews()
+                    fullscreenContainer.addView(
+                        view,
+                        FrameLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
+                    )
+                    fullscreenContainer.visibility = View.VISIBLE
+                    enterFullscreenChrome(activeVideoIsPortrait)
+                }
+
+                override fun onHideCustomView() {
+                    exitFullscreenVideo()
                 }
             }
         }
@@ -5652,6 +6529,7 @@ class MainActivity : AppCompatActivity() {
                 tab.isLoading = false
                 tab.progress = 100
                 if (tabManager.activeTab.id == tab.id) {
+                    swipeRefreshLayout.isRefreshing = false
                     updateChromeForActiveTab()
                 }
             }
@@ -5672,6 +6550,32 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
+            override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
+                runOnUiThread {
+                    if (fullScreen) {
+                        isGeckoFullscreen = true
+                        enterFullscreenChrome(activeVideoIsPortrait)
+                    } else if (isGeckoFullscreen) {
+                        exitFullscreenVideo()
+                    }
+                }
+            }
+
+            override fun onContextMenu(
+                session: GeckoSession,
+                screenX: Int,
+                screenY: Int,
+                element: GeckoSession.ContentDelegate.ContextElement
+            ) {
+                val link = element.linkUri?.takeIf { it.isNotBlank() }
+                val img = element.srcUri?.takeIf { it.isNotBlank() }
+                if (link != null || img != null) {
+                    runOnUiThread {
+                        showContextMenuSheet(linkUrl = link, imageUrl = img)
+                    }
+                }
+            }
+
             override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
                 runOnUiThread {
                     val contentDisp = response.headers["Content-Disposition"]
@@ -5685,6 +6589,14 @@ class MainActivity : AppCompatActivity() {
                         mimeType = mime,
                         isPrivate = tab.isPrivate
                     )
+                }
+            }
+        }
+
+        session.scrollDelegate = object : GeckoSession.ScrollDelegate {
+            override fun onScrollChanged(session: GeckoSession, scrollX: Int, scrollY: Int) {
+                if (tabManager.activeTab.id == tab.id) {
+                    geckoScrollY = scrollY
                 }
             }
         }
@@ -5833,6 +6745,12 @@ class MainActivity : AppCompatActivity() {
     private fun updateChromeForActiveTab() {
         val tab = tabManager.activeTab
 
+        topUrlBar.visibility = if (isInPictureInPictureMode || isFullscreenVideo || tab.isHome) {
+            View.GONE
+        } else {
+            View.VISIBLE
+        }
+
         if (!urlInput.hasFocus()) {
             urlInput.setText(if (tab.isHome) "" else tab.url)
         }
@@ -5899,7 +6817,7 @@ class MainActivity : AppCompatActivity() {
         newTabPill.setOnClickListener {
             tabManager.createTab(
                 url = UrlSanitizer.HOME_URL,
-                engineType = EngineType.TURBO_CHROMIUM,
+                engineType = getDefaultEngineType(),
                 isPrivate = false
             )
             dialog.dismiss()
@@ -6143,6 +7061,23 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
         }
 
+        view.findViewById<View>(R.id.menuReload).setOnClickListener {
+            dialog.dismiss()
+            reloadActiveTab()
+        }
+
+        view.findViewById<View>(R.id.menuReaderMode).setOnClickListener {
+            dialog.dismiss()
+            if (tab.isHome) {
+                Toast.makeText(this, "Open an article to use Reader Mode", Toast.LENGTH_SHORT).show()
+            } else {
+                when (tab.engineType) {
+                    EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.evaluateJavascript(READER_MODE_JS, null)
+                    EngineType.SHIELD_GECKO -> GeckoEngineHolder.toggleReaderMode()
+                }
+            }
+        }
+
         view.findViewById<View>(R.id.menuFindInPage).setOnClickListener {
             dialog.dismiss()
             if (!tab.isHome) {
@@ -6177,76 +7112,266 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
             dialog.dismiss()
-            Toast.makeText(this, "KINETIC v2.0.4 (Build 8) — Ultraviolet", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "KINETIC v2.1.0 (Build 9) — Ultraviolet", Toast.LENGTH_SHORT).show()
         }
 
         dialog.setContentView(view)
         dialog.show()
     }
 
+    private fun showManagerScreen(
+        screenTitle: String,
+        actionLabel: String?,
+        emptyMessage: String,
+        loadItems: () -> List<SavedEntry>,
+        onActionClick: ((refresh: () -> Unit) -> Unit)?,
+        onItemClick: (SavedEntry) -> Unit,
+        onItemDelete: (SavedEntry) -> Unit
+    ) {
+        val dialog = Dialog(this, R.style.KineticFullScreenDialog)
+        val root = LayoutInflater.from(this).inflate(R.layout.dialog_manager_screen, null)
+        val backBtn = root.findViewById<View>(R.id.managerBackBtn)
+        val titleTv = root.findViewById<TextView>(R.id.managerTitle)
+        val actionBtn = root.findViewById<TextView>(R.id.managerActionBtn)
+        val searchInput = root.findViewById<EditText>(R.id.managerSearchInput)
+        val emptyTv = root.findViewById<TextView>(R.id.managerEmptyText)
+        val listContainer = root.findViewById<LinearLayout>(R.id.managerListContainer)
+
+        titleTv.text = screenTitle
+        emptyTv.text = emptyMessage
+        backBtn.setOnClickListener { dialog.dismiss() }
+
+        val dateFmt = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault())
+        val dp = resources.displayMetrics.density
+
+        fun renderList(query: String) {
+            listContainer.removeAllViews()
+            val q = query.trim().lowercase(Locale.US)
+            val filtered = loadItems().filter {
+                q.isEmpty() ||
+                    it.title.lowercase(Locale.US).contains(q) ||
+                    it.url.lowercase(Locale.US).contains(q)
+            }
+            emptyTv.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE
+            filtered.forEach { entry ->
+                val row = LinearLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (10 * dp).toInt() }
+                    setBackgroundResource(R.drawable.bg_card_ultraviolet)
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding((14 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt())
+                    isClickable = true
+                    isFocusable = true
+                }
+
+                val textCol = LinearLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    orientation = LinearLayout.VERTICAL
+                }
+                val titleLine = TextView(this).apply {
+                    text = entry.title.ifBlank { UrlSanitizer.extractHost(entry.url) }
+                    textSize = 14f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+                }
+                val urlLine = TextView(this).apply {
+                    text = entry.url
+                    textSize = 11f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted_lavender))
+                }
+                val tsLine = TextView(this).apply {
+                    text = if (entry.timestamp > 0L) dateFmt.format(Date(entry.timestamp)) else ""
+                    textSize = 10f
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ultraviolet_glow))
+                }
+                textCol.addView(titleLine)
+                textCol.addView(urlLine)
+                if (entry.timestamp > 0L) textCol.addView(tsLine)
+
+                val delBtn = ImageView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams((34 * dp).toInt(), (34 * dp).toInt())
+                    setPadding((8 * dp).toInt(), (8 * dp).toInt(), (8 * dp).toInt(), (8 * dp).toInt())
+                    setImageResource(R.drawable.ic_close)
+                    contentDescription = "Delete"
+                    isClickable = true
+                    isFocusable = true
+                }
+
+                row.addView(textCol)
+                row.addView(delBtn)
+
+                row.setOnClickListener {
+                    dialog.dismiss()
+                    onItemClick(entry)
+                }
+                delBtn.setOnClickListener {
+                    onItemDelete(entry)
+                    renderList(searchInput.text?.toString().orEmpty())
+                }
+                listContainer.addView(row)
+            }
+        }
+
+        if (actionLabel != null && onActionClick != null) {
+            actionBtn.text = actionLabel
+            actionBtn.visibility = View.VISIBLE
+            actionBtn.setOnClickListener {
+                onActionClick { renderList(searchInput.text?.toString().orEmpty()) }
+            }
+        } else {
+            actionBtn.visibility = View.GONE
+        }
+
+        searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                renderList(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        renderList("")
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
     private fun showBookmarksDialog() {
         val tab = tabManager.activeTab
-        val bookmarks = store.getBookmarks()
-        val items = bookmarks.map { "${it.title}\n${it.url}" }.toTypedArray()
-
-        val builder = AlertDialog.Builder(this, R.style.KineticAlertDialog).setTitle("Bookmarks")
-        if (!tab.isHome) {
-            builder.setPositiveButton("Bookmark Current") { _, _ ->
-                store.addBookmark(tab.title, tab.url)
-                Toast.makeText(this, "Bookmarked ${tab.title}", Toast.LENGTH_SHORT).show()
-            }
-        }
-        if (items.isEmpty()) {
-            builder.setMessage("No saved bookmarks yet.")
-        } else {
-            builder.setItems(items) { _, which ->
-                navigateActiveTab(bookmarks[which].url)
-            }
-        }
-        builder.setNegativeButton("Close", null).show()
+        showManagerScreen(
+            screenTitle = "Bookmarks",
+            actionLabel = if (!tab.isHome) "Bookmark Current" else "Clear All",
+            emptyMessage = "No saved bookmarks yet.",
+            loadItems = { store.getBookmarks() },
+            onActionClick = { refresh ->
+                if (!tab.isHome) {
+                    store.addBookmark(tab.title, tab.url)
+                    Toast.makeText(this, "Bookmarked ${tab.title}", Toast.LENGTH_SHORT).show()
+                } else {
+                    store.clearBookmarks()
+                    Toast.makeText(this, "Bookmarks cleared", Toast.LENGTH_SHORT).show()
+                }
+                refresh()
+            },
+            onItemClick = { navigateActiveTab(it.url) },
+            onItemDelete = { store.removeBookmark(it.url) }
+        )
     }
 
     private fun showHistoryDialog() {
-        val history = store.getHistory()
-        val items = history.map { "${it.title}\n${it.url}" }.toTypedArray()
-
-        val builder = AlertDialog.Builder(this, R.style.KineticAlertDialog).setTitle("History")
-        if (items.isEmpty()) {
-            builder.setMessage("No browsing history.")
-        } else {
-            builder.setItems(items) { _, which ->
-                navigateActiveTab(history[which].url)
-            }
-            builder.setPositiveButton("Clear History") { _, _ ->
+        showManagerScreen(
+            screenTitle = "History",
+            actionLabel = "Clear All",
+            emptyMessage = "No browsing history yet.",
+            loadItems = { store.getHistory() },
+            onActionClick = { refresh ->
                 store.clearHistory()
                 Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show()
-            }
-        }
-        builder.setNegativeButton("Close", null).show()
+                refresh()
+            },
+            onItemClick = { navigateActiveTab(it.url) },
+            onItemDelete = { store.removeHistory(it.url) }
+        )
     }
 
     private fun showDownloadsDialog() {
-        val downloads = store.getDownloads()
-        val items = downloads.map { "${it.title}\n${it.url}" }.toTypedArray()
-
-        val builder = AlertDialog.Builder(this, R.style.KineticAlertDialog).setTitle("Downloads")
-        if (items.isEmpty()) {
-            builder.setMessage("No downloads recorded yet.")
-        } else {
-            builder.setItems(items) { _, _ ->
+        showManagerScreen(
+            screenTitle = "Downloads",
+            actionLabel = "Open Folder",
+            emptyMessage = "No downloads recorded yet.",
+            loadItems = { store.getDownloads() },
+            onActionClick = { _ ->
                 try {
                     startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
                 } catch (_: Exception) {
                 }
+            },
+            onItemClick = { entry ->
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(entry.url)))
+                } catch (_: Exception) {
+                    try {
+                        startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
+                    } catch (_: Exception) {
+                    }
+                }
+            },
+            onItemDelete = { store.removeDownload(it.url, it.timestamp) }
+        )
+    }
+
+    private fun showContextMenuSheet(linkUrl: String?, imageUrl: String?) {
+        val dialog = BottomSheetDialog(this, R.style.KineticBottomSheetDialog)
+        val dp = resources.displayMetrics.density
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
+        }
+        val headerUrl = linkUrl ?: imageUrl ?: return
+        val header = TextView(this).apply {
+            text = headerUrl
+            textSize = 12f
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted_lavender))
+            setPadding(0, 0, 0, (12 * dp).toInt())
+        }
+        container.addView(header)
+
+        fun addAction(label: String, onClick: () -> Unit) {
+            val tv = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    (46 * dp).toInt()
+                )
+                gravity = Gravity.CENTER_VERTICAL
+                text = label
+                textSize = 15f
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+                isClickable = true
+                isFocusable = true
+            }
+            tv.setOnClickListener {
+                dialog.dismiss()
+                onClick()
+            }
+            container.addView(tv)
+        }
+
+        if (!linkUrl.isNullOrBlank()) {
+            addAction("Open in New Tab") {
+                val safe = UrlSanitizer.sanitize(linkUrl, store.httpsFirst)
+                tabManager.createTab(url = safe, engineType = getDefaultEngineType(), isPrivate = false)
+                renderActiveTab(animateDirection = 2)
+            }
+            addAction("Open in Private Tab") {
+                val safe = UrlSanitizer.sanitize(linkUrl, store.httpsFirst)
+                tabManager.createTab(url = safe, engineType = EngineType.SHIELD_GECKO, isPrivate = true)
+                renderActiveTab(animateDirection = 2)
+            }
+            addAction("Copy Link Address") {
+                copyToClipboard("Link", linkUrl)
+                Toast.makeText(this, "Link copied", Toast.LENGTH_SHORT).show()
+            }
+            addAction("Share Link") {
+                shareText("Shared Link", linkUrl)
             }
         }
-        builder.setPositiveButton("Open Folder") { _, _ ->
-            try {
-                startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
-            } catch (_: Exception) {
+        if (!imageUrl.isNullOrBlank()) {
+            addAction("Download Image") {
+                enqueueDownload(imageUrl, null, null, "image/*", tabManager.activeTab.isPrivate)
             }
         }
-        builder.setNegativeButton("Close", null).show()
+
+        dialog.setContentView(container)
+        dialog.show()
     }
 
     private fun showExtensionsDialog() {
@@ -6300,6 +7425,79 @@ class MainActivity : AppCompatActivity() {
         swFingerprint.isChecked = store.fingerprintProtection
         swFingerprint.setOnCheckedChangeListener { _, isChecked ->
             store.fingerprintProtection = isChecked
+        }
+
+        val searchKeys = arrayOf("google", "brave", "duckduckgo", "startpage")
+        val searchLabels = arrayOf("Google", "Brave Search", "DuckDuckGo", "Startpage")
+        val searchValueTv = root.findViewById<TextView>(R.id.settingSearchEngineValue)
+        val updateSearchLabel = {
+            val idx = searchKeys.indexOf(store.searchEngine).coerceAtLeast(0)
+            searchValueTv.text = searchLabels[idx]
+        }
+        updateSearchLabel()
+        root.findViewById<View>(R.id.settingSearchEngineRow).setOnClickListener {
+            val currentIdx = searchKeys.indexOf(store.searchEngine).coerceAtLeast(0)
+            AlertDialog.Builder(this, R.style.KineticAlertDialog)
+                .setTitle("Search Engine")
+                .setSingleChoiceItems(searchLabels, currentIdx) { dlg, which ->
+                    store.searchEngine = searchKeys[which]
+                    updateSearchLabel()
+                    dlg.dismiss()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+
+        val engineValueTv = root.findViewById<TextView>(R.id.settingDefaultEngineValue)
+        val updateEngineLabel = {
+            engineValueTv.text = if (store.defaultEngine == "shield") "Shield Gecko" else "Turbo Chromium"
+        }
+        updateEngineLabel()
+        root.findViewById<View>(R.id.settingDefaultEngineRow).setOnClickListener {
+            val opts = arrayOf("Turbo Chromium", "Shield Gecko")
+            val cur = if (store.defaultEngine == "shield") 1 else 0
+            AlertDialog.Builder(this, R.style.KineticAlertDialog)
+                .setTitle("Default Engine for New Tabs")
+                .setSingleChoiceItems(opts, cur) { dlg, which ->
+                    store.defaultEngine = if (which == 1) "shield" else "turbo"
+                    updateEngineLabel()
+                    dlg.dismiss()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+
+        val swAutoPip = root.findViewById<SwitchCompat>(R.id.switchAutoPip)
+        swAutoPip.isChecked = store.autoPipEnabled
+        swAutoPip.setOnCheckedChangeListener { _, isChecked ->
+            store.autoPipEnabled = isChecked
+        }
+
+        root.findViewById<View>(R.id.settingClearCacheRow).setOnClickListener {
+            try {
+                webViews.values.firstOrNull()?.clearCache(true) ?: WebView(this).apply {
+                    clearCache(true)
+                    destroy()
+                }
+                GeckoEngineHolder.clearCacheIfInitialized()
+                Toast.makeText(this, "HTTP cache cleared", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+            }
+        }
+
+        root.findViewById<View>(R.id.settingClearCookiesRow).setOnClickListener {
+            try {
+                CookieManager.getInstance().removeAllCookies(null)
+                CookieManager.getInstance().flush()
+                GeckoEngineHolder.clearCookiesIfInitialized()
+                Toast.makeText(this, "Cookies cleared", Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) {
+            }
+        }
+
+        root.findViewById<View>(R.id.settingClearHistoryRow).setOnClickListener {
+            store.clearHistory()
+            Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show()
         }
 
         dialog.setContentView(root)
@@ -6449,6 +7647,54 @@ class MainActivity : AppCompatActivity() {
             })();
         """
 
+        private const val READER_MODE_JS = """
+            (function(){
+              var id = 'kinetic-reader-overlay';
+              var existing = document.getElementById(id);
+              if (existing) { existing.remove(); return; }
+              try {
+                var title = document.title || location.hostname;
+                var root = document.querySelector('article, main, [role="main"]') || document.body;
+                var nodes = root ? root.querySelectorAll('h1, h2, h3, p, li, blockquote') : [];
+                var parts = [];
+                for (var i = 0; i < nodes.length; i++) {
+                  var txt = (nodes[i].innerText || '').trim();
+                  if (txt.length >= 28 || nodes[i].tagName === 'H1' || nodes[i].tagName === 'H2') {
+                    parts.push({ tag: nodes[i].tagName, text: txt });
+                  }
+                }
+                var ov = document.createElement('div');
+                ov.id = id;
+                ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#06050C;color:#F5F3FF;overflow-y:auto;padding:24px 20px 80px;font-family:-apple-system,Roboto,sans-serif;line-height:1.72;';
+                var btn = document.createElement('button');
+                btn.textContent = 'Exit Reader';
+                btn.style.cssText = 'position:sticky;top:0;float:right;background:#9D4EDD;color:#F5F3FF;border:none;border-radius:18px;padding:8px 16px;font-weight:700;font-size:13px;';
+                btn.onclick = function(){ ov.remove(); };
+                ov.appendChild(btn);
+                var h = document.createElement('h1');
+                h.textContent = title;
+                h.style.cssText = 'font-size:24px;line-height:1.3;margin:8px 0 18px;color:#F5F3FF;clear:both;';
+                ov.appendChild(h);
+                if (parts.length === 0) {
+                  var pe = document.createElement('p');
+                  pe.textContent = 'No readable article text detected on this page.';
+                  pe.style.cssText = 'color:#988EB3;font-size:15px;';
+                  ov.appendChild(pe);
+                } else {
+                  for (var j = 0; j < parts.length; j++) {
+                    var el = document.createElement(parts[j].tag === 'H2' ? 'h2' : 'p');
+                    el.textContent = parts[j].text;
+                    el.style.cssText = parts[j].tag === 'H2'
+                      ? 'font-size:19px;margin:20px 0 10px;color:#D946EF;'
+                      : 'font-size:16px;margin:0 0 14px;color:#F5F3FF;';
+                    ov.appendChild(el);
+                  }
+                }
+                document.documentElement.appendChild(ov);
+              } catch (e) {}
+            })();
+        """
+
         private const val FINGERPRINT_SHIELD_JS = """
             (function(){
               if(window.__kineticFpShield) return;
@@ -6484,8 +7730,17 @@ class MainActivity : AppCompatActivity() {
                 return el && (el.tagName === 'VIDEO' || el.tagName === 'AUDIO') &&
                   !el.muted && (el.readyState >= 2 || el.currentTime > 0);
               }
+              function reportDims(el) {
+                try {
+                  if (el && el.tagName === 'VIDEO' && el.videoWidth > 0 && el.videoHeight > 0 &&
+                      window.KineticMedia && window.KineticMedia.onVideoDimensions) {
+                    window.KineticMedia.onVideoDimensions(el.videoWidth, el.videoHeight);
+                  }
+                } catch (e) {}
+              }
               function handleActivePlay(e) {
                 var t = e.target;
+                reportDims(t);
                 if (isActiveAudibleMedia(t)) {
                   window.__kineticPrimaryMedia = t;
                   notify(true);
@@ -6497,6 +7752,11 @@ class MainActivity : AppCompatActivity() {
                 if (window.__kineticPrimaryMedia && window.__kineticPrimaryMedia !== t) return;
                 notify(false);
               }
+              function handleVideoMeta(e) {
+                reportDims(e.target);
+              }
+              document.addEventListener('loadedmetadata', handleVideoMeta, true);
+              document.addEventListener('resize', handleVideoMeta, true);
               document.addEventListener('play', handleActivePlay, true);
               document.addEventListener('playing', handleActivePlay, true);
               document.addEventListener('volumechange', function(e) {
@@ -6652,4 +7912,4 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-echo "KINETIC v2.0.4 (Build 8) Ultraviolet project generated successfully!"
+echo "KINETIC v2.1.0 (Build 9) Ultraviolet project generated successfully!"
