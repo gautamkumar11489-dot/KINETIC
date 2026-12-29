@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v1.1.0 (com.kinetic.browser) Milestone 2 project..."
+echo "Initializing KINETIC Browser v2.0.2 (com.kinetic.browser, Build 5) Ultraviolet project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
@@ -54,7 +54,7 @@ android.nonTransitiveRClass=true
 EOF
 
 # =============================================================================
-# 2. App Module Gradle Configuration (v1.1.0 / versionCode 2)
+# 2. App Module Gradle Configuration (v2.0.2 / versionCode 5)
 # =============================================================================
 cat << 'EOF' > app/build.gradle
 plugins {
@@ -70,17 +70,31 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName "1.1.0"
+        versionCode 5
+        versionName "2.0.2"
 
         ndk {
             abiFilters "arm64-v8a"
         }
     }
 
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("KEYSTORE_FILE")
+            if (ksPath != null && !ksPath.isEmpty() && file(ksPath).exists()) {
+                storeFile file(ksPath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            def ksPath = System.getenv("KEYSTORE_FILE")
+            def hasReleaseSigning = ksPath != null && !ksPath.isEmpty() && file(ksPath).exists()
+            signingConfig hasReleaseSigning ? signingConfigs.release : signingConfigs.debug
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -113,7 +127,7 @@ dependencies {
     implementation 'androidx.activity:activity-ktx:1.9.0'
     implementation 'androidx.webkit:webkit:1.11.0'
     implementation 'androidx.media:media:1.7.0'
-    implementation 'org.mozilla.geckoview:geckoview:133.0.+'
+    implementation 'org.mozilla.geckoview:geckoview-arm64-v8a:133.0.20241209150345'
 }
 EOF
 
@@ -123,7 +137,7 @@ cat << 'EOF' > app/proguard-rules.pro
 EOF
 
 # =============================================================================
-# 3. AndroidManifest.xml (Android 14+ Media Playback Service + PiP)
+# 3. AndroidManifest.xml (Android 8-14+ Downloads, MediaPlayback FGS & PiP)
 # =============================================================================
 cat << 'EOF' > app/src/main/AndroidManifest.xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -135,9 +149,12 @@ cat << 'EOF' > app/src/main/AndroidManifest.xml
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <application
-        android:name=".SpotApplication"
+        android:name=".KineticApplication"
         android:allowBackup="false"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
@@ -145,7 +162,7 @@ cat << 'EOF' > app/src/main/AndroidManifest.xml
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Kinetic"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".MainActivity"
@@ -178,26 +195,26 @@ cat << 'EOF' > app/src/main/AndroidManifest.xml
 EOF
 
 # =============================================================================
-# 4. Neon Cyber-AI Color System, Strings & Themes (Zero Emojis)
+# 4. Ultraviolet Cosmic Color System, Strings & Themes (Zero Emojis)
 # =============================================================================
 cat << 'EOF' > app/src/main/res/values/colors.xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="void_black">#07070A</color>
-    <color name="elevated_surface">#101016</color>
-    <color name="border_subtle">#1F202E</color>
-    <color name="ice_white">#F4F5F8</color>
-    <color name="muted_slate">#8A8D9F</color>
-    <color name="metallic_slate">#3A3D4C</color>
+    <color name="canvas_obsidian">#06050C</color>
+    <color name="elevated_card">#110D1D</color>
+    <color name="rim_border">#2E1F47</color>
+    <color name="ultraviolet_glow">#9D4EDD</color>
+    <color name="neon_magenta">#D946EF</color>
+    <color name="electric_azure">#00D2FF</color>
+    <color name="azure_deep">#3A7BD5</color>
+    <color name="violet_deep">#6A11CB</color>
+    <color name="ice_white">#F5F3FF</color>
+    <color name="muted_lavender">#988EB3</color>
 
-    <!-- AI Tri-Neon Palette -->
-    <color name="hyper_cyan">#00F0FF</color>
-    <color name="neural_violet">#A855F7</color>
-    <color name="neon_magenta">#FF2A6D</color>
-
-    <color name="cyan_tint">#1A00F0FF</color>
-    <color name="violet_tint">#1AA855F7</color>
-    <color name="magenta_tint">#1AFF2A6D</color>
+    <color name="violet_tint">#249D4EDD</color>
+    <color name="azure_tint">#1F00D2FF</color>
+    <color name="magenta_tint">#24D946EF</color>
+    <color name="surface_translucent">#CC110D1D</color>
 </resources>
 EOF
 
@@ -205,14 +222,13 @@ cat << 'EOF' > app/src/main/res/values/strings.xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">KINETIC</string>
-    <string name="omnibox_hint">Search DuckDuckGo or enter URL</string>
-    <string name="turbo_label">TURBO</string>
-    <string name="shield_label">SHIELD</string>
-    <string name="new_turbo_tab">+ Turbo</string>
-    <string name="new_shield_tab">+ Shield</string>
-    <string name="open_tabs">Open Tabs</string>
-    <string name="desktop_mode">Desktop site</string>
-    <string name="burn_session">Burn session</string>
+    <string name="search_hint">Search or type URL</string>
+    <string name="home_tagline">BROWSE  •  DISCOVER  •  BEYOND</string>
+    <string name="privacy_banner">A faster, cleaner,\nmore private web.</string>
+    <string name="new_tab">New Tab</string>
+    <string name="private_mode">Private Mode</string>
+    <string name="private_subtitle">Your browsing history and cookies won\'t be saved, though downloaded files remain on device storage.</string>
+    <string name="enter_private_mode">Enter Private Mode</string>
 </resources>
 EOF
 
@@ -220,34 +236,44 @@ cat << 'EOF' > app/src/main/res/values/themes.xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Kinetic" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="android:windowBackground">@color/void_black</item>
-        <item name="android:colorBackground">@color/void_black</item>
-        <item name="colorPrimary">@color/hyper_cyan</item>
-        <item name="colorPrimaryVariant">@color/void_black</item>
-        <item name="colorOnPrimary">@color/void_black</item>
-        <item name="colorSecondary">@color/neural_violet</item>
-        <item name="colorSurface">@color/elevated_surface</item>
+        <item name="android:windowBackground">@color/canvas_obsidian</item>
+        <item name="android:colorBackground">@color/canvas_obsidian</item>
+        <item name="colorPrimary">@color/ultraviolet_glow</item>
+        <item name="colorPrimaryVariant">@color/canvas_obsidian</item>
+        <item name="colorOnPrimary">@color/ice_white</item>
+        <item name="colorSecondary">@color/electric_azure</item>
+        <item name="colorControlActivated">@color/ultraviolet_glow</item>
+        <item name="colorSurface">@color/elevated_card</item>
         <item name="colorOnSurface">@color/ice_white</item>
-        <item name="android:statusBarColor">@color/void_black</item>
-        <item name="android:navigationBarColor">@color/void_black</item>
+        <item name="android:statusBarColor">@color/canvas_obsidian</item>
+        <item name="android:navigationBarColor">@color/canvas_obsidian</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="KineticBottomSheetDialog" parent="Theme.MaterialComponents.BottomSheetDialog">
+        <item name="colorControlActivated">@color/ultraviolet_glow</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/elevated_surface</item>
+        <item name="android:navigationBarColor">@color/elevated_card</item>
         <item name="bottomSheetStyle">@style/KineticBottomSheetStyle</item>
     </style>
 
     <style name="KineticBottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@drawable/bg_bottom_sheet</item>
     </style>
+
+    <style name="KineticFullScreenDialog" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorControlActivated">@color/ultraviolet_glow</item>
+        <item name="android:windowBackground">@color/canvas_obsidian</item>
+        <item name="android:statusBarColor">@color/canvas_obsidian</item>
+        <item name="android:navigationBarColor">@color/canvas_obsidian</item>
+        <item name="android:windowIsFloating">false</item>
+    </style>
 </resources>
 EOF
 
 # =============================================================================
-# 5. Custom Geometric Vector Icons (24dp) & Adaptive App Icons
+# 5. Borderless 3D K-Ribbon Vector Logo & Custom 24dp Vector Icons
 # =============================================================================
 cat << 'EOF' > app/src/main/res/drawable/ic_launcher_background.xml
 <?xml version="1.0" encoding="utf-8"?>
@@ -257,37 +283,64 @@ cat << 'EOF' > app/src/main/res/drawable/ic_launcher_background.xml
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#07070A"
+        android:fillColor="#06050C"
         android:pathData="M0,0h108v108h-108z" />
-    <path
-        android:fillColor="#101016"
-        android:pathData="M18,10 H90 C94.4,10 98,13.6 98,18 V90 C98,94.4 94.4,98 90,98 H18 C13.6,98 10,94.4 10,90 V18 C10,13.6 13.6,10 18,10 Z" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_launcher_foreground.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Brushed Metallic Slate Spine -->
-    <path
-        android:fillColor="#3A3D4C"
-        android:pathData="M34,26 L46,26 L38,82 L26,82 Z" />
-    <!-- Neural Violet Lower Prism Facet -->
-    <path
-        android:fillColor="#A855F7"
-        android:pathData="M49,54 L61,54 L76,82 L61,82 Z" />
-    <!-- Hyper Cyan Upper Kinetic Blade -->
-    <path
-        android:fillColor="#00F0FF"
-        android:pathData="M43,53 L69,26 L83,26 L56,55 Z" />
-    <!-- Hyper Cyan Leading Edge -->
-    <path
-        android:fillColor="#00F0FF"
-        android:pathData="M41,26 L46,26 L38,82 L34,82 Z" />
+
+    <path android:pathData="M48,54 L63,50 L82,81 L65,81 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="82"
+                android:endY="81"
+                android:startX="48"
+                android:startY="52"
+                android:type="linear">
+                <item android:color="#6A11CB" android:offset="0.0" />
+                <item android:color="#9D4EDD" android:offset="0.52" />
+                <item android:color="#D946EF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M28,27 C28,25 30,24 33,24 L45,24 L37,81 L28,81 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="34"
+                android:endY="81"
+                android:startX="34"
+                android:startY="24"
+                android:type="linear">
+                <item android:color="#00D2FF" android:offset="0.0" />
+                <item android:color="#3A7BD5" android:offset="0.55" />
+                <item android:color="#6A11CB" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M31,61 L64,24 L82,24 L42,69 L28,81 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="30"
+                android:endY="78"
+                android:startX="80"
+                android:startY="24"
+                android:type="linear">
+                <item android:color="#00D2FF" android:offset="0.0" />
+                <item android:color="#3A7BD5" android:offset="0.58" />
+                <item android:color="#6A11CB" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
 EOF
 
@@ -310,27 +363,151 @@ EOF
 cat << 'EOF' > app/src/main/res/drawable/ic_kinetic_logo.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="76dp"
-    android:height="76dp"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="72dp"
+    android:height="72dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <path android:pathData="M48,54 L63,50 L84,84 L66,84 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="84"
+                android:endY="84"
+                android:startX="48"
+                android:startY="52"
+                android:type="linear">
+                <item android:color="#6A11CB" android:offset="0.0" />
+                <item android:color="#9D4EDD" android:offset="0.5" />
+                <item android:color="#D946EF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M24,25 C24,22 27,20 31,20 L44,20 L35,84 L24,84 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="32"
+                android:endY="84"
+                android:startX="32"
+                android:startY="20"
+                android:type="linear">
+                <item android:color="#00D2FF" android:offset="0.0" />
+                <item android:color="#3A7BD5" android:offset="0.55" />
+                <item android:color="#6A11CB" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path android:pathData="M28,62 L64,20 L84,20 L40,71 L24,84 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="26"
+                android:endY="82"
+                android:startX="82"
+                android:startY="20"
+                android:type="linear">
+                <item android:color="#00D2FF" android:offset="0.0" />
+                <item android:color="#3A7BD5" android:offset="0.55" />
+                <item android:color="#6A11CB" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_aurora_waves.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="720dp"
+    android:viewportWidth="360"
+    android:viewportHeight="720">
+    <path android:fillColor="#06050C" android:pathData="M0,0h360v720h-360z" />
+    <path android:pathData="M0,180 C90,90 240,260 360,120 L360,360 C230,440 110,290 0,390 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="360"
+                android:endY="360"
+                android:startX="0"
+                android:startY="120"
+                android:type="linear">
+                <item android:color="#266A11CB" android:offset="0.0" />
+                <item android:color="#339D4EDD" android:offset="0.5" />
+                <item android:color="#1AD946EF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
-        android:fillColor="#101016"
-        android:strokeColor="#1F202E"
-        android:strokeWidth="2.5"
-        android:pathData="M24,6 H84 C94,6 102,14 102,24 V84 C102,94 94,102 84,102 H24 C14,102 6,94 6,84 V24 C6,14 14,6 24,6 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M-20,240 C100,150 240,320 380,170"
+        android:strokeColor="#4D9D4EDD"
+        android:strokeWidth="1.5" />
     <path
-        android:fillColor="#3A3D4C"
-        android:pathData="M34,26 L46,26 L38,82 L26,82 Z" />
+        android:fillColor="#00000000"
+        android:pathData="M-20,560 C110,480 250,620 380,500"
+        android:strokeColor="#3300D2FF"
+        android:strokeWidth="1.2" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_private_hat.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="140dp"
+    android:height="112dp"
+    android:viewportWidth="140"
+    android:viewportHeight="112">
     <path
-        android:fillColor="#A855F7"
-        android:pathData="M49,54 L61,54 L76,82 L61,82 Z" />
+        android:pathData="M42,56 L50,20 C52,14 60,14 70,18 C80,14 88,14 90,20 L98,56 Z"
+        android:strokeColor="#D946EF"
+        android:strokeWidth="2">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="70"
+                android:endY="58"
+                android:startX="70"
+                android:startY="14"
+                android:type="linear">
+                <item android:color="#6A11CB" android:offset="0.0" />
+                <item android:color="#1F1238" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
-        android:fillColor="#00F0FF"
-        android:pathData="M43,53 L69,26 L83,26 L56,55 Z" />
+        android:pathData="M14,62 C36,48 104,48 126,62 C104,74 36,74 14,62 Z"
+        android:strokeColor="#9D4EDD"
+        android:strokeWidth="2">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="126"
+                android:endY="62"
+                android:startX="14"
+                android:startY="62"
+                android:type="linear">
+                <item android:color="#2E1F47" android:offset="0.0" />
+                <item android:color="#9D4EDD" android:offset="0.5" />
+                <item android:color="#2E1F47" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
-        android:fillColor="#00F0FF"
-        android:pathData="M41,26 L46,26 L38,82 L34,82 Z" />
+        android:fillColor="#9D4EDD"
+        android:pathData="M38,80 C38,73 46,72 56,73 C62,74 64,78 63,84 C61,91 53,94 46,93 C40,92 38,86 38,80 Z"
+        android:strokeColor="#D946EF"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="#9D4EDD"
+        android:pathData="M102,80 C102,73 94,72 84,73 C78,74 76,78 77,84 C79,91 87,94 94,93 C100,92 102,86 102,80 Z"
+        android:strokeColor="#D946EF"
+        android:strokeWidth="1.5" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M63,79 C67,76 73,76 77,79"
+        android:strokeColor="#D946EF"
+        android:strokeWidth="2.5" />
 </vector>
 EOF
 
@@ -342,7 +519,7 @@ cat << 'EOF' > app/src/main/res/drawable/ic_bolt.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00F0FF"
+        android:fillColor="#00D2FF"
         android:pathData="M13.2,2 L4.5,13.2 H11.2 L9.8,22 L19.5,10.2 H12.6 L13.2,2 Z" />
 </vector>
 EOF
@@ -355,24 +532,11 @@ cat << 'EOF' > app/src/main/res/drawable/ic_shield.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#A855F7"
+        android:fillColor="#9D4EDD"
         android:pathData="M12,2 L4,5.5 V11.4 C4,16.5 7.4,21.1 12,22.5 C16.6,21.1 20,16.5 20,11.4 V5.5 L12,2 Z M12,4.4 L17.8,6.9 V11.4 C17.8,15.3 15.3,18.9 12,20.2 C8.7,18.9 6.2,15.3 6.2,11.4 V6.9 L12,4.4 Z" />
     <path
-        android:fillColor="#A855F7"
+        android:fillColor="#D946EF"
         android:pathData="M12,7 L8.5,8.5 V11.5 C8.5,14.1 10,16.4 12,17.4 C14,16.4 15.5,14.1 15.5,11.5 V8.5 L12,7 Z" />
-</vector>
-EOF
-
-cat << 'EOF' > app/src/main/res/drawable/ic_flame.xml
-<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FF2A6D"
-        android:pathData="M12.6,2.2 C12.6,2.2 17.5,6.1 17.5,11.2 C17.5,12.1 17.3,13 16.9,13.7 C17.8,12.9 18.4,11.6 18.4,10.2 C19.9,11.8 20.5,13.8 20.1,16 C19.4,19.4 16.3,22 12.6,22 C8.1,22 4.5,18.4 4.5,14 C4.5,10.4 7.1,7.5 9.2,5.3 C10.6,3.9 11.7,2.8 12.6,2.2 Z M12.2,12.4 C10.7,13.7 9.8,15 9.8,16.5 C9.8,18.1 11,19.2 12.5,19.2 C14.1,19.2 15.2,18 15.2,16.4 C15.2,14.9 14,13.6 12.2,12.4 Z" />
 </vector>
 EOF
 
@@ -384,12 +548,12 @@ cat << 'EOF' > app/src/main/res/drawable/ic_lock.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00F0FF"
-        android:pathData="M17,10 H16 V7 C16,4.8 14.2,3 12,3 C9.8,3 8,4.8 8,7 V10 H7 C5.9,10 5,10.9 5,12 V19 C5,20.1 5.9,21 7,21 H17 C18.1,21 19,20.1 19,19 V12 C19,10.9 18.1,10 17,10 Z M10,7 C10,5.9 10.9,5 12,5 C13.1,5 14,5.9 14,7 V10 H10 V7 Z M13,16.7 V18 H11 V16.7 C10.4,16.4 10,15.8 10,15 C10,13.9 10.9,13 12,13 C13.1,13 14,13.9 14,15 C14,15.8 13.6,16.4 13,16.7 Z" />
+        android:fillColor="#988EB3"
+        android:pathData="M17,10 H16 V7 C16,4.8 14.2,3 12,3 C9.8,3 8,4.8 8,7 V10 H7 C5.9,10 5,10.9 5,12 V19 C5,20.1 5.9,21 7,21 H17 C18.1,21 19,20.1 19,19 V12 C19,10.9 18.1,10 17,10 Z M10,7 C10,5.9 10.9,5 12,5 C13.1,5 14,5.9 14,7 V10 H10 V7 Z" />
 </vector>
 EOF
 
-cat << 'EOF' > app/src/main/res/drawable/ic_desktop.xml
+cat << 'EOF' > app/src/main/res/drawable/ic_arrow_back.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -397,8 +561,73 @@ cat << 'EOF' > app/src/main/res/drawable/ic_desktop.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#8A8D9F"
-        android:pathData="M21,3 H3 C1.9,3 1,3.9 1,5 V16 C1,17.1 1.9,18 3,18 H10 L8.5,20.5 V21 H15.5 V20.5 L14,18 H21 C22.1,18 23,17.1 23,16 V5 C23,3.9 22.1,3 21,3 Z M21,15.5 H3 V5.5 H21 V15.5 Z" />
+        android:fillColor="#F5F3FF"
+        android:pathData="M20,11 H7.83 L13.42,5.41 L12,4 L4,12 L12,20 L13.41,18.59 L7.83,13 H20 V11 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_arrow_forward.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M12,4 L10.59,5.41 L16.17,11 H4 V13 H16.17 L10.59,18.59 L12,20 L20,12 L12,4 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_menu.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M3,6 H21 V8 H3 V6 Z M3,11 H21 V13 H3 V11 Z M3,16 H21 V18 H3 V16 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_more_vert.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M12,8 C13.1,8 14,7.1 14,6 C14,4.9 13.1,4 12,4 C10.9,4 10,4.9 10,6 C10,7.1 10.9,8 12,8 Z M12,10 C10.9,10 10,10.9 10,12 C10,13.1 10.9,14 12,14 C13.1,14 14,13.1 14,12 C14,10.9 13.1,10 12,10 Z M12,16 C10.9,16 10,16.9 10,18 C10,19.1 10.9,20 12,20 C13.1,20 14,19.1 14,18 C14,16.9 13.1,16 12,16 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_grid.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M4,4 H8 V8 H4 Z M10,4 H14 V8 H10 Z M16,4 H20 V8 H16 Z M4,10 H8 V14 H4 Z M10,10 H14 V14 H10 Z M16,10 H20 V14 H16 Z M4,16 H8 V20 H4 Z M10,16 H14 V20 H10 Z M16,16 H20 V20 H16 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_profile.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M12,2 C6.48,2 2,6.48 2,12 C2,17.52 6.48,22 12,22 C17.52,22 22,17.52 22,12 C22,6.48 17.52,2 12,2 Z M12,5 C13.66,5 15,6.34 15,8 C15,9.66 13.66,11 12,11 C10.34,11 9,9.66 9,8 C9,6.34 10.34,5 12,5 Z M12,19.2 C9.5,19.2 7.29,17.92 6,15.98 C6.03,13.99 10,12.9 12,12.9 C13.99,12.9 17.97,13.99 18,15.98 C16.71,17.92 14.5,19.2 12,19.2 Z" />
 </vector>
 EOF
 
@@ -410,12 +639,12 @@ cat << 'EOF' > app/src/main/res/drawable/ic_close.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#8A8D9F"
+        android:fillColor="#F5F3FF"
         android:pathData="M18.3,5.71 L12,12 L5.7,5.71 L4.29,7.12 L10.59,13.41 L4.29,19.71 L5.7,21.12 L12,14.83 L18.3,21.12 L19.71,19.71 L13.41,13.41 L19.71,7.12 Z" />
 </vector>
 EOF
 
-cat << 'EOF' > app/src/main/res/drawable/ic_tile_search.xml
+cat << 'EOF' > app/src/main/res/drawable/ic_add.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -423,12 +652,12 @@ cat << 'EOF' > app/src/main/res/drawable/ic_tile_search.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00F0FF"
-        android:pathData="M10.5,3 C6.36,3 3,6.36 3,10.5 C3,14.64 6.36,18 10.5,18 C12.24,18 13.84,17.4 15.12,16.4 L19.86,21.14 L21.27,19.73 L16.53,14.99 C17.46,13.73 18,12.18 18,10.5 C18,6.36 14.64,3 10.5,3 Z M10.5,5.2 C13.43,5.2 15.8,7.57 15.8,10.5 C15.8,13.43 13.43,15.8 10.5,15.8 C7.57,15.8 5.2,13.43 5.2,10.5 C5.2,7.57 7.57,5.2 10.5,5.2 Z" />
+        android:fillColor="#F5F3FF"
+        android:pathData="M19,13 H13 V19 H11 V13 H5 V11 H11 V5 H13 V11 H19 V13 Z" />
 </vector>
 EOF
 
-cat << 'EOF' > app/src/main/res/drawable/ic_tile_wiki.xml
+cat << 'EOF' > app/src/main/res/drawable/ic_google_g.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -436,12 +665,21 @@ cat << 'EOF' > app/src/main/res/drawable/ic_tile_wiki.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F4F5F8"
-        android:pathData="M3,5 H6.2 L8.7,14.5 L11,7 H13 L15.3,14.5 L17.8,5 H21 L16.7,19 H14.3 L12,11.6 L9.7,19 H7.3 L3,5 Z" />
+        android:fillColor="#4285F4"
+        android:pathData="M21.8,12.2 C21.8,11.5 21.7,10.8 21.6,10.2 H12 V14.1 H17.5 C17.3,15.3 16.5,16.4 15.4,17.1 V19.6 H18.7 C20.6,17.8 21.8,15.3 21.8,12.2 Z" />
+    <path
+        android:fillColor="#34A853"
+        android:pathData="M12,22 C14.8,22 17.1,21.1 18.7,19.6 L15.4,17.1 C14.5,17.7 13.4,18.1 12,18.1 C9.4,18.1 7.2,16.3 6.4,13.9 H3 V16.5 C4.6,19.7 8,22 12,22 Z" />
+    <path
+        android:fillColor="#FBBC05"
+        android:pathData="M6.4,13.9 C6.2,13.3 6.1,12.7 6.1,12 C6.1,11.3 6.2,10.7 6.4,10.1 V7.5 H3 C2.3,8.9 2,10.4 2,12 C2,13.6 2.3,15.1 3,16.5 L6.4,13.9 Z" />
+    <path
+        android:fillColor="#EA4335"
+        android:pathData="M12,5.9 C13.5,5.9 14.9,6.4 15.9,7.4 L18.8,4.5 C17.1,2.9 14.8,2 12,2 C8,2 4.6,4.3 3,7.5 L6.4,10.1 C7.2,7.7 9.4,5.9 12,5.9 Z" />
 </vector>
 EOF
 
-cat << 'EOF' > app/src/main/res/drawable/ic_tile_code.xml
+cat << 'EOF' > app/src/main/res/drawable/ic_youtube.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -449,12 +687,48 @@ cat << 'EOF' > app/src/main/res/drawable/ic_tile_code.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#A855F7"
-        android:pathData="M8.7,16.6 L4.1,12 L8.7,7.4 L7.3,6 L1.3,12 L7.3,18 L8.7,16.6 Z M15.3,16.6 L19.9,12 L15.3,7.4 L16.7,6 L22.7,12 L16.7,18 L15.3,16.6 Z M13.4,5.2 L10.2,18.8 L11.9,19.2 L15.1,5.6 L13.4,5.2 Z" />
+        android:fillColor="#FF0033"
+        android:pathData="M21.6,7.2 C21.4,6.3 20.7,5.6 19.8,5.4 C18.2,5 12,5 12,5 C12,5 5.8,5 4.2,5.4 C3.3,5.6 2.6,6.3 2.4,7.2 C2,8.8 2,12 2,12 C2,12 2,15.2 2.4,16.8 C2.6,17.7 3.3,18.4 4.2,18.6 C5.8,19 12,19 12,19 C12,19 18.2,19 19.8,18.6 C20.7,18.4 21.4,17.7 21.6,16.8 C22,15.2 22,12 22,12 C22,12 22,8.8 21.6,7.2 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M10,15 V9 L15.2,12 Z" />
 </vector>
 EOF
 
-cat << 'EOF' > app/src/main/res/drawable/ic_tile_media.xml
+cat << 'EOF' > app/src/main/res/drawable/ic_instagram.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:pathData="M7,3 H17 C19.2,3 21,4.8 21,7 V17 C21,19.2 19.2,21 17,21 H7 C4.8,21 3,19.2 3,17 V7 C3,4.8 4.8,3 7,3 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="21"
+                android:endY="3"
+                android:startX="3"
+                android:startY="21"
+                android:type="linear">
+                <item android:color="#FEDA75" android:offset="0.0" />
+                <item android:color="#D62976" android:offset="0.5" />
+                <item android:color="#962FBF" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12,8.5 C13.9,8.5 15.5,10.1 15.5,12 C15.5,13.9 13.9,15.5 12,15.5 C10.1,15.5 8.5,13.9 8.5,12 C8.5,10.1 10.1,8.5 12,8.5 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16.8,6.2 C17.4,6.2 17.8,6.6 17.8,7.2 C17.8,7.8 17.4,8.2 16.8,8.2 C16.2,8.2 15.8,7.8 15.8,7.2 C15.8,6.6 16.2,6.2 16.8,6.2 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_private_mask.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -462,12 +736,154 @@ cat << 'EOF' > app/src/main/res/drawable/ic_tile_media.xml
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FF2A6D"
-        android:pathData="M21,6.5 C21,5.1 19.9,4 18.5,4 H5.5 C4.1,4 3,5.1 3,6.5 V17.5 C3,18.9 4.1,20 5.5,20 H18.5 C19.9,20 21,18.9 21,17.5 V6.5 Z M10,15.5 V8.5 L16,12 L10,15.5 Z" />
+        android:fillColor="#F5F3FF"
+        android:pathData="M3,12 C3,8.5 5.8,7 9,7 C10.7,7 11.4,8 12,8 C12.6,8 13.3,7 15,7 C18.2,7 21,8.5 21,12 C21,15.3 18.4,17 15.6,17 C13.8,17 12.8,15.8 12,14.5 C11.2,15.8 10.2,17 8.4,17 C5.6,17 3,15.3 3,12 Z M7.8,13.5 C8.9,13.5 9.8,12.7 9.8,11.7 C9.8,10.7 8.9,10 7.8,10 C6.7,10 5.8,10.7 5.8,11.7 C5.8,12.7 6.7,13.5 7.8,13.5 Z M16.2,13.5 C17.3,13.5 18.2,12.7 18.2,11.7 C18.2,10.7 17.3,10 16.2,10 C15.1,10 14.2,10.7 14.2,11.7 C14.2,12.7 15.1,13.5 16.2,13.5 Z" />
 </vector>
 EOF
 
-# Media Notification Control Vectors
+cat << 'EOF' > app/src/main/res/drawable/ic_trash.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M6,19 C6,20.1 6.9,21 8,21 H16 C17.1,21 18,20.1 18,19 V7 H6 V19 Z M19,4 H15.5 L14.5,3 H9.5 L8.5,4 H5 V6 H19 V4 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_bookmark.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M12,17.27 L18.18,21 L16.54,13.97 L22,9.24 L14.81,8.63 L12,2 L9.19,8.63 L2,9.24 L7.46,13.97 L5.82,21 L12,17.27 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_download.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M5,20 H19 V18 H5 V20 Z M19,9 H15 V3 H9 V9 H5 L12,16 L19,9 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_history.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M13,3 C8.03,3 4,7.03 4,12 H1 L4.89,15.89 L4.96,16.03 L9,12 H6 C6,8.13 9.13,5 13,5 C16.87,5 20,8.13 20,12 C20,15.87 16.87,19 13,19 C11.07,19 9.32,18.21 8.06,16.94 L6.64,18.36 C8.27,19.99 10.51,21 13,21 C17.97,21 22,16.97 22,12 C22,7.03 17.97,3 13,3 Z M12,8 V13 L16.28,15.54 L17,14.33 L13.5,12.25 V8 H12 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_extension.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M20.5,11 H19 V7 C19,5.9 18.1,5 17,5 H13 V3.5 C13,2.12 11.88,1 10.5,1 C9.12,1 8,2.12 8,3.5 V5 H4 C2.9,5 2,5.9 2,7 V10.8 H3.5 C4.99,10.8 6.2,12.01 6.2,13.5 C6.2,14.99 4.99,16.2 3.5,16.2 H2 V20 C2,21.1 2.9,22 4,22 H7.8 V20.5 C7.8,19.01 9.01,17.8 10.5,17.8 C11.99,17.8 13.2,19.01 13.2,20.5 V22 H17 C18.1,22 19,21.1 19,20 V16 H20.5 C21.88,16 23,14.88 23,13.5 C23,12.12 21.88,11 20.5,11 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_settings.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M19.14,12.94 C19.18,12.64 19.2,12.33 19.2,12 C19.2,11.68 19.18,11.36 19.13,11.06 L21.16,9.48 C21.34,9.34 21.39,9.07 21.28,8.87 L19.36,5.55 C19.24,5.33 18.99,5.26 18.77,5.33 L16.38,6.29 C15.88,5.91 15.35,5.59 14.76,5.35 L14.4,2.81 C14.36,2.57 14.16,2.4 13.92,2.4 H10.08 C9.84,2.4 9.65,2.57 9.61,2.81 L9.25,5.35 C8.66,5.59 8.12,5.92 7.63,6.29 L5.24,5.33 C5.02,5.25 4.77,5.33 4.65,5.55 L2.74,8.87 C2.62,9.08 2.66,9.34 2.86,9.48 L4.89,11.06 C4.84,11.36 4.8,11.69 4.8,12 C4.8,12.31 4.82,12.64 4.87,12.94 L2.84,14.52 C2.66,14.66 2.61,14.93 2.72,15.13 L4.64,18.45 C4.76,18.67 5.01,18.74 5.23,18.67 L7.62,17.71 C8.12,18.09 8.65,18.41 9.24,18.65 L9.6,21.19 C9.65,21.43 9.84,21.6 10.08,21.6 H13.92 C14.16,21.6 14.36,21.43 14.39,21.19 L14.75,18.65 C15.34,18.41 15.88,18.09 16.37,17.71 L18.76,18.67 C18.98,18.75 19.23,18.67 19.35,18.45 L21.27,15.13 C21.39,14.91 21.34,14.66 21.15,14.52 L19.14,12.94 Z M12,15.6 C10.02,15.6 8.4,13.98 8.4,12 C8.4,10.02 10.02,8.4 12,8.4 C13.98,8.4 15.6,10.02 15.6,12 C15.6,13.98 13.98,15.6 12,15.6 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_night_mode.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M12,3 C7.03,3 3,7.03 3,12 C3,16.97 7.03,21 12,21 C15.53,21 18.59,18.96 20.06,16 C19.26,16.28 18.4,16.43 17.5,16.43 C13.36,16.43 10,13.07 10,8.93 C10,6.68 11,4.66 12.58,3.29 C12.39,3.1 12.2,3 12,3 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_desktop.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M21,3 H3 C1.9,3 1,3.9 1,5 V16 C1,17.1 1.9,18 3,18 H10 L8.5,20.5 V21 H15.5 V20.5 L14,18 H21 C22.1,18 23,17.1 23,16 V5 C23,3.9 22.1,3 21,3 Z M21,15.5 H3 V5.5 H21 V15.5 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_find.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M15.5,14 H14.71 L14.43,13.73 C15.41,12.59 16,11.11 16,9.5 C16,5.91 13.09,3 9.5,3 C5.91,3 3,5.91 3,9.5 C3,13.09 5.91,16 9.5,16 C11.11,16 12.59,15.41 13.73,14.43 L14,14.71 V15.5 L19,20.49 L20.49,19 L15.5,14 Z M9.5,14 C7.01,14 5,11.99 5,9.5 C5,7.01 7.01,5 9.5,5 C11.99,5 14,7.01 14,9.5 C14,11.99 11.99,14 9.5,14 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_translate.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M12.87,15.07 L10.33,12.56 L10.36,12.53 C12.1,10.59 13.34,8.36 14.07,6 H17 V4 H10 V2 H8 V4 H1 V5.99 H12.17 C11.5,7.92 10.44,9.75 9,11.35 C8.07,10.32 7.3,9.19 6.69,8 H4.69 C5.42,9.63 6.42,11.17 7.67,12.56 L2.58,17.58 L4,19 L9,14 L12.11,17.11 L12.87,15.07 Z M18.5,10 H16.5 L12,22 H14 L15.12,19 H19.87 L21,22 H23 L18.5,10 Z M15.88,17 L17.5,12.67 L19.12,17 H15.88 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_share.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M18,16.08 C17.24,16.08 16.56,16.38 16.04,16.85 L8.91,12.7 C8.96,12.47 9,12.24 9,12 C9,11.76 8.96,11.53 8.91,11.3 L15.96,7.19 C16.5,7.69 17.21,8 18,8 C19.66,8 21,6.66 21,5 C21,3.34 19.66,2 18,2 C16.34,2 15,3.34 15,5 C15,5.24 15.04,5.47 15.09,5.7 L8.04,9.81 C7.5,9.31 6.79,9 6,9 C4.34,9 3,10.34 3,12 C3,13.66 4.34,15 6,15 C6.79,15 7.5,14.69 8.04,14.19 L15.16,18.35 C15.11,18.56 15.08,18.78 15.08,19 C15.08,20.61 16.39,21.92 18,21.92 C19.61,21.92 20.92,20.61 20.92,19 C20.92,17.39 19.61,16.08 18,16.08 Z" />
+</vector>
+EOF
+
 cat << 'EOF' > app/src/main/res/drawable/ic_play.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -475,9 +891,7 @@ cat << 'EOF' > app/src/main/res/drawable/ic_play.xml
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#F4F5F8"
-        android:pathData="M8,5 V19 L19,12 Z" />
+    <path android:fillColor="#F5F3FF" android:pathData="M8,5 V19 L19,12 Z" />
 </vector>
 EOF
 
@@ -488,9 +902,7 @@ cat << 'EOF' > app/src/main/res/drawable/ic_pause.xml
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#F4F5F8"
-        android:pathData="M6,5 H10 V19 H6 Z M14,5 H18 V19 H14 Z" />
+    <path android:fillColor="#F5F3FF" android:pathData="M6,5 H10 V19 H6 Z M14,5 H18 V19 H14 Z" />
 </vector>
 EOF
 
@@ -501,9 +913,7 @@ cat << 'EOF' > app/src/main/res/drawable/ic_prev.xml
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#F4F5F8"
-        android:pathData="M6,6 H8 V18 H6 Z M9.5,12 L18,18 V6 Z" />
+    <path android:fillColor="#F5F3FF" android:pathData="M6,6 H8 V18 H6 Z M9.5,12 L18,18 V6 Z" />
 </vector>
 EOF
 
@@ -514,80 +924,84 @@ cat << 'EOF' > app/src/main/res/drawable/ic_next.xml
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#F4F5F8"
-        android:pathData="M6,18 L14.5,12 L6,6 Z M16,6 H18 V18 H16 Z" />
+    <path android:fillColor="#F5F3FF" android:pathData="M6,18 L14.5,12 L6,6 Z M16,6 H18 V18 H16 Z" />
 </vector>
 EOF
 
-# UI Shapes (Zero blur, crisp 1dp Neon Cyber-AI borders)
-cat << 'EOF' > app/src/main/res/drawable/bg_surface_card.xml
+# =============================================================================
+# 6. Ultraviolet UI Drawables (Zero Blur, Crisp 1dp Rim Borders)
+# =============================================================================
+cat << 'EOF' > app/src/main/res/drawable/bg_search_pill.xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/elevated_surface" />
-    <stroke android:width="1dp" android:color="@color/border_subtle" />
-    <corners android:radius="14dp" />
+    <solid android:color="@color/elevated_card" />
+    <stroke android:width="1.2dp" android:color="@color/ultraviolet_glow" />
+    <corners android:radius="28dp" />
 </shape>
 EOF
 
-cat << 'EOF' > app/src/main/res/drawable/bg_omnibox.xml
-<?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_focused="true">
-        <shape android:shape="rectangle">
-            <solid android:color="@color/void_black" />
-            <stroke android:width="1.2dp" android:color="@color/hyper_cyan" />
-            <corners android:radius="20dp" />
-        </shape>
-    </item>
-    <item>
-        <shape android:shape="rectangle">
-            <solid android:color="@color/void_black" />
-            <stroke android:width="1dp" android:color="@color/border_subtle" />
-            <corners android:radius="20dp" />
-        </shape>
-    </item>
-</selector>
-EOF
-
-cat << 'EOF' > app/src/main/res/drawable/bg_omnibox_focused.xml
+cat << 'EOF' > app/src/main/res/drawable/bg_violet_circle.xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/void_black" />
-    <stroke android:width="1.2dp" android:color="@color/hyper_cyan" />
-    <corners android:radius="20dp" />
-</shape>
-EOF
-
-cat << 'EOF' > app/src/main/res/drawable/bg_pill_turbo.xml
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/cyan_tint" />
-    <stroke android:width="1dp" android:color="@color/hyper_cyan" />
-    <corners android:radius="18dp" />
-</shape>
-EOF
-
-cat << 'EOF' > app/src/main/res/drawable/bg_pill_shield.xml
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/violet_tint" />
-    <stroke android:width="1dp" android:color="@color/neural_violet" />
-    <corners android:radius="18dp" />
-</shape>
-EOF
-
-cat << 'EOF' > app/src/main/res/drawable/bg_pill_burn.xml
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/magenta_tint" />
+    android:shape="oval">
+    <gradient
+        android:angle="135"
+        android:endColor="@color/ultraviolet_glow"
+        android:startColor="@color/violet_deep" />
     <stroke android:width="1dp" android:color="@color/neon_magenta" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_speed_dial.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/elevated_card" />
+    <stroke android:width="1dp" android:color="@color/rim_border" />
     <corners android:radius="18dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_card_ultraviolet.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/elevated_card" />
+    <stroke android:width="1dp" android:color="@color/rim_border" />
+    <corners android:radius="18dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_dock_curved.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/elevated_card" />
+    <stroke android:width="1dp" android:color="@color/rim_border" />
+    <corners android:topLeftRadius="26dp" android:topRightRadius="26dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_center_k_orb.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:angle="270"
+        android:endColor="#1B1033"
+        android:startColor="#351C63" />
+    <stroke android:width="1.6dp" android:color="@color/ultraviolet_glow" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_url_pill.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/elevated_card" />
+    <stroke android:width="1dp" android:color="@color/rim_border" />
+    <corners android:radius="22dp" />
 </shape>
 EOF
 
@@ -595,19 +1009,64 @@ cat << 'EOF' > app/src/main/res/drawable/bg_tab_counter.xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/void_black" />
+    <solid android:color="@android:color/transparent" />
     <stroke android:width="1.5dp" android:color="@color/ice_white" />
-    <corners android:radius="8dp" />
+    <corners android:radius="6dp" />
 </shape>
 EOF
 
-cat << 'EOF' > app/src/main/res/drawable/bg_blocked_badge.xml
+cat << 'EOF' > app/src/main/res/drawable/bg_shield_pill.xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/violet_tint" />
-    <stroke android:width="1dp" android:color="@color/neural_violet" />
-    <corners android:radius="10dp" />
+    <stroke android:width="1dp" android:color="@color/ultraviolet_glow" />
+    <corners android:radius="14dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_badge_new.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="@color/neon_magenta"
+        android:startColor="@color/ultraviolet_glow" />
+    <corners android:radius="12dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_tab_card_active.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/elevated_card" />
+    <stroke android:width="1.8dp" android:color="@color/ultraviolet_glow" />
+    <corners android:radius="22dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_tab_card_inactive.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/elevated_card" />
+    <stroke android:width="1dp" android:color="@color/rim_border" />
+    <corners android:radius="22dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_private_cta.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="#3D1C6E"
+        android:startColor="#241045" />
+    <stroke android:width="1.4dp" android:color="@color/neon_magenta" />
+    <corners android:radius="28dp" />
 </shape>
 EOF
 
@@ -615,49 +1074,18 @@ cat << 'EOF' > app/src/main/res/drawable/bg_bottom_sheet.xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/elevated_surface" />
-    <stroke android:width="1dp" android:color="@color/border_subtle" />
-    <corners android:topLeftRadius="20dp" android:topRightRadius="20dp" />
+    <solid android:color="@color/elevated_card" />
+    <stroke android:width="1dp" android:color="@color/rim_border" />
+    <corners android:topLeftRadius="24dp" android:topRightRadius="24dp" />
 </shape>
 EOF
 
-cat << 'EOF' > app/src/main/res/drawable/bg_tab_row_active_cyan.xml
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/void_black" />
-    <stroke android:width="1.2dp" android:color="@color/hyper_cyan" />
-    <corners android:radius="12dp" />
-</shape>
-EOF
-
-cat << 'EOF' > app/src/main/res/drawable/bg_tab_row_active_violet.xml
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/void_black" />
-    <stroke android:width="1.2dp" android:color="@color/neural_violet" />
-    <corners android:radius="12dp" />
-</shape>
-EOF
-
-cat << 'EOF' > app/src/main/res/drawable/bg_tab_row_inactive.xml
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@color/void_black" />
-    <stroke android:width="1dp" android:color="@color/border_subtle" />
-    <corners android:radius="12dp" />
-</shape>
-EOF
-
-# Hyper Cyan -> Neural Violet Progress Gradient
-cat << 'EOF' > app/src/main/res/drawable/progress_volt.xml
+cat << 'EOF' > app/src/main/res/drawable/progress_ultraviolet.xml
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape>
-            <solid android:color="@color/border_subtle" />
+            <solid android:color="@color/rim_border" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
@@ -665,8 +1093,8 @@ cat << 'EOF' > app/src/main/res/drawable/progress_volt.xml
             <shape>
                 <gradient
                     android:angle="0"
-                    android:endColor="@color/neural_violet"
-                    android:startColor="@color/hyper_cyan"
+                    android:endColor="@color/neon_magenta"
+                    android:startColor="@color/electric_azure"
                     android:type="linear" />
             </shape>
         </clip>
@@ -675,605 +1103,1595 @@ cat << 'EOF' > app/src/main/res/drawable/progress_volt.xml
 EOF
 
 # =============================================================================
-# 6. XML Layouts (100% Zero Emojis, Vector Icons Only)
+# 7. XML Layouts (All 6 Ultraviolet Screens — Dock Overlap Fixed)
 # =============================================================================
 cat << 'EOF' > app/src/main/res/layout/activity_main.xml
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/void_black"
-    android:orientation="vertical">
+    android:background="@color/canvas_obsidian">
 
-    <!-- Main Viewport -->
-    <FrameLayout
-        android:id="@+id/viewportContainer"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@color/void_black">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <FrameLayout
-            android:id="@+id/engineHost"
+        <!-- Compact Top Floating URL Pill (Visible on web pages, hidden on Home & PiP) -->
+        <LinearLayout
+            android:id="@+id/topUrlBar"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/void_black"
-            android:visibility="gone" />
-
-        <!-- Native KINETIC Home Start Screen -->
-        <ScrollView
-            android:id="@+id/homeScreen"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/void_black"
-            android:fillViewport="true"
-            android:overScrollMode="never">
+            android:layout_height="wrap_content"
+            android:background="@color/canvas_obsidian"
+            android:orientation="vertical"
+            android:paddingStart="12dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="6dp"
+            android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingStart="24dp"
-                android:paddingTop="56dp"
-                android:paddingEnd="24dp"
-                android:paddingBottom="32dp">
+                android:layout_height="44dp"
+                android:background="@drawable/bg_url_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="8dp">
 
                 <ImageView
-                    android:layout_width="76dp"
-                    android:layout_height="76dp"
-                    android:contentDescription="@string/app_name"
-                    android:src="@drawable/ic_kinetic_logo" />
+                    android:id="@+id/lockIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="HTTPS"
+                    android:src="@drawable/ic_lock" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:letterSpacing="0.24"
-                    android:text="KINETIC"
+                <EditText
+                    android:id="@+id/urlInput"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:ellipsize="end"
+                    android:hint="@string/search_hint"
+                    android:imeOptions="actionGo"
+                    android:inputType="textUri"
+                    android:maxLines="1"
+                    android:selectAllOnFocus="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:singleLine="true"
                     android:textColor="@color/ice_white"
-                    android:textSize="26sp"
-                    android:textStyle="bold" />
+                    android:textColorHint="@color/muted_lavender"
+                    android:textSize="14sp" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:letterSpacing="0.14"
-                    android:text="DUAL-ENGINE  /  ZERO TELEMETRY"
-                    android:textColor="@color/muted_slate"
-                    android:textSize="11sp" />
-
-                <!-- Session Trackers Blocked Pill -->
                 <LinearLayout
+                    android:id="@+id/urlShieldBadge"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:background="@drawable/bg_surface_card"
+                    android:layout_height="28dp"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_shield_pill"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="10dp">
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp">
 
                     <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@string/shield_label"
+                        android:id="@+id/urlEngineIcon"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:contentDescription="Engine"
                         android:src="@drawable/ic_shield" />
 
                     <TextView
-                        android:id="@+id/homeBlockedCountText"
+                        android:id="@+id/urlBlockedCount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
+                        android:layout_marginStart="4dp"
                         android:text="0"
-                        android:textColor="@color/neural_violet"
-                        android:textSize="15sp"
+                        android:textColor="@color/ice_white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/urlOverflowBtn"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="4dp"
+                    android:clickable="true"
+                    android:contentDescription="Menu"
+                    android:focusable="true"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_more_vert" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Inline Find-in-Page Bar -->
+        <LinearLayout
+            android:id="@+id/findInPageBar"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="@color/elevated_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="8dp"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/findInput"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="Find in page..."
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:fontFamily="sans-serif-medium"
+                android:singleLine="true"
+                android:textColor="@color/ice_white"
+                android:textColorHint="@color/muted_lavender"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/findPrevBtn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:clickable="true"
+                android:contentDescription="Previous match"
+                android:focusable="true"
+                android:padding="7dp"
+                android:src="@drawable/ic_arrow_back" />
+
+            <ImageView
+                android:id="@+id/findNextBtn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:clickable="true"
+                android:contentDescription="Next match"
+                android:focusable="true"
+                android:padding="7dp"
+                android:src="@drawable/ic_arrow_forward" />
+
+            <ImageView
+                android:id="@+id/findCloseBtn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:clickable="true"
+                android:contentDescription="Close find"
+                android:focusable="true"
+                android:padding="7dp"
+                android:src="@drawable/ic_close" />
+        </LinearLayout>
+
+        <!-- Thin 2dp Ultraviolet Progress Bar -->
+        <ProgressBar
+            android:id="@+id/pageProgressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/progress_ultraviolet"
+            android:visibility="gone" />
+
+        <!-- Main Viewport (58dp bottom margin prevents dock from overlapping website controls) -->
+        <FrameLayout
+            android:id="@+id/viewportContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginBottom="58dp"
+            android:layout_weight="1"
+            android:background="@color/canvas_obsidian">
+
+            <FrameLayout
+                android:id="@+id/engineHost"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/canvas_obsidian"
+                android:visibility="gone" />
+
+            <!-- Ultraviolet Home Screen (kinetic://home) -->
+            <ScrollView
+                android:id="@+id/homeScreen"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_aurora_waves"
+                android:fillViewport="true"
+                android:overScrollMode="never">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingStart="20dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="20dp"
+                    android:paddingBottom="32dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/homeGridBtn"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:clickable="true"
+                            android:contentDescription="Bookmarks"
+                            android:focusable="true"
+                            android:padding="7dp"
+                            android:src="@drawable/ic_grid" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1" />
+
+                        <ImageView
+                            android:id="@+id/homeProfileBtn"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:clickable="true"
+                            android:contentDescription="Settings"
+                            android:focusable="true"
+                            android:padding="7dp"
+                            android:src="@drawable/ic_profile" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:layout_marginTop="24dp"
+                        android:contentDescription="@string/app_name"
+                        android:src="@drawable/ic_kinetic_logo" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="sans-serif-black"
+                        android:letterSpacing="0.32"
+                        android:text="KINETIC"
+                        android:textColor="@color/ice_white"
+                        android:textSize="30sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:text="Ads &amp; Trackers Blocked"
-                        android:textColor="@color/ice_white"
-                        android:textSize="13sp" />
-                </LinearLayout>
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.16"
+                        android:text="@string/home_tagline"
+                        android:textColor="@color/muted_lavender"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
-                <!-- 4 Quick-Launch Tiles (2x2 Grid, Vector Icons) -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="36dp"
-                    android:orientation="horizontal">
-
+                    <!-- Rounded Google G Search Pill -->
                     <LinearLayout
-                        android:id="@+id/tileDuckDuckGo"
-                        android:layout_width="0dp"
-                        android:layout_height="92dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_surface_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="26dp"
+                        android:background="@drawable/bg_search_pill"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="6dp">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:contentDescription="DuckDuckGo"
-                            android:src="@drawable/ic_tile_search" />
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="Google"
+                            android:src="@drawable/ic_google_g" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="DuckDuckGo"
+                        <EditText
+                            android:id="@+id/homeSearchInput"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="@string/search_hint"
+                            android:imeOptions="actionGo"
+                            android:inputType="textUri"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:singleLine="true"
                             android:textColor="@color/ice_white"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:textColorHint="@color/muted_lavender"
+                            android:textSize="15sp" />
+
+                        <FrameLayout
+                            android:id="@+id/homeSearchGoBtn"
+                            android:layout_width="42dp"
+                            android:layout_height="42dp"
+                            android:background="@drawable/bg_violet_circle"
+                            android:clickable="true"
+                            android:contentDescription="Go"
+                            android:focusable="true">
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="Go"
+                                android:src="@drawable/ic_arrow_forward" />
+                        </FrameLayout>
                     </LinearLayout>
 
+                    <!-- Dynamic Speed-Dial Grid (always keeps + Add visible; long-press custom to delete) -->
                     <LinearLayout
-                        android:id="@+id/tileWikipedia"
-                        android:layout_width="0dp"
-                        android:layout_height="92dp"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_surface_card"
+                        android:id="@+id/speedDialContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="24dp"
+                        android:orientation="vertical" />
+
+                    <!-- "A faster, cleaner, more private web >" Card -->
+                    <LinearLayout
+                        android:id="@+id/privacyBannerCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="76dp"
+                        android:layout_marginTop="22dp"
+                        android:background="@drawable/bg_card_ultraviolet"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="14dp">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:contentDescription="Wikipedia"
-                            android:src="@drawable/ic_tile_wiki" />
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:contentDescription="Kinetic Shield"
+                            android:src="@drawable/ic_kinetic_logo" />
 
-                        <TextView
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="Wikipedia"
-                            android:textColor="@color/ice_white"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </LinearLayout>
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:orientation="horizontal">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/privacy_banner"
+                                android:textColor="@color/ice_white"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
 
-                    <LinearLayout
-                        android:id="@+id/tileGitHub"
-                        android:layout_width="0dp"
-                        android:layout_height="92dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_surface_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                            <TextView
+                                android:id="@+id/homeShieldStatsText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="Kinetic Shield active  •  0 blocked"
+                                android:textColor="@color/muted_lavender"
+                                android:textSize="11sp" />
+                        </LinearLayout>
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:contentDescription="GitHub"
-                            android:src="@drawable/ic_tile_code" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="GitHub"
-                            android:textColor="@color/ice_white"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/tileYouTube"
-                        android:layout_width="0dp"
-                        android:layout_height="92dp"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_surface_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-
-                        <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
-                            android:contentDescription="YouTube"
-                            android:src="@drawable/ic_tile_media" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="YouTube"
-                            android:textColor="@color/ice_white"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="Open Shield"
+                            android:src="@drawable/ic_arrow_forward" />
                     </LinearLayout>
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/homeEngineHint"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="28dp"
-                    android:text="TURBO Chromium active  |  Tap engine badge for SHIELD Gecko"
-                    android:textColor="@color/muted_slate"
-                    android:textSize="11sp" />
-            </LinearLayout>
-        </ScrollView>
-    </FrameLayout>
-
-    <!-- Thin 2dp Neon Gradient Progress Bar -->
-    <ProgressBar
-        android:id="@+id/pageProgressBar"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:max="100"
-        android:progress="0"
-        android:progressDrawable="@drawable/progress_volt"
-        android:visibility="invisible" />
-
-    <!-- Single Clean 56dp One-Handed Bottom Thumb Bar -->
-    <LinearLayout
-        android:id="@+id/bottomBar"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/elevated_surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp">
-
-        <!-- 1-Tap Engine Switcher Pill -->
-        <FrameLayout
-            android:id="@+id/engineTogglePill"
-            android:layout_width="38dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_pill_turbo"
-            android:clickable="true"
-            android:focusable="true">
-
-            <ImageView
-                android:id="@+id/engineToggleIcon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/turbo_label"
-                android:src="@drawable/ic_bolt" />
-        </FrameLayout>
-
-        <!-- Unified URL / Search Omnibox -->
-        <LinearLayout
-            android:id="@+id/omniboxContainer"
-            android:layout_width="0dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="6dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_omnibox"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="6dp">
-
-            <ImageView
-                android:id="@+id/lockIcon"
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_marginEnd="6dp"
-                android:contentDescription="HTTPS"
-                android:src="@drawable/ic_lock"
-                android:visibility="gone" />
-
-            <EditText
-                android:id="@+id/urlInput"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@android:color/transparent"
-                android:ellipsize="end"
-                android:hint="@string/omnibox_hint"
-                android:imeOptions="actionGo"
-                android:inputType="textUri"
-                android:maxLines="1"
-                android:selectAllOnFocus="true"
-                android:singleLine="true"
-                android:textColor="@color/ice_white"
-                android:textColorHint="@color/muted_slate"
-                android:textSize="13sp" />
-
-            <!-- Compact Blocked Tracker Badge (Vector + Count) -->
-            <LinearLayout
-                android:id="@+id/tabBlockedBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="22dp"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/bg_blocked_badge"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="5dp"
-                android:paddingEnd="6dp"
-                android:visibility="gone">
-
-                <ImageView
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:contentDescription="@string/shield_label"
-                    android:src="@drawable/ic_shield" />
-
-                <TextView
-                    android:id="@+id/tabBlockedCountText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp"
-                    android:text="0"
-                    android:textColor="@color/neural_violet"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- 1-Tap Desktop Site Toggle -->
-            <ImageView
-                android:id="@+id/desktopToggleBtn"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_marginStart="2dp"
-                android:clickable="true"
-                android:contentDescription="@string/desktop_mode"
-                android:focusable="true"
-                android:padding="5dp"
-                android:src="@drawable/ic_desktop"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <!-- Tab Counter Button -->
-        <TextView
-            android:id="@+id/tabCounterBtn"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_tab_counter"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:text="1"
-            android:textColor="@color/ice_white"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-
-        <!-- 1-Tap Burn Wipe Button -->
-        <FrameLayout
-            android:id="@+id/burnButton"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_pill_burn"
-            android:clickable="true"
-            android:contentDescription="@string/burn_session"
-            android:focusable="true">
-
-            <ImageView
-                android:layout_width="19dp"
-                android:layout_height="19dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/burn_session"
-                android:src="@drawable/ic_flame" />
+            </ScrollView>
         </FrameLayout>
     </LinearLayout>
-</LinearLayout>
+
+    <!-- Signature 5-Button Curved Bottom Dock + Raised 64dp Center K Orb -->
+    <FrameLayout
+        android:id="@+id/bottomDockContainer"
+        android:layout_width="match_parent"
+        android:layout_height="74dp"
+        android:layout_gravity="bottom">
+
+        <LinearLayout
+            android:id="@+id/bottomDockBar"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_dock_curved"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <ImageView
+                android:id="@+id/dockBackBtn"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:contentDescription="Back"
+                android:focusable="true"
+                android:padding="10dp"
+                android:src="@drawable/ic_arrow_back" />
+
+            <ImageView
+                android:id="@+id/dockForwardBtn"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:contentDescription="Forward"
+                android:focusable="true"
+                android:padding="10dp"
+                android:src="@drawable/ic_arrow_forward" />
+
+            <View
+                android:layout_width="72dp"
+                android:layout_height="1dp" />
+
+            <FrameLayout
+                android:id="@+id/dockTabsBtn"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:contentDescription="Tabs"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/tabCounterBtn"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_tab_counter"
+                    android:gravity="center"
+                    android:text="1"
+                    android:textColor="@color/ice_white"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
+            <ImageView
+                android:id="@+id/dockMenuBtn"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:contentDescription="Menu"
+                android:focusable="true"
+                android:padding="10dp"
+                android:src="@drawable/ic_menu" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/dockCenterKBtn"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_horizontal|top"
+            android:background="@drawable/bg_center_k_orb"
+            android:clickable="true"
+            android:contentDescription="Home and Burn"
+            android:focusable="true">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="center"
+                android:contentDescription="KINETIC Home"
+                android:src="@drawable/ic_kinetic_logo" />
+        </FrameLayout>
+    </FrameLayout>
+</FrameLayout>
 EOF
 
 cat << 'EOF' > app/src/main/res/layout/dialog_tab_switcher.xml
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_sheet"
-    android:orientation="vertical"
-    android:paddingStart="16dp"
-    android:paddingTop="14dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="24dp">
-
-    <View
-        android:layout_width="36dp"
-        android:layout_height="4dp"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginBottom="14dp"
-        android:background="@color/border_subtle" />
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_aurora_waves"
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="60dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingBottom="12dp">
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp">
 
         <TextView
             android:id="@+id/tabSheetHeader"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/open_tabs"
+            android:fontFamily="sans-serif-black"
+            android:text="Tabs (1)"
             android:textColor="@color/ice_white"
-            android:textSize="15sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
-        <LinearLayout
-            android:id="@+id/newTurboTabBtn"
+        <TextView
+            android:id="@+id/tabGroupBadge"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_pill_turbo"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_url_pill"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="Group"
+            android:textColor="@color/ice_white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/tabSwitcherCloseBtn"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:clickable="true"
+            android:contentDescription="Close switcher"
+            android:focusable="true"
+            android:padding="7dp"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/tabCarouselContainer"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:id="@+id/newTabPillBtn"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/bg_search_pill"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="22dp"
+        android:paddingEnd="24dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="New Tab"
+            android:src="@drawable/ic_add" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/new_tab"
+            android:textColor="@color/ice_white"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:background="@drawable/bg_dock_curved"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <LinearLayout
+            android:id="@+id/actionPrivateBtn"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="12dp">
+            android:gravity="center"
+            android:orientation="vertical">
 
             <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:contentDescription="@string/new_turbo_tab"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Private"
+                android:src="@drawable/ic_private_mask" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Private"
+                android:textColor="@color/ice_white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/actionTurboBtn"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Turbo"
                 android:src="@drawable/ic_bolt" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="@string/new_turbo_tab"
-                android:textColor="@color/hyper_cyan"
-                android:textSize="12sp"
+                android:layout_marginTop="4dp"
+                android:text="Turbo"
+                android:textColor="@color/electric_azure"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/newShieldTabBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:background="@drawable/bg_pill_shield"
+            android:id="@+id/actionShieldBtn"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="12dp">
+            android:gravity="center"
+            android:orientation="vertical">
 
             <ImageView
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:contentDescription="@string/new_shield_tab"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Shield"
                 android:src="@drawable/ic_shield" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="@string/new_shield_tab"
-                android:textColor="@color/neural_violet"
-                android:textSize="12sp"
+                android:layout_marginTop="4dp"
+                android:text="Shield"
+                android:textColor="@color/ultraviolet_glow"
+                android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/actionCloseAllBtn"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Close All"
+                android:src="@drawable/ic_trash" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Close All"
+                android:textColor="@color/ice_white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
+EOF
+
+cat << 'EOF' > app/src/main/res/layout/item_tab_card.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tabCardRoot"
+    android:layout_width="236dp"
+    android:layout_height="330dp"
+    android:layout_marginEnd="16dp"
+    android:background="@drawable/bg_tab_card_inactive"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/tabCardEngineIcon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="Engine"
+            android:src="@drawable/ic_bolt" />
+
+        <TextView
+            android:id="@+id/tabCardEngineLabel"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="TURBO"
+            android:textColor="@color/muted_lavender"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/tabCardCloseBtn"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:clickable="true"
+            android:contentDescription="Close tab"
+            android:focusable="true"
+            android:padding="6dp"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:id="@+id/tabCardCenterIcon"
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:contentDescription="Tab Preview"
+            android:src="@drawable/ic_kinetic_logo" />
+
+        <TextView
+            android:id="@+id/tabCardCenterWordmark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="0.22"
+            android:text="KINETIC"
+            android:textColor="@color/ice_white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/canvas_obsidian"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <TextView
+            android:id="@+id/tabCardTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="Home"
+            android:textColor="@color/ice_white"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabCardUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:text="kinetic://home"
+            android:textColor="@color/muted_lavender"
+            android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>
+EOF
+
+cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="24dp">
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:background="@color/rim_border" />
+
+        <LinearLayout
+            android:id="@+id/menuBookmarks"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Bookmarks"
+                android:src="@drawable/ic_bookmark" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Bookmarks"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuDownloads"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Downloads"
+                android:src="@drawable/ic_download" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Downloads"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuHistory"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="History"
+                android:src="@drawable/ic_history" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="History"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuExtensions"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Extensions"
+                android:src="@drawable/ic_extension" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Extensions"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="24dp"
+                android:background="@drawable/bg_badge_new"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:text="New"
+                android:textColor="@color/ice_white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuSettings"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Settings"
+                android:src="@drawable/ic_settings" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Settings"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="@color/rim_border" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Night Mode"
+                android:src="@drawable/ic_night_mode" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Night Mode"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchNightMode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Desktop Site"
+                android:src="@drawable/ic_desktop" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Desktop Site"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switchDesktopSite"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuFindInPage"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Find in Page"
+                android:src="@drawable/ic_find" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Find in Page"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuTranslate"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Translate"
+                android:src="@drawable/ic_translate" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Translate"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuShare"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Share"
+                android:src="@drawable/ic_share" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Share..."
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/menuAboutCard"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_ultraviolet"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="About KINETIC"
+                android:src="@drawable/ic_kinetic_logo" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="About KINETIC"
+                    android:textColor="@color/ice_white"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Version 2.0.2  •  Build 5"
+                    android:textColor="@color/muted_lavender"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="About"
+                android:src="@drawable/ic_arrow_forward" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>
+EOF
+
+cat << 'EOF' > app/src/main/res/layout/dialog_settings.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas_obsidian"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp">
+
+        <ImageView
+            android:id="@+id/settingsBackBtn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:clickable="true"
+            android:contentDescription="Back"
+            android:focusable="true"
+            android:padding="8dp"
+            android:src="@drawable/ic_arrow_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-black"
+            android:text="Settings"
+            android:textColor="@color/ice_white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
 
         <LinearLayout
-            android:id="@+id/tabListContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="88dp"
+                android:background="@drawable/bg_tab_card_active"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp">
+
+                <ImageView
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:contentDescription="KINETIC"
+                    android:src="@drawable/ic_kinetic_logo" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-black"
+                        android:letterSpacing="0.14"
+                        android:text="KINETIC"
+                        android:textColor="@color/ice_white"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Redefine your browsing experience."
+                        android:textColor="@color/muted_lavender"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="10dp"
+                android:text="Privacy &amp; Security"
+                android:textColor="@color/muted_lavender"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_ultraviolet"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Kinetic Shield"
+                        android:src="@drawable/ic_shield" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Kinetic Shield"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/settingsShieldCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="On  •  0 blocked"
+                        android:textColor="@color/ultraviolet_glow"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rim_border" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Block Ads"
+                        android:src="@drawable/ic_shield" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Block Ads &amp; Trackers"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchAdBlock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rim_border" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="HTTPS First"
+                        android:src="@drawable/ic_lock" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="HTTPS-First"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchHttpsFirst"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rim_border" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Strict SSL"
+                        android:src="@drawable/ic_lock" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Strict SSL"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchStrictSsl"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/rim_border" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="Fingerprint Protection"
+                        android:src="@drawable/ic_private_mask" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Fingerprint Protection"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/switchFingerprint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="10dp"
+                android:text="Appearance"
+                android:textColor="@color/muted_lavender"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_card_ultraviolet"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="Theme"
+                    android:src="@drawable/ic_night_mode" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Theme"
+                    android:textColor="@color/ice_white"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ultraviolet"
+                    android:textColor="@color/ultraviolet_glow"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
     </ScrollView>
 </LinearLayout>
 EOF
 
-cat << 'EOF' > app/src/main/res/layout/item_tab_row.xml
+cat << 'EOF' > app/src/main/res/layout/dialog_private_mode.xml
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/tabRowRoot"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="56dp"
-    android:layout_marginBottom="8dp"
-    android:background="@drawable/bg_tab_row_inactive"
-    android:clickable="true"
-    android:focusable="true"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="10dp"
-    android:paddingEnd="8dp">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_aurora_waves">
 
-    <FrameLayout
-        android:id="@+id/tabEngineBadgeContainer"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:background="@drawable/bg_pill_turbo">
-
-        <ImageView
-            android:id="@+id/tabEngineBadgeIcon"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/turbo_label"
-            android:src="@drawable/ic_bolt" />
-    </FrameLayout>
+    <ImageView
+        android:id="@+id/privateCloseBtn"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
+        android:clickable="true"
+        android:contentDescription="Close"
+        android:focusable="true"
+        android:padding="8dp"
+        android:src="@drawable/ic_close" />
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginEnd="8dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp">
+
+        <ImageView
+            android:layout_width="156dp"
+            android:layout_height="124dp"
+            android:contentDescription="@string/private_mode"
+            android:src="@drawable/ic_private_hat" />
 
         <TextView
-            android:id="@+id/tabTitle"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="KINETIC Home"
+            android:layout_marginTop="24dp"
+            android:fontFamily="sans-serif-black"
+            android:text="@string/private_mode"
             android:textColor="@color/ice_white"
-            android:textSize="13sp"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tabUrl"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="kinetic://home"
-            android:textColor="@color/muted_slate"
-            android:textSize="11sp" />
-    </LinearLayout>
+            android:layout_marginTop="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:text="@string/private_subtitle"
+            android:textColor="@color/muted_lavender"
+            android:textSize="14sp" />
 
-    <ImageView
-        android:id="@+id/tabCloseBtn"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:clickable="true"
-        android:contentDescription="Close tab"
-        android:focusable="true"
-        android:padding="9dp"
-        android:src="@drawable/ic_close" />
-</LinearLayout>
+        <LinearLayout
+            android:id="@+id/enterPrivateModeBtn"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="36dp"
+            android:background="@drawable/bg_private_cta"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Private Mode"
+                android:src="@drawable/ic_private_mask" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/enter_private_mode"
+                android:textColor="@color/ice_white"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
 EOF
 
 # =============================================================================
-# 7. Bundled GeckoView Shield WebExtension + YouTube 0ms Ad-Skipper
+# 8. Bundled GeckoView Shield WebExtension (Main-World YT Injection + PiP Bridge)
 # =============================================================================
 cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "1.1.0",
-  "description": "Zero-telemetry ad/tracker blocker and YouTube 0ms ad-skipper for KINETIC Shield Mode.",
+  "version": "2.0.2",
+  "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
       "id": "kinetic-shield@kinetic.browser"
@@ -1282,6 +2700,7 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
   "permissions": [
     "webRequest",
     "webRequestBlocking",
+    "tabs",
     "<all_urls>",
     "geckoViewAddons",
     "nativeMessaging"
@@ -1296,6 +2715,11 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
         "*://youtube.com/*"
       ],
       "js": ["youtube_shield.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["pip_bridge.js"],
       "run_at": "document_start"
     }
   ]
@@ -1337,16 +2761,73 @@ cat << 'EOF' > app/src/main/assets/shield/background.js
     "*://criteo.com/*"
   ];
 
+  let nativePort = null;
+  let trackerShieldEnabled = true;
+  let youtubeAdSkipEnabled = true;
+
+  function broadcastYoutubeConfig() {
+    try {
+      browser.tabs.query({}).then(function (tabs) {
+        tabs.forEach(function (t) {
+          try {
+            browser.tabs.sendMessage(t.id, {
+              type: "config",
+              youtubeAdSkip: youtubeAdSkipEnabled
+            });
+          } catch (e) {}
+        });
+      });
+    } catch (e) {}
+  }
+
+  try {
+    browser.runtime.onMessage.addListener(function (msg) {
+      if (msg && msg.type === "get_config") {
+        return Promise.resolve({
+          adBlock: trackerShieldEnabled,
+          youtubeAdSkip: youtubeAdSkipEnabled
+        });
+      }
+    });
+  } catch (e) {}
+
+  try {
+    nativePort = browser.runtime.connectNative("kinetic_shield");
+    nativePort.onMessage.addListener(function (msg) {
+      if (!msg) return;
+      if (msg.type === "config") {
+        if (typeof msg.adBlock === "boolean") {
+          trackerShieldEnabled = msg.adBlock;
+        }
+        if (typeof msg.youtubeAdSkip === "boolean") {
+          youtubeAdSkipEnabled = msg.youtubeAdSkip;
+          broadcastYoutubeConfig();
+        }
+      } else if (msg.type === "pip") {
+        browser.tabs.query({ active: true }).then(function (tabs) {
+          tabs.forEach(function (t) {
+            try {
+              browser.tabs.sendMessage(t.id, { type: "pip", active: !!msg.active });
+            } catch (e) {}
+          });
+        });
+      }
+    });
+  } catch (e) {}
+
   browser.webRequest.onBeforeRequest.addListener(
     function (details) {
+      if (!trackerShieldEnabled) return {};
       try {
-        browser.runtime.sendNativeMessage("kinetic_shield", {
-          type: "blocked",
-          url: details.url || ""
-        });
-      } catch (e) {
-        // Native channel optional
-      }
+        if (nativePort) {
+          nativePort.postMessage({ type: "blocked", url: details.url || "" });
+        } else {
+          browser.runtime.sendNativeMessage("kinetic_shield", {
+            type: "blocked",
+            url: details.url || ""
+          });
+        }
+      } catch (e) {}
       return { cancel: true };
     },
     { urls: BLOCKED_PATTERNS },
@@ -1355,34 +2836,165 @@ cat << 'EOF' > app/src/main/assets/shield/background.js
 })();
 EOF
 
+cat << 'EOF' > app/src/main/assets/shield/pip_bridge.js
+(function () {
+  "use strict";
+  var STYLE_ID = "kinetic-pip-video-style";
+
+  function applyPipStyle(active) {
+    try {
+      var existing = document.getElementById(STYLE_ID);
+      if (active) {
+        if (!existing) {
+          var s = document.createElement("style");
+          s.id = STYLE_ID;
+          s.textContent = "video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; object-fit: contain !important; z-index: 2147483647 !important; background: #000 !important; }";
+          (document.head || document.documentElement).appendChild(s);
+        }
+      } else if (existing) {
+        existing.remove();
+      }
+    } catch (e) {}
+  }
+
+  try {
+    browser.runtime.onMessage.addListener(function (msg) {
+      if (msg && msg.type === "pip") {
+        applyPipStyle(!!msg.active);
+      }
+    });
+  } catch (e) {}
+})();
+EOF
+
+# Main-World Injection + CSP-Safe Fallback + Event-Driven Ad-Skipper synced with Native Port
 cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
 (function () {
   "use strict";
-  if (window.__kineticYtShield) return;
-  window.__kineticYtShield = true;
+  if (window !== window.top) return;
+  if (window.__kineticYtShieldBoot) return;
+  window.__kineticYtShieldBoot = true;
 
-  // Keep YouTube background playback active when screen locks
-  try {
-    var blockVis = function (e) {
-      e.stopImmediatePropagation();
-    };
-    window.addEventListener("visibilitychange", blockVis, true);
-    document.addEventListener("visibilitychange", blockVis, true);
-    window.addEventListener("webkitvisibilitychange", blockVis, true);
-    document.addEventListener("webkitvisibilitychange", blockVis, true);
-    Object.defineProperty(document, "hidden", {
-      get: function () { return false; },
-      configurable: true
-    });
-    Object.defineProperty(document, "visibilityState", {
-      get: function () { return "visible"; },
-      configurable: true
-    });
-  } catch (e) {}
+  var adSkipEnabled = true;
+
+  function applyDirectVisibilityFallback(targetDoc, targetWin) {
+    try {
+      var lastTap = 0;
+      var lastVis = 0;
+      var markTap = function () { lastTap = Date.now(); };
+      targetWin.addEventListener("pointerdown", markTap, true);
+      targetWin.addEventListener("touchstart", markTap, true);
+      targetWin.addEventListener("click", markTap, true);
+      var blockEv = function (e) {
+        lastVis = Date.now();
+        e.stopImmediatePropagation();
+      };
+      ["visibilitychange", "webkitvisibilitychange", "freeze", "pagehide", "blur"].forEach(function (ev) {
+        targetWin.addEventListener(ev, blockEv, true);
+        targetDoc.addEventListener(ev, blockEv, true);
+      });
+      Object.defineProperty(targetDoc, "hidden", {
+        get: function () { return false; },
+        configurable: true
+      });
+      Object.defineProperty(targetDoc, "visibilityState", {
+        get: function () { return "visible"; },
+        configurable: true
+      });
+      targetDoc.hasFocus = function () { return true; };
+      targetDoc.addEventListener("pause", function (e) {
+        var t = e.target;
+        if (t && t.tagName === "VIDEO" && !t.ended) {
+          var now = Date.now();
+          if ((now - lastVis) < 800 && (now - lastTap) > 650) {
+            setTimeout(function () {
+              try {
+                if (t.paused && !t.ended) {
+                  var p = t.play();
+                  if (p && p.catch) p.catch(function () {});
+                }
+              } catch (err) {}
+            }, 50);
+          }
+        }
+      }, true);
+    } catch (e) {}
+  }
+
+  function injectMainWorldSpoof() {
+    try {
+      var s = document.createElement("script");
+      s.textContent = "(" + (function () {
+        if (window.__kineticYtMainWorld) return;
+        window.__kineticYtMainWorld = true;
+        var lastTap = 0;
+        var lastVis = 0;
+        function markTap() { lastTap = Date.now(); }
+        window.addEventListener("pointerdown", markTap, true);
+        window.addEventListener("touchstart", markTap, true);
+        window.addEventListener("click", markTap, true);
+        try {
+          var blockEv = function (e) {
+            lastVis = Date.now();
+            e.stopImmediatePropagation();
+          };
+          ["visibilitychange", "webkitvisibilitychange", "freeze", "pagehide", "blur"].forEach(function (ev) {
+            window.addEventListener(ev, blockEv, true);
+            document.addEventListener(ev, blockEv, true);
+          });
+          Object.defineProperty(document, "hidden", {
+            get: function () { return false; },
+            configurable: true
+          });
+          Object.defineProperty(document, "visibilityState", {
+            get: function () { return "visible"; },
+            configurable: true
+          });
+          document.hasFocus = function () { return true; };
+          document.addEventListener("pause", function (e) {
+            var t = e.target;
+            if (t && t.tagName === "VIDEO" && !t.ended) {
+              var now = Date.now();
+              if ((now - lastVis) < 800 && (now - lastTap) > 650) {
+                setTimeout(function () {
+                  try {
+                    if (t.paused && !t.ended) {
+                      var p = t.play();
+                      if (p && p.catch) p.catch(function () {});
+                    }
+                  } catch (err) {}
+                }, 50);
+              }
+            }
+          }, true);
+        } catch (err) {}
+      }).toString() + ")();";
+      var root = document.head || document.documentElement;
+      if (root) {
+        root.appendChild(s);
+        s.remove();
+      }
+    } catch (e) {}
+
+    // CSP-safe fallback directly on document & wrappedJSObject if exposed by Gecko
+    applyDirectVisibilityFallback(document, window);
+    try {
+      if (window.wrappedJSObject && window.wrappedJSObject.document) {
+        applyDirectVisibilityFallback(window.wrappedJSObject.document, window.wrappedJSObject);
+      }
+    } catch (e) {}
+  }
+
+  injectMainWorldSpoof();
 
   var STYLE_ID = "kinetic-yt-cosmetic-shield";
-  function injectCosmeticCss() {
-    if (document.getElementById(STYLE_ID)) return;
+  function syncCosmeticCss() {
+    var existing = document.getElementById(STYLE_ID);
+    if (!adSkipEnabled) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) return;
     var style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = [
@@ -1397,14 +3009,31 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
       ".ytp-ad-image-overlay,",
       "ytm-promoted-video-renderer { display: none !important; }"
     ].join("\n");
-    (document.head || document.documentElement).appendChild(style);
+    var root = document.head || document.documentElement;
+    if (root) root.appendChild(style);
   }
 
   var wasMutedBeforeAd = null;
+  var sweepScheduled = false;
+
+  function bindVideoListeners() {
+    var videos = document.querySelectorAll("video");
+    for (var i = 0; i < videos.length; i++) {
+      var v = videos[i];
+      if (!v.__kineticAdBound) {
+        v.__kineticAdBound = true;
+        v.addEventListener("loadedmetadata", scheduleSweep, true);
+        v.addEventListener("timeupdate", scheduleSweep, true);
+      }
+    }
+  }
 
   function sweepAds() {
+    sweepScheduled = false;
     try {
-      injectCosmeticCss();
+      syncCosmeticCss();
+      if (!adSkipEnabled) return;
+      bindVideoListeners();
 
       var skipSelectors = [
         ".ytp-ad-skip-button",
@@ -1439,23 +3068,64 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
           wasMutedBeforeAd = null;
         }
       }
-    } catch (e) {
-      // Non-blocking guard
+    } catch (e) {}
+  }
+
+  function scheduleSweep() {
+    if (sweepScheduled) return;
+    sweepScheduled = true;
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(sweepAds);
+    } else {
+      setTimeout(sweepAds, 16);
     }
   }
 
-  window.addEventListener("DOMContentLoaded", sweepAds);
-  setInterval(sweepAds, 200);
-  sweepAds();
+  try {
+    browser.runtime.onMessage.addListener(function (msg) {
+      if (msg && msg.type === "config" && typeof msg.youtubeAdSkip === "boolean") {
+        adSkipEnabled = msg.youtubeAdSkip;
+        scheduleSweep();
+      }
+    });
+    browser.runtime.sendMessage({ type: "get_config" }).then(function (cfg) {
+      if (cfg && typeof cfg.youtubeAdSkip === "boolean") {
+        adSkipEnabled = cfg.youtubeAdSkip;
+        scheduleSweep();
+      }
+    }).catch(function () {});
+  } catch (e) {}
+
+  function startObserver() {
+    try {
+      var target = document.documentElement;
+      if (!target || typeof MutationObserver === "undefined") return;
+      var observer = new MutationObserver(scheduleSweep);
+      observer.observe(target, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"]
+      });
+    } catch (e) {}
+  }
+
+  window.addEventListener("DOMContentLoaded", function () {
+    injectMainWorldSpoof();
+    startObserver();
+    scheduleSweep();
+  });
+  startObserver();
+  scheduleSweep();
 })();
 EOF
 
 # =============================================================================
-# 8. Kotlin Source Files
+# 9. Kotlin Source Files
 # =============================================================================
 
-# SpotApplication.kt — File-backed crash handler
-cat << 'EOF' > app/src/main/java/com/kinetic/browser/SpotApplication.kt
+# KineticApplication.kt — File-backed crash handler
+cat << 'EOF' > app/src/main/java/com/kinetic/browser/KineticApplication.kt
 package com.kinetic.browser
 
 import android.app.Application
@@ -1467,7 +3137,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class SpotApplication : Application() {
+class KineticApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
@@ -1484,7 +3154,6 @@ class SpotApplication : Application() {
                 pw.flush()
                 getCrashFile(applicationContext).writeText(sw.toString())
             } catch (_: Exception) {
-                // Never throw inside uncaught exception handler
             } finally {
                 previousHandler?.uncaughtException(thread, throwable)
             }
@@ -1515,18 +3184,139 @@ class SpotApplication : Application() {
 }
 EOF
 
-# UrlSanitizer.kt — Tracking query parameter stripper + omnibox resolver
+# KineticStore.kt — Persisted Settings, Bookmarks, History, Downloads & Speed-Dial Shortcuts (with Remove)
+cat << 'EOF' > app/src/main/java/com/kinetic/browser/KineticStore.kt
+package com.kinetic.browser
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class SavedEntry(
+    val title: String,
+    val url: String,
+    val timestamp: Long = System.currentTimeMillis()
+)
+
+class KineticStore(context: Context) {
+
+    private val prefs = context.applicationContext.getSharedPreferences("kinetic_v2_prefs", Context.MODE_PRIVATE)
+
+    var blockAdsAndTrackers: Boolean
+        get() = prefs.getBoolean("pref_adblock", true)
+        set(value) = prefs.edit().putBoolean("pref_adblock", value).apply()
+
+    var youtubeAdSkipEnabled: Boolean
+        get() = prefs.getBoolean("pref_yt_skip", true)
+        set(value) = prefs.edit().putBoolean("pref_yt_skip", value).apply()
+
+    var httpsFirst: Boolean
+        get() = prefs.getBoolean("pref_https_first", true)
+        set(value) = prefs.edit().putBoolean("pref_https_first", value).apply()
+
+    var strictSsl: Boolean
+        get() = prefs.getBoolean("pref_strict_ssl", true)
+        set(value) = prefs.edit().putBoolean("pref_strict_ssl", value).apply()
+
+    var fingerprintProtection: Boolean
+        get() = prefs.getBoolean("pref_fingerprint", true)
+        set(value) = prefs.edit().putBoolean("pref_fingerprint", value).apply()
+
+    var nightMode: Boolean
+        get() = prefs.getBoolean("pref_night_mode", true)
+        set(value) = prefs.edit().putBoolean("pref_night_mode", value).apply()
+
+    fun getBookmarks(): List<SavedEntry> = readList("data_bookmarks")
+
+    fun addBookmark(title: String, url: String) {
+        val current = getBookmarks().filterNot { it.url == url }.toMutableList()
+        current.add(0, SavedEntry(title.ifBlank { url }, url))
+        writeList("data_bookmarks", current.take(100))
+    }
+
+    fun removeBookmark(url: String) {
+        writeList("data_bookmarks", getBookmarks().filterNot { it.url == url })
+    }
+
+    fun getHistory(): List<SavedEntry> = readList("data_history")
+
+    fun addHistory(title: String, url: String) {
+        if (url == UrlSanitizer.HOME_URL || url == "about:blank") return
+        val current = getHistory().filterNot { it.url == url }.toMutableList()
+        current.add(0, SavedEntry(title.ifBlank { url }, url))
+        writeList("data_history", current.take(150))
+    }
+
+    fun clearHistory() {
+        prefs.edit().remove("data_history").apply()
+    }
+
+    fun getDownloads(): List<SavedEntry> = readList("data_downloads")
+
+    fun addDownload(fileName: String, url: String) {
+        val current = getDownloads().toMutableList()
+        current.add(0, SavedEntry(fileName, url))
+        writeList("data_downloads", current.take(60))
+    }
+
+    fun getCustomShortcuts(): List<SavedEntry> = readList("data_shortcuts")
+
+    fun addCustomShortcut(title: String, url: String) {
+        val current = getCustomShortcuts().filterNot { it.url == url }.toMutableList()
+        current.add(SavedEntry(title.ifBlank { UrlSanitizer.extractHost(url) }, url))
+        writeList("data_shortcuts", current.take(12))
+    }
+
+    fun removeCustomShortcut(url: String) {
+        writeList("data_shortcuts", getCustomShortcuts().filterNot { it.url == url })
+    }
+
+    private fun readList(key: String): List<SavedEntry> {
+        val raw = prefs.getString(key, null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i ->
+                val obj = arr.optJSONObject(i) ?: return@mapNotNull null
+                SavedEntry(
+                    title = obj.optString("title"),
+                    url = obj.optString("url"),
+                    timestamp = obj.optLong("ts", 0L)
+                )
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun writeList(key: String, list: List<SavedEntry>) {
+        val arr = JSONArray()
+        for (item in list) {
+            arr.put(
+                JSONObject().apply {
+                    put("title", item.title)
+                    put("url", item.url)
+                    put("ts", item.timestamp)
+                }
+            )
+        }
+        prefs.edit().putString(key, arr.toString()).apply()
+    }
+}
+EOF
+
+# UrlSanitizer.kt — Preserves Raw Encoded Query Params + Scoped `si` Stripping + Translate URL Builder
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/UrlSanitizer.kt
 package com.kinetic.browser
 
 import android.net.Uri
+import android.util.Patterns
 import java.util.Locale
 
 object UrlSanitizer {
 
     const val HOME_URL = "kinetic://home"
 
-    private val TRACKING_PARAMS = setOf(
+    private val GLOBAL_TRACKING_PARAMS = setOf(
         "utm_source",
         "utm_medium",
         "utm_campaign",
@@ -1536,15 +3326,20 @@ object UrlSanitizer {
         "gclid",
         "msclkid",
         "mc_eid",
-        "igshid",
-        "si"
+        "igshid"
+    )
+
+    private val SI_STRIP_HOSTS = setOf(
+        "youtube.com",
+        "youtu.be",
+        "spotify.com"
     )
 
     private val DOMAIN_REGEX = Regex(
         "^(localhost|[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+)(:\\d{1,5})?(/.*)?$"
     )
 
-    fun normalizeInput(rawInput: String): String {
+    fun normalizeInput(rawInput: String, httpsFirst: Boolean = true): String {
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty() || trimmed.equals(HOME_URL, ignoreCase = true)) {
             return HOME_URL
@@ -1552,58 +3347,104 @@ object UrlSanitizer {
 
         val lower = trimmed.lowercase(Locale.US)
         if (lower.startsWith("http://") || lower.startsWith("https://")) {
-            return sanitize(trimmed)
+            return sanitize(trimmed, httpsFirst)
         }
 
         if (!trimmed.contains(" ") && DOMAIN_REGEX.matches(trimmed)) {
-            return sanitize("https://$trimmed")
+            return sanitize("https://$trimmed", httpsFirst)
         }
 
-        return "https://duckduckgo.com/?q=${Uri.encode(trimmed)}"
+        return "https://www.google.com/search?q=${Uri.encode(trimmed)}"
     }
 
-    fun sanitize(url: String): String {
+    fun sanitize(url: String, httpsFirst: Boolean = true): String {
         if (url.isBlank() || url.equals(HOME_URL, ignoreCase = true)) {
             return url
         }
+        var workingUrl = url
+        if (httpsFirst && workingUrl.startsWith("http://", ignoreCase = true) &&
+            !workingUrl.startsWith("http://localhost", ignoreCase = true)
+        ) {
+            workingUrl = "https://" + workingUrl.substring(7)
+        }
+
         val uri = try {
-            Uri.parse(url)
+            Uri.parse(workingUrl)
         } catch (_: Exception) {
-            return url
+            return workingUrl
         }
         val scheme = uri.scheme?.lowercase(Locale.US)
         if (scheme != "http" && scheme != "https") {
-            return url
+            return workingUrl
         }
-        if (uri.encodedQuery.isNullOrEmpty()) {
-            return url
-        }
-
-        val paramNames = try {
-            uri.queryParameterNames
-        } catch (_: Exception) {
-            return url
+        val rawQuery = uri.encodedQuery
+        if (rawQuery.isNullOrEmpty()) {
+            return workingUrl
         }
 
-        val hasTracking = paramNames.any { it.lowercase(Locale.US) in TRACKING_PARAMS }
-        if (!hasTracking) {
-            return url
-        }
+        val host = uri.host?.lowercase(Locale.US).orEmpty()
+        val stripSi = SI_STRIP_HOSTS.any { host == it || host.endsWith(".$it") }
 
-        val builder = uri.buildUpon().clearQuery()
-        for (name in paramNames) {
-            if (name.lowercase(Locale.US) !in TRACKING_PARAMS) {
-                val values = uri.getQueryParameters(name)
-                if (values.isEmpty()) {
-                    builder.appendQueryParameter(name, "")
-                } else {
-                    for (value in values) {
-                        builder.appendQueryParameter(name, value)
-                    }
-                }
+        val pairs = rawQuery.split("&")
+        var strippedAny = false
+        val kept = ArrayList<String>(pairs.size)
+
+        for (pair in pairs) {
+            if (pair.isEmpty()) continue
+            val eqIdx = pair.indexOf('=')
+            val rawKey = if (eqIdx >= 0) pair.substring(0, eqIdx) else pair
+            val decodedKey = try {
+                Uri.decode(rawKey).lowercase(Locale.US)
+            } catch (_: Exception) {
+                rawKey.lowercase(Locale.US)
+            }
+
+            val shouldStrip = decodedKey in GLOBAL_TRACKING_PARAMS ||
+                (stripSi && decodedKey == "si")
+
+            if (shouldStrip) {
+                strippedAny = true
+            } else {
+                kept.add(pair)
             }
         }
-        return builder.build().toString()
+
+        if (!strippedAny) {
+            return workingUrl
+        }
+
+        val newQuery = if (kept.isEmpty()) null else kept.joinToString("&")
+        return uri.buildUpon().encodedQuery(newQuery).build().toString()
+    }
+
+    fun buildTranslateUrl(url: String): String? {
+        val uri = try {
+            Uri.parse(url)
+        } catch (_: Exception) {
+            return null
+        }
+        val scheme = uri.scheme?.lowercase(Locale.US)
+        val host = uri.host?.lowercase(Locale.US)
+        if ((scheme != "http" && scheme != "https") || host.isNullOrBlank() || host == "localhost") {
+            return null
+        }
+        val bareHost = host.removePrefix("[").removeSuffix("]")
+        val isIpHost = Patterns.IP_ADDRESS.matcher(bareHost).matches() ||
+            bareHost.contains(':') ||
+            Regex("^[0-9.]+$").matches(bareHost)
+        if (isIpHost) {
+            return null
+        }
+        val translatedHost = host.replace("-", "--").replace(".", "-") + ".translate.goog"
+        val existingQuery = uri.encodedQuery
+        val trParams = "_x_tr_sl=auto&_x_tr_tl=en&_x_tr_hl=en"
+        val mergedQuery = if (existingQuery.isNullOrEmpty()) trParams else "$existingQuery&$trParams"
+        return uri.buildUpon()
+            .scheme("https")
+            .encodedAuthority(translatedHost)
+            .encodedQuery(mergedQuery)
+            .build()
+            .toString()
     }
 
     fun extractHost(url: String): String {
@@ -1627,7 +3468,7 @@ object UrlSanitizer {
 }
 EOF
 
-# AdBlockList.kt — Expanded Brave-Style & YouTube Ad-Server Blocklist
+# AdBlockList.kt
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/AdBlockList.kt
 package com.kinetic.browser
 
@@ -1691,7 +3532,7 @@ object AdBlockList {
 }
 EOF
 
-# BrowserTab.kt & TabManager.kt (includes isDesktopMode)
+# BrowserTab.kt & TabManager.kt (Private Tabs Strictly Routed to Shield Gecko)
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/BrowserTab.kt
 package com.kinetic.browser
 
@@ -1705,10 +3546,11 @@ enum class EngineType {
 data class BrowserTab(
     val id: String = UUID.randomUUID().toString(),
     var url: String = UrlSanitizer.HOME_URL,
-    var title: String = "KINETIC Home",
+    var title: String = "Home",
     var blockedCount: Int = 0,
     var engineType: EngineType = EngineType.TURBO_CHROMIUM,
     var isDesktopMode: Boolean = false,
+    var isPrivate: Boolean = false,
     var progress: Int = 0,
     var isLoading: Boolean = false,
     var canGoBack: Boolean = false,
@@ -1735,12 +3577,20 @@ class TabManager {
 
     fun createTab(
         url: String = UrlSanitizer.HOME_URL,
-        engineType: EngineType = EngineType.TURBO_CHROMIUM
+        engineType: EngineType = EngineType.TURBO_CHROMIUM,
+        isPrivate: Boolean = false
     ): BrowserTab {
+        // Private tabs always use Shield Gecko for true isolated usePrivateMode(true)
+        val enforcedEngine = if (isPrivate) EngineType.SHIELD_GECKO else engineType
         val tab = BrowserTab(
             url = url,
-            title = if (url == UrlSanitizer.HOME_URL) "KINETIC Home" else url,
-            engineType = engineType
+            title = if (url == UrlSanitizer.HOME_URL) {
+                if (isPrivate) "Private Tab" else "Home"
+            } else {
+                url
+            },
+            engineType = enforcedEngine,
+            isPrivate = isPrivate
         )
         _tabs.add(tab)
         activeIndex = _tabs.lastIndex
@@ -1750,13 +3600,6 @@ class TabManager {
     fun selectTab(index: Int): BrowserTab? {
         if (index !in _tabs.indices) return null
         activeIndex = index
-        return _tabs[activeIndex]
-    }
-
-    fun switchRelative(delta: Int): BrowserTab? {
-        if (_tabs.size <= 1) return null
-        val next = (activeIndex + delta + _tabs.size) % _tabs.size
-        activeIndex = next
         return _tabs[activeIndex]
     }
 
@@ -1782,15 +3625,13 @@ class TabManager {
         }
     }
 
-    fun toggleActiveEngine(): EngineType {
+    fun setActiveEngine(engine: EngineType): Boolean {
         val tab = activeTab
-        val next = if (tab.engineType == EngineType.TURBO_CHROMIUM) {
-            EngineType.SHIELD_GECKO
-        } else {
-            EngineType.TURBO_CHROMIUM
+        if (tab.isPrivate && engine == EngineType.TURBO_CHROMIUM) {
+            return false
         }
-        tab.engineType = next
-        return next
+        tab.engineType = engine
+        return true
     }
 
     fun resetAllForBurn(): List<String> {
@@ -1804,11 +3645,12 @@ class TabManager {
 }
 EOF
 
-# GeckoEngineHolder.kt — Strictly Lazy-Loaded GeckoRuntime + Bundled Shield WebExtension
+# GeckoEngineHolder.kt — Lazy GeckoRuntime + Shield WebExtension Native Port
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/GeckoEngineHolder.kt
 package com.kinetic.browser
 
 import android.content.Context
+import org.json.JSONObject
 import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoRuntime
@@ -1828,14 +3670,26 @@ object GeckoEngineHolder {
     private var extensionInstalled: Boolean = false
 
     @Volatile
+    private var shieldPort: WebExtension.Port? = null
+
+    @Volatile
+    private var cachedAdBlock: Boolean = true
+
+    @Volatile
+    private var cachedYoutubeAdSkip: Boolean = true
+
+    @Volatile
     var onExtensionBlocked: (() -> Unit)? = null
 
     val isInitialized: Boolean
         get() = runtime != null
 
     @Synchronized
-    fun getOrCreateRuntime(context: Context): GeckoRuntime {
-        runtime?.let { return it }
+    fun getOrCreateRuntime(context: Context, nightMode: Boolean = true): GeckoRuntime {
+        runtime?.let {
+            setNightMode(nightMode)
+            return it
+        }
 
         val contentBlockingSettings = ContentBlocking.Settings.Builder()
             .antiTracking(ContentBlocking.AntiTracking.STRICT)
@@ -1844,9 +3698,17 @@ object GeckoEngineHolder {
             .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.STRICT)
             .build()
 
+        val colorScheme = if (nightMode) {
+            GeckoRuntimeSettings.COLOR_SCHEME_DARK
+        } else {
+            GeckoRuntimeSettings.COLOR_SCHEME_LIGHT
+        }
+
         val settings = GeckoRuntimeSettings.Builder()
             .contentBlocking(contentBlockingSettings)
-            .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_DARK)
+            .preferredColorScheme(colorScheme)
+            .consoleOutput(false)
+            .aboutConfigEnabled(false)
             .javaScriptEnabled(true)
             .build()
 
@@ -1856,11 +3718,40 @@ object GeckoEngineHolder {
         return created
     }
 
+    fun setNightMode(enabled: Boolean) {
+        try {
+            runtime?.settings?.preferredColorScheme = if (enabled) {
+                GeckoRuntimeSettings.COLOR_SCHEME_DARK
+            } else {
+                GeckoRuntimeSettings.COLOR_SCHEME_LIGHT
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     private fun installShieldExtension(geckoRuntime: GeckoRuntime) {
         if (extensionInstalled) return
         extensionInstalled = true
 
+        val portDelegate = object : WebExtension.PortDelegate {
+            override fun onPortMessage(message: Any, port: WebExtension.Port) {
+                onExtensionBlocked?.invoke()
+            }
+
+            override fun onDisconnect(port: WebExtension.Port) {
+                if (shieldPort === port) {
+                    shieldPort = null
+                }
+            }
+        }
+
         val messageDelegate = object : WebExtension.MessageDelegate {
+            override fun onConnect(port: WebExtension.Port) {
+                shieldPort = port
+                port.setDelegate(portDelegate)
+                syncExtensionConfig(cachedAdBlock, cachedYoutubeAdSkip)
+            }
+
             override fun onMessage(
                 nativeApp: String,
                 message: Any,
@@ -1877,10 +3768,35 @@ object GeckoEngineHolder {
                 { extension ->
                     extension?.setMessageDelegate(messageDelegate, "kinetic_shield")
                 },
-                { _ ->
-                    // ETP_STRICT remains active even if extension install fails
+                { _ -> }
+            )
+    }
+
+    fun sendPipState(active: Boolean) {
+        try {
+            shieldPort?.postMessage(
+                JSONObject().apply {
+                    put("type", "pip")
+                    put("active", active)
                 }
             )
+        } catch (_: Exception) {
+        }
+    }
+
+    fun syncExtensionConfig(adBlock: Boolean, youtubeAdSkip: Boolean) {
+        cachedAdBlock = adBlock
+        cachedYoutubeAdSkip = youtubeAdSkip
+        try {
+            shieldPort?.postMessage(
+                JSONObject().apply {
+                    put("type", "config")
+                    put("adBlock", adBlock)
+                    put("youtubeAdSkip", youtubeAdSkip)
+                }
+            )
+        } catch (_: Exception) {
+        }
     }
 
     fun clearStorageIfInitialized() {
@@ -1889,7 +3805,7 @@ object GeckoEngineHolder {
 }
 EOF
 
-# MediaPlaybackService.kt — Android 14+ Foreground Media Service + Lock-Screen MediaSessionCompat
+# MediaPlaybackService.kt — Android 14+ Crash-Free FGS + Explicit Play/Pause + AudioFocus
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MediaPlaybackService.kt
 package com.kinetic.browser
 
@@ -1901,6 +3817,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -1916,6 +3835,8 @@ class MediaPlaybackService : Service() {
 
     private lateinit var mediaSession: MediaSessionCompat
     private var wakeLock: PowerManager.WakeLock? = null
+    private var audioManager: AudioManager? = null
+    private var audioFocusRequest: AudioFocusRequest? = null
     private var currentTitle: String = "KINETIC Media"
     private var currentSubtitle: String = "Background Playback"
     private var isPlaying: Boolean = false
@@ -1923,6 +3844,8 @@ class MediaPlaybackService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        activeInstance = this
+        audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         createNotificationChannel()
         initMediaSession()
     }
@@ -1931,11 +3854,11 @@ class MediaPlaybackService : Service() {
         mediaSession = MediaSessionCompat(this, "KineticMediaSession").apply {
             setCallback(object : MediaSessionCompat.Callback() {
                 override fun onPlay() {
-                    onPlayPauseCommand?.invoke()
+                    onPlayCommand?.invoke()
                 }
 
                 override fun onPause() {
-                    onPlayPauseCommand?.invoke()
+                    onPauseCommand?.invoke()
                 }
 
                 override fun onSkipToNext() {
@@ -1954,35 +3877,81 @@ class MediaPlaybackService : Service() {
         }
     }
 
+    private fun requestAudioFocus() {
+        try {
+            val am = audioManager ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (audioFocusRequest == null) {
+                    val attrs = AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                    audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(attrs)
+                        .setAcceptsDelayedFocusGain(true)
+                        .setOnAudioFocusChangeListener { focusChange ->
+                            if (focusChange == AudioManager.AUDIOFOCUS_LOSS ||
+                                focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
+                            ) {
+                                // Explicit pause only — never toggles a paused video into playing
+                                onPauseCommand?.invoke()
+                            }
+                        }
+                        .build()
+                }
+                audioFocusRequest?.let { am.requestAudioFocus(it) }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun abandonAudioFocus() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioFocusRequest?.let { audioManager?.abandonAudioFocusRequest(it) }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!isForegroundStarted) {
             promoteForeground()
         }
         when (intent?.action) {
             ACTION_UPDATE -> {
-                currentTitle = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() }
+                val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() }
                     ?: "KINETIC Media"
-                currentSubtitle = intent.getStringExtra(EXTRA_SUBTITLE)?.takeIf { it.isNotBlank() }
+                val subtitle = intent.getStringExtra(EXTRA_SUBTITLE)?.takeIf { it.isNotBlank() }
                     ?: "Background Playback"
-                isPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, true)
-                updateWakeLock(isPlaying)
-                updateSessionState()
-                promoteForeground()
+                val playing = intent.getBooleanExtra(EXTRA_IS_PLAYING, true)
+                applyStateInPlace(title, subtitle, playing)
             }
             ACTION_PLAY_PAUSE -> {
-                onPlayPauseCommand?.invoke()
+                if (isPlaying) onPauseCommand?.invoke() else onPlayCommand?.invoke()
             }
-            ACTION_PREV -> {
-                onPrevCommand?.invoke()
-            }
-            ACTION_NEXT -> {
-                onNextCommand?.invoke()
-            }
-            ACTION_STOP -> {
-                stopPlaybackService()
-            }
+            ACTION_PREV -> onPrevCommand?.invoke()
+            ACTION_NEXT -> onNextCommand?.invoke()
+            ACTION_STOP -> stopPlaybackService()
         }
         return START_NOT_STICKY
+    }
+
+    internal fun applyStateInPlace(title: String, subtitle: String, playing: Boolean) {
+        currentTitle = title.ifBlank { "KINETIC Media" }
+        currentSubtitle = subtitle.ifBlank { "Background Playback" }
+        isPlaying = playing
+        if (playing) {
+            requestAudioFocus()
+        }
+        updateWakeLock(playing)
+        updateSessionState()
+        if (isForegroundStarted) {
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.notify(NOTIFICATION_ID, buildNotification())
+        } else if (playing) {
+            promoteForeground()
+        }
     }
 
     private fun updateWakeLock(playing: Boolean) {
@@ -2096,12 +4065,15 @@ class MediaPlaybackService : Service() {
             }
             isForegroundStarted = true
         } catch (_: Exception) {
-            // Gracefully handle Android 14+ foreground service restriction
         }
     }
 
     private fun stopPlaybackService() {
+        if (activeInstance === this) {
+            activeInstance = null
+        }
         isForegroundStarted = false
+        abandonAudioFocus()
         updateWakeLock(false)
         try {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -2126,6 +4098,11 @@ class MediaPlaybackService : Service() {
     }
 
     override fun onDestroy() {
+        if (activeInstance === this) {
+            activeInstance = null
+        }
+        isForegroundStarted = false
+        abandonAudioFocus()
         updateWakeLock(false)
         try {
             mediaSession.isActive = false
@@ -2152,7 +4129,13 @@ class MediaPlaybackService : Service() {
         const val EXTRA_IS_PLAYING = "extra_is_playing"
 
         @Volatile
-        var onPlayPauseCommand: (() -> Unit)? = null
+        private var activeInstance: MediaPlaybackService? = null
+
+        @Volatile
+        var onPlayCommand: (() -> Unit)? = null
+
+        @Volatile
+        var onPauseCommand: (() -> Unit)? = null
 
         @Volatile
         var onNextCommand: (() -> Unit)? = null
@@ -2161,24 +4144,27 @@ class MediaPlaybackService : Service() {
         var onPrevCommand: (() -> Unit)? = null
 
         fun update(context: Context, title: String, subtitle: String, isPlaying: Boolean) {
+            val live = activeInstance
+            if (live != null) {
+                live.applyStateInPlace(title, subtitle, isPlaying)
+                return
+            }
+            // Never call startService/startForegroundService from background when paused!
+            if (!isPlaying) return
             try {
                 val intent = Intent(context, MediaPlaybackService::class.java).apply {
                     action = ACTION_UPDATE
                     putExtra(EXTRA_TITLE, title)
                     putExtra(EXTRA_SUBTITLE, subtitle)
-                    putExtra(EXTRA_IS_PLAYING, isPlaying)
+                    putExtra(EXTRA_IS_PLAYING, true)
                 }
-                if (isPlaying) {
-                    ContextCompat.startForegroundService(context, intent)
-                } else {
-                    context.startService(intent)
-                }
+                ContextCompat.startForegroundService(context, intent)
             } catch (_: Exception) {
             }
         }
 
         fun stop(context: Context) {
-            try {
+            activeInstance?.stopPlaybackService() ?: try {
                 context.stopService(Intent(context, MediaPlaybackService::class.java))
             } catch (_: Exception) {
             }
@@ -2187,12 +4173,14 @@ class MediaPlaybackService : Service() {
 }
 EOF
 
-# MainActivity.kt — Milestone 2 Pro Dual-Engine Browser, 120Hz Springs, YT 0ms Skip, Desktop Mode, PiP & Background Media
+# MainActivity.kt — Complete v2.0.2 Ultraviolet + Production Security, Media & UX Fixes
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MainActivity.kt
 package com.kinetic.browser
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Dialog
+import android.app.DownloadManager
 import android.app.PictureInPictureParams
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -2202,10 +4190,13 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.hardware.display.DisplayManager
+import android.net.Uri
+import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.util.Rational
-import android.view.GestureDetector
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -2216,6 +4207,8 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
+import android.webkit.SslErrorHandler
+import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -2234,6 +4227,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -2247,59 +4241,83 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.GeckoView
 import org.mozilla.geckoview.MediaSession
+import org.mozilla.geckoview.WebRequestError
+import org.mozilla.geckoview.WebResponse
 import java.io.ByteArrayInputStream
-import kotlin.math.abs
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var store: KineticStore
     private val tabManager = TabManager()
 
-    // Per-tab engine views (strictly at most ONE engine active per tab)
     private val webViews = mutableMapOf<String, WebView>()
     private val geckoViews = mutableMapOf<String, GeckoView>()
     private val geckoSessions = mutableMapOf<String, GeckoSession>()
 
-    private lateinit var rootContainer: LinearLayout
+    private lateinit var topUrlBar: LinearLayout
+    private lateinit var lockIcon: ImageView
+    private lateinit var urlInput: EditText
+    private lateinit var urlShieldBadge: LinearLayout
+    private lateinit var urlEngineIcon: ImageView
+    private lateinit var urlBlockedCount: TextView
+    private lateinit var urlOverflowBtn: ImageView
+
+    private lateinit var findInPageBar: LinearLayout
+    private lateinit var findInput: EditText
+    private lateinit var findPrevBtn: ImageView
+    private lateinit var findNextBtn: ImageView
+    private lateinit var findCloseBtn: ImageView
+
+    private lateinit var pageProgressBar: ProgressBar
     private lateinit var viewportContainer: FrameLayout
     private lateinit var engineHost: FrameLayout
     private lateinit var homeScreen: ScrollView
-    private lateinit var homeBlockedCountText: TextView
-    private lateinit var homeEngineHint: TextView
-    private lateinit var pageProgressBar: ProgressBar
-    private lateinit var bottomBar: LinearLayout
-    private lateinit var engineTogglePill: FrameLayout
-    private lateinit var engineToggleIcon: ImageView
-    private lateinit var omniboxContainer: LinearLayout
-    private lateinit var lockIcon: ImageView
-    private lateinit var urlInput: EditText
-    private lateinit var tabBlockedBadge: LinearLayout
-    private lateinit var tabBlockedCountText: TextView
-    private lateinit var desktopToggleBtn: ImageView
+    private lateinit var homeSearchInput: EditText
+    private lateinit var homeSearchGoBtn: FrameLayout
+    private lateinit var speedDialContainer: LinearLayout
+    private lateinit var homeShieldStatsText: TextView
+
+    private lateinit var bottomDockContainer: FrameLayout
+    private lateinit var dockBackBtn: ImageView
+    private lateinit var dockForwardBtn: ImageView
+    private lateinit var dockCenterKBtn: FrameLayout
+    private lateinit var dockTabsBtn: FrameLayout
     private lateinit var tabCounterBtn: TextView
-    private lateinit var burnButton: FrameLayout
+    private lateinit var dockMenuBtn: ImageView
 
-    private lateinit var swipeDetector: GestureDetector
     private var defaultWebViewUserAgent: String? = null
+    private var previousRenderedTabId: String? = null
 
-    // Background media & PiP state
     @Volatile
     private var isMediaPlaying: Boolean = false
     private var activeGeckoMediaSession: MediaSession? = null
+    private data class PendingDownload(
+        val url: String,
+        val userAgent: String?,
+        val contentDisposition: String?,
+        val mimeType: String?,
+        val isPrivate: Boolean
+    )
+
     private var currentMediaTitle: String = "KINETIC Media"
     private var currentMediaSubtitle: String = "Background Playback"
     private var requestedNotifPermission: Boolean = false
+    private var pendingDownload: PendingDownload? = null
 
-    private val springOvershoot = OvershootInterpolator(2.1f)
+    private val springOvershoot = OvershootInterpolator(2.0f)
     private val tabSlideInterpolator = FastOutSlowInInterpolator()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        store = KineticStore(this)
         enableHighestRefreshRate()
         setContentView(R.layout.activity_main)
 
         bindViews()
-        setupHomeTiles()
-        setupBottomBar()
+        setupHomeControls()
+        setupTopUrlBar()
+        setupFindBar()
+        setupBottomDock()
         setupBackNavigation()
         setupExtensionBlockCallback()
         setupMediaServiceCommands()
@@ -2315,52 +4333,77 @@ class MainActivity : AppCompatActivity() {
         handleIncomingIntent(intent)
     }
 
+    override fun onPause() {
+        super.onPause()
+        if (isMediaPlaying) {
+            webViews[tabManager.activeTab.id]?.resumeTimers()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (isMediaPlaying) {
+            webViews[tabManager.activeTab.id]?.resumeTimers()
+        }
+    }
+
+    // Compile Fix: Safe non-null Display extraction before reading display.mode
     private fun enableHighestRefreshRate() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             try {
-                val displayManager = getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager
-                val display = displayManager?.getDisplay(android.view.Display.DEFAULT_DISPLAY)
-                val modes = display?.supportedModes
-                if (!modes.isNullOrEmpty()) {
-                    val current = display.mode
-                    val bestMode = modes
-                        .filter {
-                            it.physicalWidth == current.physicalWidth &&
-                                it.physicalHeight == current.physicalHeight
-                        }
-                        .maxByOrNull { it.refreshRate }
-                        ?: modes.maxByOrNull { it.refreshRate }
-                    if (bestMode != null) {
-                        val params = window.attributes
-                        params.preferredDisplayModeId = bestMode.modeId
-                        window.attributes = params
+                val dm = getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager ?: return
+                val display = dm.getDisplay(android.view.Display.DEFAULT_DISPLAY) ?: return
+                val modes = display.supportedModes
+                if (modes.isNullOrEmpty()) return
+                val current = display.mode
+                val best = modes
+                    .filter {
+                        it.physicalWidth == current.physicalWidth &&
+                            it.physicalHeight == current.physicalHeight
                     }
+                    .maxByOrNull { it.refreshRate }
+                    ?: modes.maxByOrNull { it.refreshRate }
+                if (best != null) {
+                    val params = window.attributes
+                    params.preferredDisplayModeId = best.modeId
+                    window.attributes = params
                 }
             } catch (_: Exception) {
-                // Gracefully fall back to system refresh rate
             }
         }
     }
 
     private fun bindViews() {
-        rootContainer = findViewById(R.id.rootContainer)
+        topUrlBar = findViewById(R.id.topUrlBar)
+        lockIcon = findViewById(R.id.lockIcon)
+        urlInput = findViewById(R.id.urlInput)
+        urlShieldBadge = findViewById(R.id.urlShieldBadge)
+        urlEngineIcon = findViewById(R.id.urlEngineIcon)
+        urlBlockedCount = findViewById(R.id.urlBlockedCount)
+        urlOverflowBtn = findViewById(R.id.urlOverflowBtn)
+
+        findInPageBar = findViewById(R.id.findInPageBar)
+        findInput = findViewById(R.id.findInput)
+        findPrevBtn = findViewById(R.id.findPrevBtn)
+        findNextBtn = findViewById(R.id.findNextBtn)
+        findCloseBtn = findViewById(R.id.findCloseBtn)
+
+        pageProgressBar = findViewById(R.id.pageProgressBar)
         viewportContainer = findViewById(R.id.viewportContainer)
         engineHost = findViewById(R.id.engineHost)
         homeScreen = findViewById(R.id.homeScreen)
-        homeBlockedCountText = findViewById(R.id.homeBlockedCountText)
-        homeEngineHint = findViewById(R.id.homeEngineHint)
-        pageProgressBar = findViewById(R.id.pageProgressBar)
-        bottomBar = findViewById(R.id.bottomBar)
-        engineTogglePill = findViewById(R.id.engineTogglePill)
-        engineToggleIcon = findViewById(R.id.engineToggleIcon)
-        omniboxContainer = findViewById(R.id.omniboxContainer)
-        lockIcon = findViewById(R.id.lockIcon)
-        urlInput = findViewById(R.id.urlInput)
-        tabBlockedBadge = findViewById(R.id.tabBlockedBadge)
-        tabBlockedCountText = findViewById(R.id.tabBlockedCountText)
-        desktopToggleBtn = findViewById(R.id.desktopToggleBtn)
+        homeSearchInput = findViewById(R.id.homeSearchInput)
+        homeSearchGoBtn = findViewById(R.id.homeSearchGoBtn)
+        speedDialContainer = findViewById(R.id.speedDialContainer)
+        homeShieldStatsText = findViewById(R.id.homeShieldStatsText)
+
+        bottomDockContainer = findViewById(R.id.bottomDockContainer)
+        dockBackBtn = findViewById(R.id.dockBackBtn)
+        dockForwardBtn = findViewById(R.id.dockForwardBtn)
+        dockCenterKBtn = findViewById(R.id.dockCenterKBtn)
+        dockTabsBtn = findViewById(R.id.dockTabsBtn)
         tabCounterBtn = findViewById(R.id.tabCounterBtn)
-        burnButton = findViewById(R.id.burnButton)
+        dockMenuBtn = findViewById(R.id.dockMenuBtn)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -2368,72 +4411,189 @@ class MainActivity : AppCompatActivity() {
         view.setOnTouchListener { v, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    v.animate()
-                        .scaleX(0.93f)
-                        .scaleY(0.93f)
-                        .setDuration(75L)
-                        .start()
+                    v.animate().scaleX(0.93f).scaleY(0.93f).setDuration(70L).start()
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    v.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(150L)
-                        .setInterpolator(springOvershoot)
-                        .start()
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(150L)
+                        .setInterpolator(springOvershoot).start()
                 }
             }
             false
         }
     }
 
-    private fun setupHomeTiles() {
-        val tiles = listOf(
-            R.id.tileDuckDuckGo to "https://duckduckgo.com",
-            R.id.tileWikipedia to "https://en.wikipedia.org",
-            R.id.tileGitHub to "https://github.com",
-            R.id.tileYouTube to "https://m.youtube.com"
-        )
-        for ((id, targetUrl) in tiles) {
-            val tile = findViewById<View>(id)
-            attachSpringFeedback(tile)
-            tile.setOnClickListener {
-                navigateActiveTab(targetUrl)
+    private fun setupHomeControls() {
+        val gridBtn = findViewById<View>(R.id.homeGridBtn)
+        val profileBtn = findViewById<View>(R.id.homeProfileBtn)
+        val bannerCard = findViewById<View>(R.id.privacyBannerCard)
+
+        attachSpringFeedback(gridBtn)
+        attachSpringFeedback(profileBtn)
+        attachSpringFeedback(homeSearchGoBtn)
+        attachSpringFeedback(bannerCard)
+
+        gridBtn.setOnClickListener { showBookmarksDialog() }
+        profileBtn.setOnClickListener { showSettingsScreen() }
+        bannerCard.setOnClickListener { showSettingsScreen() }
+
+        val submitHomeSearch = {
+            val q = homeSearchInput.text?.toString().orEmpty()
+            if (q.isNotBlank()) {
+                hideKeyboard(homeSearchInput)
+                homeSearchInput.clearFocus()
+                homeSearchInput.setText("")
+                navigateActiveTab(q)
             }
+        }
+
+        homeSearchGoBtn.setOnClickListener { submitHomeSearch() }
+        homeSearchInput.setOnEditorActionListener { _, actionId, event ->
+            if (isSubmitAction(actionId, event)) {
+                submitHomeSearch()
+                true
+            } else {
+                false
+            }
+        }
+
+        renderSpeedDialShortcuts()
+    }
+
+    // Dynamic 4-column grid: "+ Add" always visible, long-press custom shortcuts to remove
+    private fun renderSpeedDialShortcuts() {
+        speedDialContainer.removeAllViews()
+        val dp = resources.displayMetrics.density
+
+        data class Dial(val label: String, val url: String?, val iconRes: Int, val isCustom: Boolean)
+
+        val allDials = mutableListOf(
+            Dial("YouTube", "https://m.youtube.com", R.drawable.ic_youtube, false),
+            Dial("Google", "https://www.google.com", R.drawable.ic_google_g, false),
+            Dial("Instagram", "https://www.instagram.com", R.drawable.ic_instagram, false)
+        )
+        store.getCustomShortcuts().forEach { custom ->
+            allDials.add(Dial(custom.title, custom.url, R.drawable.ic_kinetic_logo, true))
+        }
+        allDials.add(Dial("Add", null, R.drawable.ic_add, false))
+
+        allDials.chunked(4).forEachIndexed { rowIdx, chunk ->
+            val row = LinearLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    if (rowIdx > 0) topMargin = (14 * dp).toInt()
+                }
+                orientation = LinearLayout.HORIZONTAL
+            }
+
+            for (dial in chunk) {
+                val col = LinearLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    isClickable = true
+                    isFocusable = true
+                }
+                val iconBox = FrameLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt())
+                    setBackgroundResource(R.drawable.bg_speed_dial)
+                }
+                val icon = ImageView(this).apply {
+                    layoutParams = FrameLayout.LayoutParams(
+                        (26 * dp).toInt(),
+                        (26 * dp).toInt(),
+                        Gravity.CENTER
+                    )
+                    setImageResource(dial.iconRes)
+                }
+                iconBox.addView(icon)
+
+                val lbl = TextView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { topMargin = (7 * dp).toInt() }
+                    text = dial.label
+                    textSize = 12f
+                    typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+                    maxLines = 1
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+                }
+                col.addView(iconBox)
+                col.addView(lbl)
+                attachSpringFeedback(col)
+
+                col.setOnClickListener {
+                    if (dial.url != null) {
+                        navigateActiveTab(dial.url)
+                    } else {
+                        showAddShortcutDialog()
+                    }
+                }
+                if (dial.isCustom && dial.url != null) {
+                    col.setOnLongClickListener {
+                        AlertDialog.Builder(this)
+                            .setTitle("Remove Shortcut")
+                            .setMessage("Remove ${dial.label} from Speed-Dial?")
+                            .setPositiveButton("Remove") { _, _ ->
+                                store.removeCustomShortcut(dial.url)
+                                renderSpeedDialShortcuts()
+                            }
+                            .setNegativeButton("Cancel", null)
+                            .show()
+                        true
+                    }
+                }
+                row.addView(col)
+            }
+
+            // Pad incomplete trailing row so columns align neatly
+            repeat(4 - chunk.size) {
+                row.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                })
+            }
+            speedDialContainer.addView(row)
         }
     }
 
-    @SuppressLint("ClickableViewAccessibility")
-    private fun setupBottomBar() {
-        attachSpringFeedback(engineTogglePill)
-        attachSpringFeedback(tabCounterBtn)
-        attachSpringFeedback(burnButton)
-        attachSpringFeedback(desktopToggleBtn)
-
-        engineTogglePill.setOnClickListener {
-            toggleEngineForActiveTab()
+    private fun showAddShortcutDialog() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 24, 48, 8)
         }
+        val nameInput = EditText(this).apply { hint = "Shortcut Name (e.g. GitHub)" }
+        val urlField = EditText(this).apply { hint = "URL (e.g. github.com)" }
+        layout.addView(nameInput)
+        layout.addView(urlField)
 
-        desktopToggleBtn.setOnClickListener {
-            toggleDesktopModeForActiveTab()
-        }
+        AlertDialog.Builder(this)
+            .setTitle("Add Speed-Dial Shortcut")
+            .setView(layout)
+            .setPositiveButton("Add") { _, _ ->
+                val rawUrl = urlField.text.toString().trim()
+                if (rawUrl.isNotEmpty()) {
+                    val normalized = UrlSanitizer.normalizeInput(rawUrl, store.httpsFirst)
+                    store.addCustomShortcut(nameInput.text.toString().trim(), normalized)
+                    renderSpeedDialShortcuts()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
 
-        urlInput.setOnFocusChangeListener { _, hasFocus ->
-            omniboxContainer.setBackgroundResource(
-                if (hasFocus) R.drawable.bg_omnibox_focused else R.drawable.bg_omnibox
-            )
-        }
+    private fun setupTopUrlBar() {
+        attachSpringFeedback(urlShieldBadge)
+        attachSpringFeedback(urlOverflowBtn)
+
+        urlShieldBadge.setOnClickListener { showSettingsScreen() }
+        urlOverflowBtn.setOnClickListener { showMenuDrawer() }
 
         urlInput.setOnEditorActionListener { _, actionId, event ->
-            val isActionSubmit = actionId == EditorInfo.IME_ACTION_GO ||
-                actionId == EditorInfo.IME_ACTION_DONE ||
-                actionId == EditorInfo.IME_ACTION_SEARCH ||
-                actionId == EditorInfo.IME_ACTION_SEND
-            val isEnterKey = event?.keyCode == KeyEvent.KEYCODE_ENTER &&
-                event.action == KeyEvent.ACTION_DOWN
-            if (isActionSubmit || isEnterKey) {
+            if (isSubmitAction(actionId, event)) {
                 val input = urlInput.text?.toString().orEmpty()
-                hideKeyboard()
+                hideKeyboard(urlInput)
                 urlInput.clearFocus()
                 navigateActiveTab(input)
                 true
@@ -2441,88 +4601,140 @@ class MainActivity : AppCompatActivity() {
                 false
             }
         }
-
-        tabCounterBtn.setOnClickListener {
-            showTabSwitcherSheet()
-        }
-
-        burnButton.setOnClickListener {
-            executeBurnWipe()
-        }
-
-        // Horizontal swipe left/right on bottom bar switches between open tabs with 120Hz animation
-        swipeDetector = GestureDetector(
-            this,
-            object : GestureDetector.SimpleOnGestureListener() {
-                override fun onFling(
-                    e1: MotionEvent?,
-                    e2: MotionEvent,
-                    velocityX: Float,
-                    velocityY: Float
-                ): Boolean {
-                    if (e1 == null) return false
-                    val diffX = e2.x - e1.x
-                    val diffY = e2.y - e1.y
-                    if (abs(diffX) > abs(diffY) && abs(diffX) > 90f && abs(velocityX) > 150f) {
-                        val delta = if (diffX < 0) 1 else -1
-                        if (tabManager.switchRelative(delta) != null) {
-                            renderActiveTab(animateDirection = delta)
-                            Toast.makeText(
-                                this@MainActivity,
-                                "Tab ${tabManager.activeIndex + 1} of ${tabManager.tabs.size}",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        return true
-                    }
-                    return false
-                }
-            }
-        )
-
-        val swipeListener = View.OnTouchListener { _, event ->
-            swipeDetector.onTouchEvent(event)
-            false
-        }
-        bottomBar.setOnTouchListener(swipeListener)
-        urlInput.setOnTouchListener(swipeListener)
     }
 
+    private fun setupFindBar() {
+        findInput.setOnEditorActionListener { _, actionId, event ->
+            if (isSubmitAction(actionId, event)) {
+                runFindInPage(findInput.text.toString(), forward = true)
+                true
+            } else {
+                false
+            }
+        }
+        findNextBtn.setOnClickListener { runFindInPage(findInput.text.toString(), forward = true) }
+        findPrevBtn.setOnClickListener { runFindInPage(findInput.text.toString(), forward = false) }
+        findCloseBtn.setOnClickListener { closeFindBar() }
+    }
+
+    private fun runFindInPage(query: String, forward: Boolean) {
+        if (query.isBlank()) return
+        val tab = tabManager.activeTab
+        when (tab.engineType) {
+            EngineType.TURBO_CHROMIUM -> {
+                webViews[tab.id]?.let { wv ->
+                    wv.findAllAsync(query)
+                    wv.findNext(forward)
+                }
+            }
+            EngineType.SHIELD_GECKO -> {
+                val flags = if (forward) 0 else GeckoSession.FINDER_FIND_BACKWARDS
+                geckoSessions[tab.id]?.finder?.find(query, flags)
+            }
+        }
+    }
+
+    private fun closeFindBar() {
+        findInPageBar.visibility = View.GONE
+        hideKeyboard(findInput)
+        val tab = tabManager.activeTab
+        webViews[tab.id]?.clearMatches()
+        geckoSessions[tab.id]?.finder?.clear()
+    }
+
+    private fun setupBottomDock() {
+        attachSpringFeedback(dockBackBtn)
+        attachSpringFeedback(dockForwardBtn)
+        attachSpringFeedback(dockCenterKBtn)
+        attachSpringFeedback(dockTabsBtn)
+        attachSpringFeedback(dockMenuBtn)
+
+        dockBackBtn.setOnClickListener { navigateBackActiveTab() }
+        dockForwardBtn.setOnClickListener { navigateForwardActiveTab() }
+
+        dockCenterKBtn.setOnClickListener {
+            val tab = tabManager.activeTab
+            if (!tab.isHome) {
+                tab.url = UrlSanitizer.HOME_URL
+                tab.title = if (tab.isPrivate) "Private Tab" else "Home"
+                tab.isLoading = false
+                tab.progress = 0
+                destroyEnginesForTab(tab.id)
+                stopMediaPlaybackState()
+                renderActiveTab(animateDirection = 0)
+            }
+        }
+        dockCenterKBtn.setOnLongClickListener {
+            confirmBurnSession()
+            true
+        }
+
+        dockTabsBtn.setOnClickListener { showTabCarouselScreen() }
+        dockMenuBtn.setOnClickListener { showMenuDrawer() }
+    }
+
+    private fun isSubmitAction(actionId: Int, event: KeyEvent?): Boolean {
+        val isAction = actionId == EditorInfo.IME_ACTION_GO ||
+            actionId == EditorInfo.IME_ACTION_DONE ||
+            actionId == EditorInfo.IME_ACTION_SEARCH ||
+            actionId == EditorInfo.IME_ACTION_SEND
+        val isEnter = event?.keyCode == KeyEvent.KEYCODE_ENTER &&
+            event.action == KeyEvent.ACTION_DOWN
+        return isAction || isEnter
+    }
+
+    private fun navigateBackActiveTab(): Boolean {
+        val tab = tabManager.activeTab
+        if (tab.isHome) return false
+        when (tab.engineType) {
+            EngineType.TURBO_CHROMIUM -> {
+                val wv = webViews[tab.id]
+                if (wv != null && wv.canGoBack()) {
+                    wv.goBack()
+                    return true
+                }
+            }
+            EngineType.SHIELD_GECKO -> {
+                val session = geckoSessions[tab.id]
+                if (session != null && tab.canGoBack) {
+                    session.goBack()
+                    return true
+                }
+            }
+        }
+        tab.url = UrlSanitizer.HOME_URL
+        tab.title = if (tab.isPrivate) "Private Tab" else "Home"
+        tab.isLoading = false
+        tab.progress = 0
+        destroyEnginesForTab(tab.id)
+        stopMediaPlaybackState()
+        renderActiveTab(animateDirection = 0)
+        return true
+    }
+
+    private fun navigateForwardActiveTab() {
+        val tab = tabManager.activeTab
+        if (tab.isHome) return
+        when (tab.engineType) {
+            EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.let { if (it.canGoForward()) it.goForward() }
+            EngineType.SHIELD_GECKO -> if (tab.canGoForward) geckoSessions[tab.id]?.goForward()
+        }
+    }
+
+    // Back gesture never dies permanently: re-enables callback right after system dispatch
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    val tab = tabManager.activeTab
-                    if (!tab.isHome) {
-                        when (tab.engineType) {
-                            EngineType.TURBO_CHROMIUM -> {
-                                val wv = webViews[tab.id]
-                                if (wv != null && wv.canGoBack()) {
-                                    wv.goBack()
-                                    return
-                                }
-                            }
-                            EngineType.SHIELD_GECKO -> {
-                                val session = geckoSessions[tab.id]
-                                if (session != null && tab.canGoBack) {
-                                    session.goBack()
-                                    return
-                                }
-                            }
-                        }
-                        tab.url = UrlSanitizer.HOME_URL
-                        tab.title = "KINETIC Home"
-                        tab.isLoading = false
-                        tab.progress = 0
-                        destroyEnginesForTab(tab.id)
-                        stopMediaPlaybackState()
-                        renderActiveTab(animateDirection = 0)
+                    if (findInPageBar.visibility == View.VISIBLE) {
+                        closeFindBar()
                         return
                     }
-
+                    if (navigateBackActiveTab()) return
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
+                    isEnabled = true
                 }
             }
         )
@@ -2541,19 +4753,32 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupMediaServiceCommands() {
-        MediaPlaybackService.onPlayPauseCommand = {
+        MediaPlaybackService.onPlayCommand = {
             runOnUiThread {
                 val tab = tabManager.activeTab
                 when (tab.engineType) {
-                    EngineType.SHIELD_GECKO -> {
-                        val ms = activeGeckoMediaSession
-                        if (ms != null) {
-                            if (isMediaPlaying) ms.pause() else ms.play()
+                    EngineType.SHIELD_GECKO -> activeGeckoMediaSession?.play()
+                    EngineType.TURBO_CHROMIUM -> {
+                        webViews[tab.id]?.let { wv ->
+                            wv.resumeTimers()
+                            wv.evaluateJavascript(
+                                "(function(){var list=Array.prototype.slice.call(document.querySelectorAll('video,audio'));var m=list.find(function(el){return el.readyState>=2||(isFinite(el.duration)&&el.duration>0);})||list[0];if(m&&m.paused){var p=m.play();if(p&&p.catch)p.catch(function(){});}})();",
+                                null
+                            )
                         }
                     }
+                }
+            }
+        }
+
+        MediaPlaybackService.onPauseCommand = {
+            runOnUiThread {
+                val tab = tabManager.activeTab
+                when (tab.engineType) {
+                    EngineType.SHIELD_GECKO -> activeGeckoMediaSession?.pause()
                     EngineType.TURBO_CHROMIUM -> {
                         webViews[tab.id]?.evaluateJavascript(
-                            "(function(){var m=document.querySelector('video,audio');if(m){if(m.paused){m.play();}else{m.pause();}}})();",
+                            "(function(){document.querySelectorAll('video,audio').forEach(function(m){if(!m.paused)m.pause();});})();",
                             null
                         )
                     }
@@ -2616,16 +4841,29 @@ class MainActivity : AppCompatActivity() {
         currentMediaSubtitle = subtitle
         if (playing) {
             requestNotificationPermissionIfNeeded()
-            MediaPlaybackService.update(this, currentMediaTitle, currentMediaSubtitle, true)
-        } else {
-            MediaPlaybackService.update(this, currentMediaTitle, currentMediaSubtitle, false)
         }
+        MediaPlaybackService.update(this, currentMediaTitle, currentMediaSubtitle, playing)
     }
 
     private fun stopMediaPlaybackState() {
         isMediaPlaying = false
         activeGeckoMediaSession = null
         MediaPlaybackService.stop(this)
+    }
+
+    private fun pauseInactiveTabMedia(previousTabId: String?, nextTabId: String) {
+        if (previousTabId == null || previousTabId == nextTabId) return
+        webViews[previousTabId]?.let { oldWv ->
+            oldWv.evaluateJavascript(
+                "(function(){document.querySelectorAll('video,audio').forEach(function(m){m.pause();});})();",
+                null
+            )
+            oldWv.onPause()
+        }
+        if (geckoSessions.containsKey(previousTabId)) {
+            activeGeckoMediaSession?.pause()
+        }
+        stopMediaPlaybackState()
     }
 
     override fun onUserLeaveHint() {
@@ -2650,12 +4888,31 @@ class MainActivity : AppCompatActivity() {
         newConfig: Configuration
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        val tab = tabManager.activeTab
+        val vpParams = viewportContainer.layoutParams as? LinearLayout.LayoutParams
         if (isInPictureInPictureMode) {
-            bottomBar.visibility = View.GONE
+            topUrlBar.visibility = View.GONE
+            findInPageBar.visibility = View.GONE
             pageProgressBar.visibility = View.GONE
+            bottomDockContainer.visibility = View.GONE
+            vpParams?.bottomMargin = 0
+            viewportContainer.layoutParams = vpParams
+
+            when (tab.engineType) {
+                EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.evaluateJavascript(PIP_ENTER_JS, null)
+                EngineType.SHIELD_GECKO -> GeckoEngineHolder.sendPipState(true)
+            }
         } else {
-            bottomBar.visibility = View.VISIBLE
-            updateProgressBar(tabManager.activeTab)
+            bottomDockContainer.visibility = View.VISIBLE
+            topUrlBar.visibility = if (tab.isHome) View.GONE else View.VISIBLE
+            vpParams?.bottomMargin = (58 * resources.displayMetrics.density).toInt()
+            viewportContainer.layoutParams = vpParams
+            updateProgressBar(tab)
+
+            when (tab.engineType) {
+                EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.evaluateJavascript(PIP_EXIT_JS, null)
+                EngineType.SHIELD_GECKO -> GeckoEngineHolder.sendPipState(false)
+            }
         }
     }
 
@@ -2666,12 +4923,98 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun enqueueDownload(
+        url: String,
+        userAgent: String?,
+        contentDisposition: String?,
+        mimeType: String?,
+        isPrivate: Boolean
+    ) {
+        val dl = PendingDownload(url, userAgent, contentDisposition, mimeType, isPrivate)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingDownload = dl
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                REQ_STORAGE_PERMISSION
+            )
+            return
+        }
+        performDownloadEnqueue(dl, usePublicDir = true)
+    }
+
+    private fun performDownloadEnqueue(dl: PendingDownload, usePublicDir: Boolean) {
+        try {
+            val fileName = URLUtil.guessFileName(dl.url, dl.contentDisposition, dl.mimeType)
+            val request = DownloadManager.Request(Uri.parse(dl.url)).apply {
+                if (!dl.mimeType.isNullOrBlank()) setMimeType(dl.mimeType)
+                if (!dl.userAgent.isNullOrBlank()) addRequestHeader("User-Agent", dl.userAgent)
+                setTitle(fileName)
+                setNotificationVisibility(
+                    DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+                )
+                if (usePublicDir || Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+                } else {
+                    setDestinationInExternalFilesDir(
+                        this@MainActivity,
+                        Environment.DIRECTORY_DOWNLOADS,
+                        fileName
+                    )
+                }
+            }
+            val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+            dm?.enqueue(request)
+            if (!dl.isPrivate) {
+                store.addDownload(fileName, dl.url)
+            }
+            Toast.makeText(this, "Downloading $fileName", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Download failed", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_STORAGE_PERMISSION) {
+            val pending = pendingDownload ?: return
+            pendingDownload = null
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            performDownloadEnqueue(pending, usePublicDir = granted)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applyWebViewNightMode(settings: WebSettings, enabled: Boolean) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)
+            ) {
+                WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, enabled)
+            } else if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+                WebSettingsCompat.setForceDark(
+                    settings,
+                    if (enabled) WebSettingsCompat.FORCE_DARK_ON else WebSettingsCompat.FORCE_DARK_OFF
+                )
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     private fun navigateActiveTab(rawInput: String) {
-        val resolved = UrlSanitizer.normalizeInput(rawInput)
+        val resolved = UrlSanitizer.normalizeInput(rawInput, store.httpsFirst)
         val tab = tabManager.activeTab
         tab.url = resolved
         if (resolved == UrlSanitizer.HOME_URL) {
-            tab.title = "KINETIC Home"
+            tab.title = if (tab.isPrivate) "Private Tab" else "Home"
             tab.isLoading = false
             tab.progress = 0
             destroyEnginesForTab(tab.id)
@@ -2679,7 +5022,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        tab.title = resolved
+        tab.title = UrlSanitizer.extractHost(resolved)
         tab.isLoading = true
         tab.progress = 15
 
@@ -2688,7 +5031,8 @@ class MainActivity : AppCompatActivity() {
                 destroyGeckoForTab(tab.id)
                 val wv = getOrCreateWebView(tab)
                 attachEngineView(wv)
-                wv.loadUrl(resolved, mapOf("DNT" to "1", "Sec-GPC" to "1"))
+                wv.onResume()
+                wv.loadUrl(resolved)
             }
             EngineType.SHIELD_GECKO -> {
                 destroyWebViewForTab(tab.id)
@@ -2700,52 +5044,56 @@ class MainActivity : AppCompatActivity() {
         updateChromeForActiveTab()
     }
 
-    private fun toggleEngineForActiveTab() {
+    private fun switchActiveTabEngine(targetEngine: EngineType) {
         val tab = tabManager.activeTab
-        val newEngine = tabManager.toggleActiveEngine()
-
-        if (tab.isHome) {
-            updateChromeForActiveTab()
-            val label = if (newEngine == EngineType.TURBO_CHROMIUM) {
-                "TURBO Chromium ready"
-            } else {
-                "SHIELD Gecko ready"
-            }
-            Toast.makeText(this, label, Toast.LENGTH_SHORT).show()
+        if (tab.engineType == targetEngine) return
+        if (!tabManager.setActiveEngine(targetEngine)) {
+            Toast.makeText(this, "Private tabs stay isolated in Shield Gecko", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val currentUrl = UrlSanitizer.sanitize(tab.url)
-        tab.url = currentUrl
+        if (tab.isHome) {
+            updateChromeForActiveTab()
+            Toast.makeText(
+                this,
+                if (targetEngine == EngineType.TURBO_CHROMIUM) "Turbo Chromium ready" else "Shield Gecko ready",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
 
-        when (newEngine) {
+        val currentUrl = UrlSanitizer.sanitize(tab.url, store.httpsFirst)
+        tab.url = currentUrl
+        stopMediaPlaybackState()
+        when (targetEngine) {
             EngineType.TURBO_CHROMIUM -> {
                 destroyGeckoForTab(tab.id)
                 val wv = getOrCreateWebView(tab)
                 attachEngineView(wv)
-                wv.loadUrl(currentUrl, mapOf("DNT" to "1", "Sec-GPC" to "1"))
-                Toast.makeText(this, "Switched to TURBO Chromium", Toast.LENGTH_SHORT).show()
+                wv.onResume()
+                wv.loadUrl(currentUrl)
+                Toast.makeText(this, "Switched to Turbo Chromium", Toast.LENGTH_SHORT).show()
             }
             EngineType.SHIELD_GECKO -> {
                 destroyWebViewForTab(tab.id)
                 val gv = getOrCreateGeckoView(tab)
                 attachEngineView(gv)
                 geckoSessions[tab.id]?.loadUri(currentUrl)
-                Toast.makeText(this, "Switched to SHIELD Gecko", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Switched to Shield Gecko", Toast.LENGTH_SHORT).show()
             }
         }
         updateChromeForActiveTab()
     }
 
-    private fun toggleDesktopModeForActiveTab() {
+    private fun applyDesktopModeToActiveTab(enabled: Boolean) {
         val tab = tabManager.activeTab
+        tab.isDesktopMode = enabled
         if (tab.isHome) return
-        tab.isDesktopMode = !tab.isDesktopMode
 
         when (tab.engineType) {
             EngineType.TURBO_CHROMIUM -> {
                 webViews[tab.id]?.let { wv ->
-                    wv.settings.userAgentString = if (tab.isDesktopMode) {
+                    wv.settings.userAgentString = if (enabled) {
                         DESKTOP_CHROME_UA
                     } else {
                         defaultWebViewUserAgent ?: WebSettings.getDefaultUserAgent(this)
@@ -2755,52 +5103,51 @@ class MainActivity : AppCompatActivity() {
             }
             EngineType.SHIELD_GECKO -> {
                 geckoSessions[tab.id]?.let { session ->
-                    if (tab.isDesktopMode) {
-                        session.settings.userAgentMode =
-                            GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+                    if (enabled) {
+                        session.settings.userAgentMode = GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
                         session.settings.userAgentOverride = DESKTOP_FIREFOX_UA
                     } else {
-                        session.settings.userAgentMode =
-                            GeckoSessionSettings.USER_AGENT_MODE_MOBILE
+                        session.settings.userAgentMode = GeckoSessionSettings.USER_AGENT_MODE_MOBILE
                         session.settings.userAgentOverride = null
                     }
                     session.reload()
                 }
             }
         }
-
-        updateChromeForActiveTab()
-        val status = if (tab.isDesktopMode) "Desktop site enabled" else "Mobile site enabled"
-        Toast.makeText(this, status, Toast.LENGTH_SHORT).show()
     }
 
     private fun animateViewportTransition(targetView: View, direction: Int) {
-        val shiftDp = if (direction == 0) 0f else direction * 44f
-        val shiftPx = shiftDp * resources.displayMetrics.density
+        val shiftPx = direction * 40f * resources.displayMetrics.density
         targetView.animate().cancel()
         targetView.translationX = shiftPx
         targetView.alpha = 0.5f
         targetView.animate()
             .translationX(0f)
             .alpha(1f)
-            .setDuration(160L)
+            .setDuration(150L)
             .setInterpolator(tabSlideInterpolator)
             .start()
     }
 
     private fun renderActiveTab(animateDirection: Int) {
         val tab = tabManager.activeTab
+        pauseInactiveTabMedia(previousRenderedTabId, tab.id)
+        previousRenderedTabId = tab.id
+
         if (tab.isHome) {
-            // Fix Omnibox focus bug: clear focus, hide keyboard, and clear text on Home
             urlInput.clearFocus()
-            hideKeyboard()
+            homeSearchInput.clearFocus()
+            hideKeyboard(urlInput)
             urlInput.setText("")
 
+            topUrlBar.visibility = View.GONE
+            findInPageBar.visibility = View.GONE
             engineHost.removeAllViews()
             engineHost.visibility = View.GONE
             homeScreen.visibility = View.VISIBLE
             animateViewportTransition(homeScreen, animateDirection)
         } else {
+            topUrlBar.visibility = if (isInPictureInPictureMode) View.GONE else View.VISIBLE
             homeScreen.visibility = View.GONE
             engineHost.visibility = View.VISIBLE
             when (tab.engineType) {
@@ -2808,11 +5155,9 @@ class MainActivity : AppCompatActivity() {
                     val existing = webViews[tab.id]
                     val wv = existing ?: getOrCreateWebView(tab)
                     attachEngineView(wv)
+                    wv.onResume()
                     if (existing == null) {
-                        wv.loadUrl(
-                            UrlSanitizer.sanitize(tab.url),
-                            mapOf("DNT" to "1", "Sec-GPC" to "1")
-                        )
+                        wv.loadUrl(UrlSanitizer.sanitize(tab.url, store.httpsFirst))
                     }
                 }
                 EngineType.SHIELD_GECKO -> {
@@ -2820,7 +5165,7 @@ class MainActivity : AppCompatActivity() {
                     val gv = existing ?: getOrCreateGeckoView(tab)
                     attachEngineView(gv)
                     if (existing == null) {
-                        geckoSessions[tab.id]?.loadUri(UrlSanitizer.sanitize(tab.url))
+                        geckoSessions[tab.id]?.loadUri(UrlSanitizer.sanitize(tab.url, store.httpsFirst))
                     }
                 }
             }
@@ -2832,9 +5177,7 @@ class MainActivity : AppCompatActivity() {
     private fun attachEngineView(view: View) {
         homeScreen.visibility = View.GONE
         engineHost.visibility = View.VISIBLE
-        if (engineHost.childCount == 1 && engineHost.getChildAt(0) === view) {
-            return
-        }
+        if (engineHost.childCount == 1 && engineHost.getChildAt(0) === view) return
         (view.parent as? ViewGroup)?.removeView(view)
         engineHost.removeAllViews()
         engineHost.addView(
@@ -2851,7 +5194,12 @@ class MainActivity : AppCompatActivity() {
         fun onMediaState(playing: Boolean, title: String?) {
             runOnUiThread {
                 if (tabManager.activeTab.id == tabId) {
-                    val resolvedTitle = title?.takeIf { it.isNotBlank() } ?: tabManager.activeTab.title
+                    val cleaned = title
+                        ?.replace(Regex("[\r\n\t\\p{Cntrl}]+"), " ")
+                        ?.trim()
+                        ?.take(120)
+                        ?.takeIf { it.isNotBlank() }
+                    val resolvedTitle = cleaned ?: tabManager.activeTab.title
                     onMediaPlaybackUpdated(playing, resolvedTitle, "KINETIC Turbo")
                 }
             }
@@ -2877,7 +5225,7 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }.apply {
-            setBackgroundColor(Color.parseColor("#07070A"))
+            setBackgroundColor(Color.parseColor("#06050C"))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
 
             settings.apply {
@@ -2889,7 +5237,8 @@ class MainActivity : AppCompatActivity() {
                 displayZoomControls = false
                 useWideViewPort = true
                 loadWithOverviewMode = true
-                mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                allowFileAccess = false
                 mediaPlaybackRequiresUserGesture = false
                 setSupportMultipleWindows(false)
                 if (tab.isDesktopMode) {
@@ -2897,11 +5246,12 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
-                WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, true)
-            }
-
+            applyWebViewNightMode(settings, store.nightMode)
             addJavascriptInterface(KineticMediaBridge(tab.id), "KineticMedia")
+
+            setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+                enqueueDownload(url, userAgent, contentDisposition, mimeType, tab.isPrivate)
+            }
 
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
@@ -2909,9 +5259,9 @@ class MainActivity : AppCompatActivity() {
                     request: WebResourceRequest
                 ): Boolean {
                     val raw = request.url?.toString() ?: return false
-                    val sanitized = UrlSanitizer.sanitize(raw)
+                    val sanitized = UrlSanitizer.sanitize(raw, store.httpsFirst)
                     if (sanitized != raw) {
-                        view.loadUrl(sanitized, mapOf("DNT" to "1", "Sec-GPC" to "1"))
+                        view.loadUrl(sanitized)
                         return true
                     }
                     return false
@@ -2922,7 +5272,7 @@ class MainActivity : AppCompatActivity() {
                     request: WebResourceRequest
                 ): WebResourceResponse? {
                     val reqUrl = request.url?.toString()
-                    if (!request.isForMainFrame && AdBlockList.isBlocked(reqUrl)) {
+                    if (store.blockAdsAndTrackers && !request.isForMainFrame && AdBlockList.isBlocked(reqUrl)) {
                         runOnUiThread {
                             tabManager.incrementBlocked(tab.id)
                             updateBlockedCounters()
@@ -2936,9 +5286,29 @@ class MainActivity : AppCompatActivity() {
                     return super.shouldInterceptRequest(view, request)
                 }
 
+                override fun onReceivedSslError(
+                    view: WebView,
+                    handler: SslErrorHandler,
+                    error: SslError
+                ) {
+                    if (store.strictSsl) {
+                        handler.cancel()
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Blocked insecure SSL certificate",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        handler.proceed()
+                    }
+                }
+
                 override fun onPageCommitVisible(view: WebView, url: String?) {
                     super.onPageCommitVisible(view, url)
-                    if (UrlSanitizer.isYouTubeUrl(url)) {
+                    if (store.fingerprintProtection) {
+                        view.evaluateJavascript(FINGERPRINT_SHIELD_JS, null)
+                    }
+                    if (store.youtubeAdSkipEnabled && UrlSanitizer.isYouTubeUrl(url)) {
                         view.evaluateJavascript(YOUTUBE_AD_SKIP_JS, null)
                     }
                 }
@@ -2948,15 +5318,25 @@ class MainActivity : AppCompatActivity() {
                     if (!url.isNullOrBlank()) {
                         tab.url = url
                     }
-                    tab.title = view.title?.takeIf { it.isNotBlank() } ?: tab.url
+                    tab.title = view.title?.takeIf { it.isNotBlank() } ?: UrlSanitizer.extractHost(tab.url)
                     tab.isLoading = false
                     tab.progress = 100
                     tab.canGoBack = view.canGoBack()
                     tab.canGoForward = view.canGoForward()
 
+                    if (!tab.isPrivate) {
+                        store.addHistory(tab.title, tab.url)
+                    }
+
                     view.evaluateJavascript(TURBO_MEDIA_BRIDGE_JS, null)
-                    if (UrlSanitizer.isYouTubeUrl(url)) {
+                    if (store.fingerprintProtection) {
+                        view.evaluateJavascript(FINGERPRINT_SHIELD_JS, null)
+                    }
+                    if (store.youtubeAdSkipEnabled && UrlSanitizer.isYouTubeUrl(url)) {
                         view.evaluateJavascript(YOUTUBE_AD_SKIP_JS, null)
+                    }
+                    if (isInPictureInPictureMode) {
+                        view.evaluateJavascript(PIP_ENTER_JS, null)
                     }
 
                     if (tabManager.activeTab.id == tab.id) {
@@ -2982,6 +5362,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        // Global CookieManager stays enabled for normal Turbo tabs (Private tabs use isolated Gecko)
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
 
@@ -2992,10 +5373,12 @@ class MainActivity : AppCompatActivity() {
     private fun getOrCreateGeckoView(tab: BrowserTab): GeckoView {
         geckoViews[tab.id]?.let { return it }
 
-        val runtime = GeckoEngineHolder.getOrCreateRuntime(this)
+        val runtime = GeckoEngineHolder.getOrCreateRuntime(this, store.nightMode)
+        GeckoEngineHolder.syncExtensionConfig(store.blockAdsAndTrackers, store.youtubeAdSkipEnabled)
 
         val sessionSettingsBuilder = GeckoSessionSettings.Builder()
-            .useTrackingProtection(true)
+            .useTrackingProtection(store.blockAdsAndTrackers)
+            .usePrivateMode(tab.isPrivate)
         if (tab.isDesktopMode) {
             sessionSettingsBuilder
                 .userAgentMode(GeckoSessionSettings.USER_AGENT_MODE_DESKTOP)
@@ -3013,6 +5396,9 @@ class MainActivity : AppCompatActivity() {
             ) {
                 if (!url.isNullOrBlank() && url != "about:blank") {
                     tab.url = url
+                    if (!tab.isPrivate) {
+                        store.addHistory(tab.title, url)
+                    }
                     if (tabManager.activeTab.id == tab.id) {
                         updateChromeForActiveTab()
                     }
@@ -3031,7 +5417,7 @@ class MainActivity : AppCompatActivity() {
                 session: GeckoSession,
                 request: GeckoSession.NavigationDelegate.LoadRequest
             ): GeckoResult<AllowOrDeny> {
-                val sanitized = UrlSanitizer.sanitize(request.uri)
+                val sanitized = UrlSanitizer.sanitize(request.uri, store.httpsFirst)
                 if (sanitized != request.uri &&
                     request.target == GeckoSession.NavigationDelegate.TARGET_WINDOW_CURRENT
                 ) {
@@ -3045,7 +5431,24 @@ class MainActivity : AppCompatActivity() {
                 session: GeckoSession,
                 uri: String
             ): GeckoResult<GeckoSession>? {
-                session.loadUri(UrlSanitizer.sanitize(uri))
+                session.loadUri(UrlSanitizer.sanitize(uri, store.httpsFirst))
+                return null
+            }
+
+            override fun onLoadError(
+                session: GeckoSession,
+                uri: String?,
+                error: WebRequestError
+            ): GeckoResult<String>? {
+                if (error.category == WebRequestError.ERROR_CATEGORY_SECURITY) {
+                    runOnUiThread {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Blocked insecure SSL certificate",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
                 return null
             }
         }
@@ -3080,6 +5483,22 @@ class MainActivity : AppCompatActivity() {
             override fun onTitleChange(session: GeckoSession, title: String?) {
                 if (!title.isNullOrBlank()) {
                     tab.title = title
+                }
+            }
+
+            override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
+                runOnUiThread {
+                    val contentDisp = response.headers["Content-Disposition"]
+                        ?: response.headers["content-disposition"]
+                    val mime = response.headers["Content-Type"]
+                        ?: response.headers["content-type"]
+                    enqueueDownload(
+                        url = response.uri,
+                        userAgent = null,
+                        contentDisposition = contentDisp,
+                        mimeType = mime,
+                        isPrivate = tab.isPrivate
+                    )
                 }
             }
         }
@@ -3191,7 +5610,7 @@ class MainActivity : AppCompatActivity() {
         session.open(runtime)
 
         val geckoView = GeckoView(this).apply {
-            setBackgroundColor(Color.parseColor("#07070A"))
+            setBackgroundColor(Color.parseColor("#06050C"))
             setSession(session)
         }
 
@@ -3229,37 +5648,16 @@ class MainActivity : AppCompatActivity() {
     private fun updateChromeForActiveTab() {
         val tab = tabManager.activeTab
 
-        if (tab.engineType == EngineType.TURBO_CHROMIUM) {
-            engineToggleIcon.setImageResource(R.drawable.ic_bolt)
-            engineTogglePill.setBackgroundResource(R.drawable.bg_pill_turbo)
-            homeEngineHint.text = "TURBO Chromium active  |  Tap engine badge for SHIELD Gecko"
-        } else {
-            engineToggleIcon.setImageResource(R.drawable.ic_shield)
-            engineTogglePill.setBackgroundResource(R.drawable.bg_pill_shield)
-            homeEngineHint.text = "SHIELD Gecko active (ETP Strict)  |  Tap engine badge for TURBO"
-        }
-
         if (!urlInput.hasFocus()) {
-            if (tab.isHome) {
-                urlInput.setText("")
-            } else {
-                urlInput.setText(tab.url)
-            }
+            urlInput.setText(if (tab.isHome) "" else tab.url)
         }
 
-        lockIcon.visibility = if (!tab.isHome && tab.url.startsWith("https://")) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
+        lockIcon.setImageResource(if (tab.isPrivate) R.drawable.ic_private_mask else R.drawable.ic_lock)
+        lockIcon.visibility = if (!tab.isHome) View.VISIBLE else View.GONE
 
-        if (tab.isHome) {
-            desktopToggleBtn.visibility = View.GONE
-        } else {
-            desktopToggleBtn.visibility = View.VISIBLE
-            val tint = if (tab.isDesktopMode) R.color.hyper_cyan else R.color.muted_slate
-            desktopToggleBtn.setColorFilter(ContextCompat.getColor(this, tint))
-        }
+        urlEngineIcon.setImageResource(
+            if (tab.engineType == EngineType.TURBO_CHROMIUM) R.drawable.ic_bolt else R.drawable.ic_shield
+        )
 
         tabCounterBtn.text = tabManager.tabs.size.toString()
         updateBlockedCounters()
@@ -3268,95 +5666,133 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateBlockedCounters() {
         val tab = tabManager.activeTab
-        homeBlockedCountText.text = tabManager.sessionBlockedCount.toString()
-
-        if (!tab.isHome && tab.blockedCount > 0) {
-            tabBlockedBadge.visibility = View.VISIBLE
-            tabBlockedCountText.text = tab.blockedCount.toString()
-        } else {
-            tabBlockedBadge.visibility = View.GONE
-        }
+        homeShieldStatsText.text = "Kinetic Shield active  •  ${tabManager.sessionBlockedCount} blocked"
+        urlBlockedCount.text = tab.blockedCount.toString()
     }
 
     private fun updateProgressBar(tab: BrowserTab) {
-        if (isInPictureInPictureMode) {
+        if (isInPictureInPictureMode || tab.isHome) {
             pageProgressBar.visibility = View.GONE
             return
         }
-        if (!tab.isHome && tab.isLoading && tab.progress in 1..99) {
+        if (tab.isLoading && tab.progress in 1..99) {
             pageProgressBar.visibility = View.VISIBLE
             pageProgressBar.progress = tab.progress
         } else {
-            pageProgressBar.visibility = View.INVISIBLE
+            pageProgressBar.visibility = View.GONE
             pageProgressBar.progress = 0
         }
     }
 
-    private fun showTabSwitcherSheet() {
-        val dialog = BottomSheetDialog(this, R.style.KineticBottomSheetDialog)
-        val sheetView = LayoutInflater.from(this).inflate(R.layout.dialog_tab_switcher, null)
-        val header = sheetView.findViewById<TextView>(R.id.tabSheetHeader)
-        val newTurboBtn = sheetView.findViewById<View>(R.id.newTurboTabBtn)
-        val newShieldBtn = sheetView.findViewById<View>(R.id.newShieldTabBtn)
-        val listContainer = sheetView.findViewById<LinearLayout>(R.id.tabListContainer)
+    private fun showTabCarouselScreen() {
+        val dialog = Dialog(this, R.style.KineticFullScreenDialog)
+        val root = LayoutInflater.from(this).inflate(R.layout.dialog_tab_switcher, null)
+        val header = root.findViewById<TextView>(R.id.tabSheetHeader)
+        val groupBadge = root.findViewById<TextView>(R.id.tabGroupBadge)
+        val closeSwitcher = root.findViewById<View>(R.id.tabSwitcherCloseBtn)
+        val carousel = root.findViewById<LinearLayout>(R.id.tabCarouselContainer)
+        val newTabPill = root.findViewById<View>(R.id.newTabPillBtn)
+        val actionPrivate = root.findViewById<View>(R.id.actionPrivateBtn)
+        val actionTurbo = root.findViewById<View>(R.id.actionTurboBtn)
+        val actionShield = root.findViewById<View>(R.id.actionShieldBtn)
+        val actionCloseAll = root.findViewById<View>(R.id.actionCloseAllBtn)
 
-        attachSpringFeedback(newTurboBtn)
-        attachSpringFeedback(newShieldBtn)
+        attachSpringFeedback(groupBadge)
+        attachSpringFeedback(newTabPill)
+        attachSpringFeedback(actionPrivate)
+        attachSpringFeedback(actionTurbo)
+        attachSpringFeedback(actionShield)
+        attachSpringFeedback(actionCloseAll)
 
-        newTurboBtn.setOnClickListener {
+        val filterModes = arrayOf("All", "Turbo", "Shield", "Private")
+        var filterIndex = 0
+
+        closeSwitcher.setOnClickListener { dialog.dismiss() }
+
+        newTabPill.setOnClickListener {
             tabManager.createTab(
                 url = UrlSanitizer.HOME_URL,
-                engineType = EngineType.TURBO_CHROMIUM
+                engineType = EngineType.TURBO_CHROMIUM,
+                isPrivate = false
             )
             dialog.dismiss()
             renderActiveTab(animateDirection = 1)
         }
 
-        newShieldBtn.setOnClickListener {
-            tabManager.createTab(
-                url = UrlSanitizer.HOME_URL,
-                engineType = EngineType.SHIELD_GECKO
-            )
+        actionPrivate.setOnClickListener {
             dialog.dismiss()
-            renderActiveTab(animateDirection = 1)
+            showPrivateModeScreen()
         }
 
-        fun populateRows() {
-            listContainer.removeAllViews()
-            header.text = "Open Tabs (${tabManager.tabs.size})"
-            tabManager.tabs.forEachIndexed { index, tab ->
-                val row = LayoutInflater.from(this)
-                    .inflate(R.layout.item_tab_row, listContainer, false)
-                val rowRoot = row.findViewById<LinearLayout>(R.id.tabRowRoot)
-                val badgeContainer = row.findViewById<FrameLayout>(R.id.tabEngineBadgeContainer)
-                val badgeIcon = row.findViewById<ImageView>(R.id.tabEngineBadgeIcon)
-                val title = row.findViewById<TextView>(R.id.tabTitle)
-                val url = row.findViewById<TextView>(R.id.tabUrl)
-                val closeBtn = row.findViewById<ImageView>(R.id.tabCloseBtn)
+        actionTurbo.setOnClickListener {
+            dialog.dismiss()
+            switchActiveTabEngine(EngineType.TURBO_CHROMIUM)
+        }
+
+        actionShield.setOnClickListener {
+            dialog.dismiss()
+            switchActiveTabEngine(EngineType.SHIELD_GECKO)
+        }
+
+        actionCloseAll.setOnClickListener {
+            confirmBurnSession {
+                dialog.dismiss()
+            }
+        }
+
+        fun populateCards() {
+            carousel.removeAllViews()
+            val mode = filterModes[filterIndex]
+            groupBadge.text = if (mode == "All") "Group: All" else mode
+            val matchingTabs = tabManager.tabs.withIndex().filter { (_, tab) ->
+                when (mode) {
+                    "Turbo" -> !tab.isPrivate && tab.engineType == EngineType.TURBO_CHROMIUM
+                    "Shield" -> !tab.isPrivate && tab.engineType == EngineType.SHIELD_GECKO
+                    "Private" -> tab.isPrivate
+                    else -> true
+                }
+            }
+            header.text = if (mode == "All") {
+                "Tabs (${tabManager.tabs.size})"
+            } else {
+                "$mode (${matchingTabs.size}/${tabManager.tabs.size})"
+            }
+            matchingTabs.forEach { (index, tab) ->
+                val card = LayoutInflater.from(this).inflate(R.layout.item_tab_card, carousel, false)
+                val cardRoot = card.findViewById<LinearLayout>(R.id.tabCardRoot)
+                val engineIcon = card.findViewById<ImageView>(R.id.tabCardEngineIcon)
+                val engineLabel = card.findViewById<TextView>(R.id.tabCardEngineLabel)
+                val closeBtn = card.findViewById<View>(R.id.tabCardCloseBtn)
+                val centerIcon = card.findViewById<ImageView>(R.id.tabCardCenterIcon)
+                val centerWordmark = card.findViewById<TextView>(R.id.tabCardCenterWordmark)
+                val title = card.findViewById<TextView>(R.id.tabCardTitle)
+                val url = card.findViewById<TextView>(R.id.tabCardUrl)
 
                 val isSelected = index == tabManager.activeIndex
-                val isTurbo = tab.engineType == EngineType.TURBO_CHROMIUM
+                cardRoot.setBackgroundResource(
+                    if (isSelected) R.drawable.bg_tab_card_active else R.drawable.bg_tab_card_inactive
+                )
 
-                rowRoot.setBackgroundResource(
+                val isTurbo = tab.engineType == EngineType.TURBO_CHROMIUM
+                engineIcon.setImageResource(
                     when {
-                        isSelected && isTurbo -> R.drawable.bg_tab_row_active_cyan
-                        isSelected && !isTurbo -> R.drawable.bg_tab_row_active_violet
-                        else -> R.drawable.bg_tab_row_inactive
+                        tab.isPrivate -> R.drawable.ic_private_mask
+                        isTurbo -> R.drawable.ic_bolt
+                        else -> R.drawable.ic_shield
                     }
                 )
+                engineLabel.text = when {
+                    tab.isPrivate -> "PRIVATE • SHIELD"
+                    isTurbo -> "TURBO"
+                    else -> "SHIELD"
+                }
 
-                badgeContainer.setBackgroundResource(
-                    if (isTurbo) R.drawable.bg_pill_turbo else R.drawable.bg_pill_shield
-                )
-                badgeIcon.setImageResource(
-                    if (isTurbo) R.drawable.ic_bolt else R.drawable.ic_shield
-                )
-
+                centerIcon.setImageResource(if (tab.isPrivate) R.drawable.ic_private_hat else R.drawable.ic_kinetic_logo)
+                centerWordmark.text = if (tab.isHome) "KINETIC" else UrlSanitizer.extractHost(tab.url).uppercase()
                 title.text = tab.title
-                val host = UrlSanitizer.extractHost(tab.url)
-                url.text = if (tab.isDesktopMode && !tab.isHome) "$host  |  Desktop" else host
+                url.text = if (tab.isHome) "kinetic://home" else tab.url
 
-                rowRoot.setOnClickListener {
+                cardRoot.setOnClickListener {
                     tabManager.selectTab(index)
                     dialog.dismiss()
                     renderActiveTab(animateDirection = 0)
@@ -3366,25 +5802,267 @@ class MainActivity : AppCompatActivity() {
                     destroyEnginesForTab(tab.id)
                     tabManager.closeTab(tab.id)
                     renderActiveTab(animateDirection = 0)
-                    if (tabManager.tabs.size == 1 && tabManager.activeTab.isHome) {
-                        dialog.dismiss()
-                    } else {
-                        populateRows()
-                    }
+                    populateCards()
                 }
 
-                listContainer.addView(row)
+                carousel.addView(card)
             }
         }
 
-        populateRows()
-        dialog.setContentView(sheetView)
+        groupBadge.setOnClickListener {
+            filterIndex = (filterIndex + 1) % filterModes.size
+            populateCards()
+        }
+
+        populateCards()
+        dialog.setContentView(root)
         dialog.show()
     }
 
+    private fun showMenuDrawer() {
+        val dialog = BottomSheetDialog(this, R.style.KineticBottomSheetDialog)
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_menu_drawer, null)
+        val tab = tabManager.activeTab
+
+        view.findViewById<View>(R.id.menuBookmarks).setOnClickListener {
+            dialog.dismiss()
+            showBookmarksDialog()
+        }
+        view.findViewById<View>(R.id.menuDownloads).setOnClickListener {
+            dialog.dismiss()
+            showDownloadsDialog()
+        }
+        view.findViewById<View>(R.id.menuHistory).setOnClickListener {
+            dialog.dismiss()
+            showHistoryDialog()
+        }
+        view.findViewById<View>(R.id.menuExtensions).setOnClickListener {
+            dialog.dismiss()
+            showExtensionsDialog()
+        }
+        view.findViewById<View>(R.id.menuSettings).setOnClickListener {
+            dialog.dismiss()
+            showSettingsScreen()
+        }
+
+        val nightSwitch = view.findViewById<SwitchCompat>(R.id.switchNightMode)
+        nightSwitch.isChecked = store.nightMode
+        nightSwitch.setOnCheckedChangeListener { _, isChecked ->
+            store.nightMode = isChecked
+            webViews.values.forEach { wv -> applyWebViewNightMode(wv.settings, isChecked) }
+            GeckoEngineHolder.setNightMode(isChecked)
+            Toast.makeText(this, if (isChecked) "Night Mode enabled" else "Night Mode disabled", Toast.LENGTH_SHORT).show()
+        }
+
+        val desktopSwitch = view.findViewById<SwitchCompat>(R.id.switchDesktopSite)
+        desktopSwitch.isChecked = tab.isDesktopMode
+        desktopSwitch.setOnCheckedChangeListener { _, isChecked ->
+            applyDesktopModeToActiveTab(isChecked)
+            dialog.dismiss()
+        }
+
+        view.findViewById<View>(R.id.menuFindInPage).setOnClickListener {
+            dialog.dismiss()
+            if (!tab.isHome) {
+                findInPageBar.visibility = View.VISIBLE
+                findInput.requestFocus()
+            } else {
+                Toast.makeText(this, "Open a page to search text", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        view.findViewById<View>(R.id.menuTranslate).setOnClickListener {
+            dialog.dismiss()
+            val translated = if (!tab.isHome) UrlSanitizer.buildTranslateUrl(tab.url) else null
+            if (translated != null) {
+                navigateActiveTab(translated)
+            } else {
+                Toast.makeText(this, "Open a public webpage to translate", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        view.findViewById<View>(R.id.menuShare).setOnClickListener {
+            dialog.dismiss()
+            if (!tab.isHome) {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, tab.title)
+                    putExtra(Intent.EXTRA_TEXT, tab.url)
+                }
+                startActivity(Intent.createChooser(shareIntent, "Share via KINETIC"))
+            }
+        }
+
+        view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
+            dialog.dismiss()
+            Toast.makeText(this, "KINETIC v2.0.2 (Build 5) — Ultraviolet", Toast.LENGTH_SHORT).show()
+        }
+
+        dialog.setContentView(view)
+        dialog.show()
+    }
+
+    private fun showBookmarksDialog() {
+        val tab = tabManager.activeTab
+        val bookmarks = store.getBookmarks()
+        val items = bookmarks.map { "${it.title}\n${it.url}" }.toTypedArray()
+
+        val builder = AlertDialog.Builder(this).setTitle("Bookmarks")
+        if (!tab.isHome) {
+            builder.setPositiveButton("Bookmark Current") { _, _ ->
+                store.addBookmark(tab.title, tab.url)
+                Toast.makeText(this, "Bookmarked ${tab.title}", Toast.LENGTH_SHORT).show()
+            }
+        }
+        if (items.isEmpty()) {
+            builder.setMessage("No saved bookmarks yet.")
+        } else {
+            builder.setItems(items) { _, which ->
+                navigateActiveTab(bookmarks[which].url)
+            }
+        }
+        builder.setNegativeButton("Close", null).show()
+    }
+
+    private fun showHistoryDialog() {
+        val history = store.getHistory()
+        val items = history.map { "${it.title}\n${it.url}" }.toTypedArray()
+
+        val builder = AlertDialog.Builder(this).setTitle("History")
+        if (items.isEmpty()) {
+            builder.setMessage("No browsing history.")
+        } else {
+            builder.setItems(items) { _, which ->
+                navigateActiveTab(history[which].url)
+            }
+            builder.setPositiveButton("Clear History") { _, _ ->
+                store.clearHistory()
+                Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show()
+            }
+        }
+        builder.setNegativeButton("Close", null).show()
+    }
+
+    private fun showDownloadsDialog() {
+        val downloads = store.getDownloads()
+        val items = downloads.map { "${it.title}\n${it.url}" }.toTypedArray()
+
+        val builder = AlertDialog.Builder(this).setTitle("Downloads")
+        if (items.isEmpty()) {
+            builder.setMessage("No downloads recorded yet.")
+        } else {
+            builder.setItems(items) { _, _ ->
+                try {
+                    startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
+                } catch (_: Exception) {
+                }
+            }
+        }
+        builder.setPositiveButton("Open Folder") { _, _ ->
+            try {
+                startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
+            } catch (_: Exception) {
+            }
+        }
+        builder.setNegativeButton("Close", null).show()
+    }
+
+    private fun showExtensionsDialog() {
+        val labels = arrayOf("YouTube 0ms Ad-Skipper", "Tracker Shield (AdBlock)")
+        val checked = booleanArrayOf(store.youtubeAdSkipEnabled, store.blockAdsAndTrackers)
+        AlertDialog.Builder(this)
+            .setTitle("KINETIC Extensions")
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                if (which == 0) {
+                    store.youtubeAdSkipEnabled = isChecked
+                } else {
+                    store.blockAdsAndTrackers = isChecked
+                }
+                GeckoEngineHolder.syncExtensionConfig(
+                    store.blockAdsAndTrackers,
+                    store.youtubeAdSkipEnabled
+                )
+            }
+            .setPositiveButton("Done", null)
+            .show()
+    }
+
+    private fun showSettingsScreen() {
+        val dialog = Dialog(this, R.style.KineticFullScreenDialog)
+        val root = LayoutInflater.from(this).inflate(R.layout.dialog_settings, null)
+
+        root.findViewById<View>(R.id.settingsBackBtn).setOnClickListener { dialog.dismiss() }
+        root.findViewById<TextView>(R.id.settingsShieldCount).text =
+            "On  •  ${tabManager.sessionBlockedCount} blocked"
+
+        val swAdBlock = root.findViewById<SwitchCompat>(R.id.switchAdBlock)
+        swAdBlock.isChecked = store.blockAdsAndTrackers
+        swAdBlock.setOnCheckedChangeListener { _, isChecked ->
+            store.blockAdsAndTrackers = isChecked
+            GeckoEngineHolder.syncExtensionConfig(isChecked, store.youtubeAdSkipEnabled)
+        }
+
+        val swHttps = root.findViewById<SwitchCompat>(R.id.switchHttpsFirst)
+        swHttps.isChecked = store.httpsFirst
+        swHttps.setOnCheckedChangeListener { _, isChecked ->
+            store.httpsFirst = isChecked
+        }
+
+        val swStrictSsl = root.findViewById<SwitchCompat>(R.id.switchStrictSsl)
+        swStrictSsl.isChecked = store.strictSsl
+        swStrictSsl.setOnCheckedChangeListener { _, isChecked ->
+            store.strictSsl = isChecked
+        }
+
+        val swFingerprint = root.findViewById<SwitchCompat>(R.id.switchFingerprint)
+        swFingerprint.isChecked = store.fingerprintProtection
+        swFingerprint.setOnCheckedChangeListener { _, isChecked ->
+            store.fingerprintProtection = isChecked
+        }
+
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
+    private fun showPrivateModeScreen() {
+        val dialog = Dialog(this, R.style.KineticFullScreenDialog)
+        val root = LayoutInflater.from(this).inflate(R.layout.dialog_private_mode, null)
+
+        root.findViewById<View>(R.id.privateCloseBtn).setOnClickListener { dialog.dismiss() }
+        val enterBtn = root.findViewById<View>(R.id.enterPrivateModeBtn)
+        attachSpringFeedback(enterBtn)
+        enterBtn.setOnClickListener {
+            // Private Tabs always run in isolated Shield Gecko (usePrivateMode = true)
+            tabManager.createTab(
+                url = UrlSanitizer.HOME_URL,
+                engineType = EngineType.SHIELD_GECKO,
+                isPrivate = true
+            )
+            dialog.dismiss()
+            renderActiveTab(animateDirection = 1)
+            Toast.makeText(this, "Isolated Private Mode active (Shield Gecko)", Toast.LENGTH_SHORT).show()
+        }
+
+        dialog.setContentView(root)
+        dialog.show()
+    }
+
+    private fun confirmBurnSession(onConfirmed: (() -> Unit)? = null) {
+        AlertDialog.Builder(this)
+            .setTitle("Burn Session?")
+            .setMessage("Burn Session? This will close all tabs and wipe all cookies, cache, and storage.")
+            .setPositiveButton("Burn") { _, _ ->
+                onConfirmed?.invoke()
+                executeBurnWipe()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun executeBurnWipe() {
-        hideKeyboard()
+        hideKeyboard(urlInput)
         urlInput.clearFocus()
+        homeSearchInput.clearFocus()
 
         viewportContainer.animate()
             .scaleX(0.92f)
@@ -3394,13 +6072,11 @@ class MainActivity : AppCompatActivity() {
             .withEndAction {
                 stopMediaPlaybackState()
 
-                // 1. Destroy all active WebViews & GeckoSessions
                 val removedTabIds = tabManager.resetAllForBurn()
                 removedTabIds.forEach { destroyEnginesForTab(it) }
                 webViews.keys.toList().forEach { destroyWebViewForTab(it) }
                 geckoViews.keys.toList().forEach { destroyGeckoForTab(it) }
 
-                // 2. Safely wipe WebView cache, cookies & storage without touching live Gecko sockets
                 try {
                     WebView(this@MainActivity).apply {
                         clearCache(true)
@@ -3412,12 +6088,10 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Exception) {
                 }
 
-                // 3. Wipe GeckoRuntime storage ONLY if already initialized
                 if (GeckoEngineHolder.isInitialized) {
                     GeckoEngineHolder.clearStorageIfInitialized()
                 }
 
-                // 4. Render fresh KINETIC start tab
                 renderActiveTab(animateDirection = 0)
 
                 viewportContainer.animate()
@@ -3433,7 +6107,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkPreviousCrashLog() {
-        val crashLog = SpotApplication.consumeCrashLog(this) ?: return
+        val crashLog = KineticApplication.consumeCrashLog(this) ?: return
         AlertDialog.Builder(this)
             .setTitle("KINETIC Recovered From Crash")
             .setMessage(crashLog.take(2500))
@@ -3446,27 +6120,75 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun hideKeyboard() {
+    private fun hideKeyboard(target: View) {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-        imm?.hideSoftInputFromWindow(urlInput.windowToken, 0)
+        imm?.hideSoftInputFromWindow(target.windowToken, 0)
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        // Prevent static Activity leaks on rotation / exit
+        GeckoEngineHolder.onExtensionBlocked = null
+        MediaPlaybackService.onPlayCommand = null
+        MediaPlaybackService.onPauseCommand = null
+        MediaPlaybackService.onNextCommand = null
+        MediaPlaybackService.onPrevCommand = null
+
         stopMediaPlaybackState()
         webViews.keys.toList().forEach { destroyWebViewForTab(it) }
         geckoViews.keys.toList().forEach { destroyGeckoForTab(it) }
     }
 
     companion object {
+        private const val REQ_STORAGE_PERMISSION = 902
+
         private const val DESKTOP_CHROME_UA =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
         private const val DESKTOP_FIREFOX_UA =
             "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0"
 
+        private const val PIP_ENTER_JS = """
+            (function(){
+              var id='kinetic-pip-video-style';
+              if(!document.getElementById(id)){
+                var s=document.createElement('style');
+                s.id=id;
+                s.textContent='video{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;object-fit:contain!important;z-index:2147483647!important;background:#000!important;}';
+                (document.head||document.documentElement).appendChild(s);
+              }
+            })();
+        """
+
+        private const val PIP_EXIT_JS = """
+            (function(){
+              var s=document.getElementById('kinetic-pip-video-style');
+              if(s) s.remove();
+            })();
+        """
+
+        private const val FINGERPRINT_SHIELD_JS = """
+            (function(){
+              if(window.__kineticFpShield) return;
+              window.__kineticFpShield = true;
+              try {
+                Object.defineProperty(navigator, 'hardwareConcurrency', { get: function(){ return 4; }, configurable: true });
+                Object.defineProperty(navigator, 'deviceMemory', { get: function(){ return 4; }, configurable: true });
+                var origGetParam = WebGLRenderingContext && WebGLRenderingContext.prototype.getParameter;
+                if (origGetParam) {
+                  WebGLRenderingContext.prototype.getParameter = function(p) {
+                    if (p === 37445) return 'KINETIC Generic Vendor';
+                    if (p === 37446) return 'KINETIC Generic Renderer';
+                    return origGetParam.apply(this, arguments);
+                  };
+                }
+              } catch (e) {}
+            })();
+        """
+
         private const val TURBO_MEDIA_BRIDGE_JS = """
             (function() {
+              if (window !== window.top) return;
               if (window.__kineticMediaBridge) return;
               window.__kineticMediaBridge = true;
               function notify(playing) {
@@ -3477,35 +6199,48 @@ class MainActivity : AppCompatActivity() {
                 } catch (e) {}
               }
               document.addEventListener('play', function(e) {
-                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) {
-                  notify(true);
-                }
+                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) notify(true);
               }, true);
               document.addEventListener('pause', function(e) {
-                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) {
-                  notify(false);
-                }
+                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) notify(false);
               }, true);
               document.addEventListener('ended', function(e) {
-                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) {
-                  notify(false);
-                }
+                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) notify(false);
               }, true);
             })();
         """
 
         private const val YOUTUBE_AD_SKIP_JS = """
             (function() {
+              if (window !== window.top) return;
               if (window.__kineticYtShield) return;
               window.__kineticYtShield = true;
+              var lastTap = 0;
+              var lastVis = 0;
+              function markTap() { lastTap = Date.now(); }
+              window.addEventListener('pointerdown', markTap, true);
+              window.addEventListener('touchstart', markTap, true);
+              window.addEventListener('click', markTap, true);
               try {
-                var blockVis = function(e) { e.stopImmediatePropagation(); };
-                window.addEventListener('visibilitychange', blockVis, true);
-                document.addEventListener('visibilitychange', blockVis, true);
-                window.addEventListener('webkitvisibilitychange', blockVis, true);
-                document.addEventListener('webkitvisibilitychange', blockVis, true);
+                var blockEv = function(e) { lastVis = Date.now(); e.stopImmediatePropagation(); };
+                ['visibilitychange','webkitvisibilitychange','freeze','pagehide','blur'].forEach(function(ev) {
+                  window.addEventListener(ev, blockEv, true);
+                  document.addEventListener(ev, blockEv, true);
+                });
                 Object.defineProperty(document, 'hidden', { get: function() { return false; }, configurable: true });
                 Object.defineProperty(document, 'visibilityState', { get: function() { return 'visible'; }, configurable: true });
+                document.hasFocus = function() { return true; };
+                document.addEventListener('pause', function(e) {
+                  var t = e.target;
+                  if (t && t.tagName === 'VIDEO' && !t.ended) {
+                    var now = Date.now();
+                    if ((now - lastVis) < 800 && (now - lastTap) > 650) {
+                      setTimeout(function() {
+                        try { if (t.paused && !t.ended) { var p = t.play(); if (p && p.catch) p.catch(function(){}); } } catch (err) {}
+                      }, 50);
+                    }
+                  }
+                }, true);
               } catch (e) {}
               var STYLE_ID = 'kinetic-yt-cosmetic-shield';
               function injectCss() {
@@ -3516,9 +6251,22 @@ class MainActivity : AppCompatActivity() {
                 (document.head || document.documentElement).appendChild(s);
               }
               var prevMuted = null;
+              var scheduled = false;
+              function bindVideos() {
+                var vids = document.querySelectorAll('video');
+                for (var i = 0; i < vids.length; i++) {
+                  if (!vids[i].__kineticAdBound) {
+                    vids[i].__kineticAdBound = true;
+                    vids[i].addEventListener('loadedmetadata', scheduleSweep, true);
+                    vids[i].addEventListener('timeupdate', scheduleSweep, true);
+                  }
+                }
+              }
               function sweep() {
+                scheduled = false;
                 try {
                   injectCss();
+                  bindVideos();
                   var sels = ['.ytp-ad-skip-button','.ytp-ad-skip-button-modern','.ytp-skip-ad-button','.ytp-ad-skip-button-slot button'];
                   for (var i = 0; i < sels.length; i++) {
                     var b = document.querySelector(sels[i]);
@@ -3539,12 +6287,31 @@ class MainActivity : AppCompatActivity() {
                   }
                 } catch (e) {}
               }
-              setInterval(sweep, 200);
-              sweep();
+              function scheduleSweep() {
+                if (scheduled) return;
+                scheduled = true;
+                if (typeof requestAnimationFrame === 'function') {
+                  requestAnimationFrame(sweep);
+                } else {
+                  setTimeout(sweep, 16);
+                }
+              }
+              try {
+                if (document.documentElement && typeof MutationObserver !== 'undefined') {
+                  var obs = new MutationObserver(scheduleSweep);
+                  obs.observe(document.documentElement, {
+                    childList: true,
+                    subtree: true,
+                    attributes: true,
+                    attributeFilter: ['class']
+                  });
+                }
+              } catch (e) {}
+              scheduleSweep();
             })();
         """
     }
 }
 EOF
 
-echo "KINETIC Milestone 2 (v1.1.0) project generated successfully!"
+echo "KINETIC v2.0.2 (Build 5) Ultraviolet project generated successfully!"
