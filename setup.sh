@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v2.1.0 (com.kinetic.browser, Build 9) Ultraviolet project..."
+echo "Initializing KINETIC Browser v2.1.1 (com.kinetic.browser, Build 10) Ultraviolet project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
@@ -55,7 +55,7 @@ android.nonTransitiveRClass=true
 EOF
 
 # =============================================================================
-# 2. App Module Gradle Configuration (v2.1.0 / versionCode 9)
+# 2. App Module Gradle Configuration (v2.1.1 / versionCode 10)
 # =============================================================================
 cat << 'EOF' > app/build.gradle
 plugins {
@@ -71,8 +71,8 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 9
-        versionName "2.1.0"
+        versionCode 10
+        versionName "2.1.1"
 
         ndk {
             abiFilters "arm64-v8a"
@@ -551,90 +551,90 @@ cat << 'EOF' > app/src/main/res/drawable/bg_aurora_waves.xml
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_private_hat.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    android:width="140dp"
-    android:height="112dp"
-    android:viewportWidth="140"
-    android:viewportHeight="112">
-    <path
-        android:pathData="M42,56 L50,20 C52,14 60,14 70,18 C80,14 88,14 90,20 L98,56 Z"
-        android:strokeColor="#D946EF"
-        android:strokeWidth="2">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="70"
-                android:endY="58"
-                android:startX="70"
-                android:startY="14"
-                android:type="linear">
-                <item android:color="#6A11CB" android:offset="0.0" />
-                <item android:color="#1F1238" android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path
-        android:pathData="M14,62 C36,48 104,48 126,62 C104,74 36,74 14,62 Z"
-        android:strokeColor="#9D4EDD"
-        android:strokeWidth="2">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:endX="126"
-                android:endY="62"
-                android:startX="14"
-                android:startY="62"
-                android:type="linear">
-                <item android:color="#2E1F47" android:offset="0.0" />
-                <item android:color="#9D4EDD" android:offset="0.5" />
-                <item android:color="#2E1F47" android:offset="1.0" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <path
-        android:fillColor="#9D4EDD"
-        android:pathData="M38,80 C38,73 46,72 56,73 C62,74 64,78 63,84 C61,91 53,94 46,93 C40,92 38,86 38,80 Z"
-        android:strokeColor="#D946EF"
-        android:strokeWidth="1.5" />
-    <path
-        android:fillColor="#9D4EDD"
-        android:pathData="M102,80 C102,73 94,72 84,73 C78,74 76,78 77,84 C79,91 87,94 94,93 C100,92 102,86 102,80 Z"
-        android:strokeColor="#D946EF"
-        android:strokeWidth="1.5" />
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
     <path
         android:fillColor="#00000000"
-        android:pathData="M63,79 C67,76 73,76 77,79"
+        android:strokeColor="#9D4EDD"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,2.5 L19.5,5.5 V11.5 C19.5,16.2 16.3,19.8 12,21.5 C7.7,19.8 4.5,16.2 4.5,11.5 V5.5 Z" />
+    <path
+        android:fillColor="#00000000"
         android:strokeColor="#D946EF"
-        android:strokeWidth="2.5" />
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M7.5,11.5 C9,9.3 10.7,8.4 12,8.4 C13.3,8.4 15,9.3 16.5,11.5 C15,13.7 13.3,14.6 12,14.6 C10.7,14.6 9,13.7 7.5,11.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D946EF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,10.1 A1.4,1.4 0 1,1 11.99,10.1 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#9D4EDD"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.5,15 L15.5,8" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_bolt.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00D2FF"
-        android:pathData="M13.2,2 L4.5,13.2 H11.2 L9.8,22 L19.5,10.2 H12.6 L13.2,2 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#00D2FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M13,2.5 L5,13.5 H11.5 L10.5,21.5 L19,10.5 H12.5 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_notif_bolt.xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M13,2 L4.5,13.5 H11.5 L10.5,22 L19.5,10.5 H12.5 Z" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_shield.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#9D4EDD"
-        android:pathData="M12,2 L4,5.5 V11.4 C4,16.5 7.4,21.1 12,22.5 C16.6,21.1 20,16.5 20,11.4 V5.5 L12,2 Z M12,4.4 L17.8,6.9 V11.4 C17.8,15.3 15.3,18.9 12,20.2 C8.7,18.9 6.2,15.3 6.2,11.4 V6.9 L12,4.4 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#9D4EDD"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,3 L19,6 V11.5 C19,16.1 16,19.6 12,21 C8,19.6 5,16.1 5,11.5 V6 Z" />
     <path
-        android:fillColor="#D946EF"
-        android:pathData="M12,7 L8.5,8.5 V11.5 C8.5,14.1 10,16.4 12,17.4 C14,16.4 15.5,14.1 15.5,11.5 V8.5 L12,7 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#9D4EDD"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9.2,12.2 L11.1,14.1 L15,9.9" />
 </vector>
 EOF
 
@@ -840,132 +840,260 @@ cat << 'EOF' > app/src/main/res/drawable/ic_instagram.xml
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_private_mask.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M3,12 C3,8.5 5.8,7 9,7 C10.7,7 11.4,8 12,8 C12.6,8 13.3,7 15,7 C18.2,7 21,8.5 21,12 C21,15.3 18.4,17 15.6,17 C13.8,17 12.8,15.8 12,14.5 C11.2,15.8 10.2,17 8.4,17 C5.6,17 3,15.3 3,12 Z M7.8,13.5 C8.9,13.5 9.8,12.7 9.8,11.7 C9.8,10.7 8.9,10 7.8,10 C6.7,10 5.8,10.7 5.8,11.7 C5.8,12.7 6.7,13.5 7.8,13.5 Z M16.2,13.5 C17.3,13.5 18.2,12.7 18.2,11.7 C18.2,10.7 17.3,10 16.2,10 C15.1,10 14.2,10.7 14.2,11.7 C14.2,12.7 15.1,13.5 16.2,13.5 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3,11 H21" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M7.5,11 L9,6.5 C9.3,5.6 10.1,5 11,5 H13 C13.9,5 14.7,5.6 15,6.5 L16.5,11" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M7.5,16.5 A2.5,2.5 0 1,1 7.49,16.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M16.5,16.5 A2.5,2.5 0 1,1 16.49,16.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10,16.5 H14" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_trash.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M6,19 C6,20.1 6.9,21 8,21 H16 C17.1,21 18,20.1 18,19 V7 H6 V19 Z M19,4 H15.5 L14.5,3 H9.5 L8.5,4 H5 V6 H19 V4 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4,6.5 H20" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9.5,6.5 V4.5 C9.5,3.9 9.9,3.5 10.5,3.5 H13.5 C14.1,3.5 14.5,3.9 14.5,4.5 V6.5" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.5,6.5 L7.4,19 C7.5,19.8 8.2,20.5 9,20.5 H15 C15.8,20.5 16.5,19.8 16.6,19 L17.5,6.5" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10.2,10.5 V16.5 M13.8,10.5 V16.5" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_bookmark.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M12,17.27 L18.18,21 L16.54,13.97 L22,9.24 L14.81,8.63 L12,2 L9.19,8.63 L2,9.24 L7.46,13.97 L5.82,21 L12,17.27 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.5,4.5 C6.5,3.9 7,3.5 7.5,3.5 H16.5 C17,3.5 17.5,3.9 17.5,4.5 V20.5 L12,16.8 L6.5,20.5 Z" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_download.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M5,20 H19 V18 H5 V20 Z M19,9 H15 V3 H9 V9 H5 L12,16 L19,9 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,4 V15 M8,11.5 L12,15.5 L16,11.5" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.5,16.5 V18.5 C4.5,19.3 5.2,20 6,20 H18 C18.8,20 19.5,19.3 19.5,18.5 V16.5" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_history.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M13,3 C8.03,3 4,7.03 4,12 H1 L4.89,15.89 L4.96,16.03 L9,12 H6 C6,8.13 9.13,5 13,5 C16.87,5 20,8.13 20,12 C20,15.87 16.87,19 13,19 C11.07,19 9.32,18.21 8.06,16.94 L6.64,18.36 C8.27,19.99 10.51,21 13,21 C17.97,21 22,16.97 22,12 C22,7.03 17.97,3 13,3 Z M12,8 V13 L16.28,15.54 L17,14.33 L13.5,12.25 V8 H12 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.5,12 A7.5,7.5 0 1,0 6.7,6.7 L4.5,9" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.5,4.8 V9 H8.7" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,8 V12.2 L14.8,14" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_extension.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M20.5,11 H19 V7 C19,5.9 18.1,5 17,5 H13 V3.5 C13,2.12 11.88,1 10.5,1 C9.12,1 8,2.12 8,3.5 V5 H4 C2.9,5 2,5.9 2,7 V10.8 H3.5 C4.99,10.8 6.2,12.01 6.2,13.5 C6.2,14.99 4.99,16.2 3.5,16.2 H2 V20 C2,21.1 2.9,22 4,22 H7.8 V20.5 C7.8,19.01 9.01,17.8 10.5,17.8 C11.99,17.8 13.2,19.01 13.2,20.5 V22 H17 C18.1,22 19,21.1 19,20 V16 H20.5 C21.88,16 23,14.88 23,13.5 C23,12.12 21.88,11 20.5,11 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M14.5,6.5 H17.5 C18.3,6.5 19,7.2 19,8 V11 C20.4,11 21,11.9 21,12.8 C21,13.7 20.4,14.5 19,14.5 V18 C19,18.8 18.3,19.5 17.5,19.5 H6.5 C5.7,19.5 5,18.8 5,18 V8 C5,7.2 5.7,6.5 6.5,6.5 H9.5 C9.5,5.1 10.6,4 12,4 C13.4,4 14.5,5.1 14.5,6.5 Z" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_settings.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M19.14,12.94 C19.18,12.64 19.2,12.33 19.2,12 C19.2,11.68 19.18,11.36 19.13,11.06 L21.16,9.48 C21.34,9.34 21.39,9.07 21.28,8.87 L19.36,5.55 C19.24,5.33 18.99,5.26 18.77,5.33 L16.38,6.29 C15.88,5.91 15.35,5.59 14.76,5.35 L14.4,2.81 C14.36,2.57 14.16,2.4 13.92,2.4 H10.08 C9.84,2.4 9.65,2.57 9.61,2.81 L9.25,5.35 C8.66,5.59 8.12,5.92 7.63,6.29 L5.24,5.33 C5.02,5.25 4.77,5.33 4.65,5.55 L2.74,8.87 C2.62,9.08 2.66,9.34 2.86,9.48 L4.89,11.06 C4.84,11.36 4.8,11.69 4.8,12 C4.8,12.31 4.82,12.64 4.87,12.94 L2.84,14.52 C2.66,14.66 2.61,14.93 2.72,15.13 L4.64,18.45 C4.76,18.67 5.01,18.74 5.23,18.67 L7.62,17.71 C8.12,18.09 8.65,18.41 9.24,18.65 L9.6,21.19 C9.65,21.43 9.84,21.6 10.08,21.6 H13.92 C14.16,21.6 14.36,21.43 14.39,21.19 L14.75,18.65 C15.34,18.41 15.88,18.09 16.37,17.71 L18.76,18.67 C18.98,18.75 19.23,18.67 19.35,18.45 L21.27,15.13 C21.39,14.91 21.34,14.66 21.15,14.52 L19.14,12.94 Z M12,15.6 C10.02,15.6 8.4,13.98 8.4,12 C8.4,10.02 10.02,8.4 12,8.4 C13.98,8.4 15.6,10.02 15.6,12 C15.6,13.98 13.98,15.6 12,15.6 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4,7 H9 M13,7 H20 M11,5 A2,2 0 1,1 10.99,5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4,12 H15 M19,12 H20 M17,10 A2,2 0 1,1 16.99,10 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4,17 H7 M11,17 H20 M9,15 A2,2 0 1,1 8.99,15 Z" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_night_mode.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M12,3 C7.03,3 3,7.03 3,12 C3,16.97 7.03,21 12,21 C15.53,21 18.59,18.96 20.06,16 C19.26,16.28 18.4,16.43 17.5,16.43 C13.36,16.43 10,13.07 10,8.93 C10,6.68 11,4.66 12.58,3.29 C12.39,3.1 12.2,3 12,3 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M19.5,14.8 A7.5,7.5 0 0,1 9.2,4.5 A7.5,7.5 0 1,0 19.5,14.8 Z" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_desktop.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M21,3 H3 C1.9,3 1,3.9 1,5 V16 C1,17.1 1.9,18 3,18 H10 L8.5,20.5 V21 H15.5 V20.5 L14,18 H21 C22.1,18 23,17.1 23,16 V5 C23,3.9 22.1,3 21,3 Z M21,15.5 H3 V5.5 H21 V15.5 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.5,4.5 H19.5 C20.3,4.5 21,5.2 21,6 V15 C21,15.8 20.3,16.5 19.5,16.5 H4.5 C3.7,16.5 3,15.8 3,15 V6 C3,5.2 3.7,4.5 4.5,4.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,16.5 V20 M8.5,20 H15.5" />
 </vector>
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_find.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M15.5,14 H14.71 L14.43,13.73 C15.41,12.59 16,11.11 16,9.5 C16,5.91 13.09,3 9.5,3 C5.91,3 3,5.91 3,9.5 C3,13.09 5.91,16 9.5,16 C11.11,16 12.59,15.41 13.73,14.43 L14,14.71 V15.5 L19,20.49 L20.49,19 L15.5,14 Z M9.5,14 C7.01,14 5,11.99 5,9.5 C5,7.01 7.01,5 9.5,5 C11.99,5 14,7.01 14,9.5 C14,11.99 11.99,14 9.5,14 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10.8,4.5 A6.3,6.3 0 1,1 10.79,4.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M15.6,15.6 L20,20" />
 </vector>
 EOF
 
@@ -983,15 +1111,62 @@ cat << 'EOF' > app/src/main/res/drawable/ic_translate.xml
 EOF
 
 cat << 'EOF' > app/src/main/res/drawable/ic_share.xml
-<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#F5F3FF"
-        android:pathData="M18,16.08 C17.24,16.08 16.56,16.38 16.04,16.85 L8.91,12.7 C8.96,12.47 9,12.24 9,12 C9,11.76 8.96,11.53 8.91,11.3 L15.96,7.19 C16.5,7.69 17.21,8 18,8 C19.66,8 21,6.66 21,5 C21,3.34 19.66,2 18,2 C16.34,2 15,3.34 15,5 C15,5.24 15.04,5.47 15.09,5.7 L8.04,9.81 C7.5,9.31 6.79,9 6,9 C4.34,9 3,10.34 3,12 C3,13.66 4.34,15 6,15 C6.79,15 7.5,14.69 8.04,14.19 L15.16,18.35 C15.11,18.56 15.08,18.78 15.08,19 C15.08,20.61 16.39,21.92 18,21.92 C19.61,21.92 20.92,20.61 20.92,19 C20.92,17.39 19.61,16.08 18,16.08 Z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17.5,3.5 A2.5,2.5 0 1,1 17.49,3.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.5,9.5 A2.5,2.5 0 1,1 6.49,9.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17.5,15.5 A2.5,2.5 0 1,1 17.49,15.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.7,10.8 L15.3,7.2 M8.7,13.2 L15.3,16.8" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_pip.xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.5,5 H19.5 C20.3,5 21,5.7 21,6.5 V17.5 C21,18.3 20.3,19 19.5,19 H4.5 C3.7,19 3,18.3 3,17.5 V6.5 C3,5.7 3.7,5 4.5,5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#9D4EDD"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12.5,11.5 H17.5 C18,11.5 18.5,11.9 18.5,12.5 V15.5 C18.5,16 18,16.5 17.5,16.5 H12.5 C12,16.5 11.5,16 11.5,15.5 V12.5 C11.5,11.9 12,11.5 12.5,11.5 Z" />
 </vector>
 EOF
 
@@ -2411,6 +2586,32 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/menuPip"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Picture-in-Picture"
+                android:src="@drawable/ic_pip" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Picture-in-Picture"
+                android:textColor="@color/ice_white"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/menuFindInPage"
             android:layout_width="match_parent"
             android:layout_height="46dp"
@@ -2527,7 +2728,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Version 2.1.0  •  Build 9"
+                    android:text="Version 2.1.1  •  Build 10"
                     android:textColor="@color/muted_lavender"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -3297,7 +3498,7 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
@@ -3463,8 +3664,13 @@ cat << 'EOF' > app/src/main/assets/shield/pip_bridge.js
         if (!existing) {
           var s = document.createElement("style");
           s.id = STYLE_ID;
-          s.textContent = "video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; object-fit: contain !important; z-index: 2147483647 !important; background: #000 !important; }";
+          s.textContent = "#player, #player-container-id, .html5-video-player, video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; transform: none !important; contain: none !important; z-index: 2147483647 !important; background: #000 !important; object-fit: contain !important; } ytm-mobile-topbar-renderer, .mobile-topbar-header, .ytp-chrome-top, .ytp-chrome-bottom, .player-controls-content, .ytp-bezel, ytm-item-section-renderer { display: none !important; }";
           (document.head || document.documentElement).appendChild(s);
+        }
+        var v = window.__kineticPrimaryMedia || document.querySelector("video");
+        if (v && v.paused) {
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
         }
       } else if (existing) {
         existing.remove();
@@ -3547,33 +3753,52 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
   function applyDirectVisibilityFallback(targetDoc, targetWin) {
     try {
       var lastTap = 0;
-      var lastVis = 0;
-      var markTap = function () { lastTap = Date.now(); };
+      var lastVisEvent = 0;
+      targetWin.__kineticAllowPause = false;
+      var markTap = function () {
+        lastTap = Date.now();
+        targetWin.__kineticAllowPause = false;
+      };
       targetWin.addEventListener("pointerdown", markTap, true);
       targetWin.addEventListener("touchstart", markTap, true);
       targetWin.addEventListener("click", markTap, true);
       var blockEv = function (e) {
-        lastVis = Date.now();
+        lastVisEvent = Date.now();
         e.stopImmediatePropagation();
       };
       ["visibilitychange", "webkitvisibilitychange", "freeze", "pagehide", "blur"].forEach(function (ev) {
         targetWin.addEventListener(ev, blockEv, true);
         targetDoc.addEventListener(ev, blockEv, true);
       });
-      Object.defineProperty(targetDoc, "hidden", {
-        get: function () { return false; },
-        configurable: true
-      });
-      Object.defineProperty(targetDoc, "visibilityState", {
-        get: function () { return "visible"; },
-        configurable: true
-      });
+      var docProto = targetWin.Document && targetWin.Document.prototype;
+      if (docProto) {
+        Object.defineProperty(docProto, "hidden", {
+          get: function () { return false; },
+          configurable: true
+        });
+        Object.defineProperty(docProto, "visibilityState", {
+          get: function () { return "visible"; },
+          configurable: true
+        });
+      }
       targetDoc.hasFocus = function () { return true; };
+      var mediaProto = targetWin.HTMLMediaElement && targetWin.HTMLMediaElement.prototype;
+      if (mediaProto && !mediaProto.__kineticOrigPause) {
+        var origPause = mediaProto.pause;
+        mediaProto.__kineticOrigPause = origPause;
+        mediaProto.pause = function () {
+          var now = Date.now();
+          if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !targetWin.__kineticAllowPause) {
+            return;
+          }
+          return origPause.apply(this, arguments);
+        };
+      }
       targetDoc.addEventListener("pause", function (e) {
         var t = e.target;
         if (t && t.tagName === "VIDEO" && !t.ended) {
           var now = Date.now();
-          if ((now - lastVis) < 800 && (now - lastTap) > 650) {
+          if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !targetWin.__kineticAllowPause) {
             setTimeout(function () {
               try {
                 if (t.paused && !t.ended) {
@@ -3595,34 +3820,49 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
         if (window.__kineticYtMainWorld) return;
         window.__kineticYtMainWorld = true;
         var lastTap = 0;
-        var lastVis = 0;
-        function markTap() { lastTap = Date.now(); }
+        var lastVisEvent = 0;
+        window.__kineticAllowPause = false;
+        function markTap() {
+          lastTap = Date.now();
+          window.__kineticAllowPause = false;
+        }
         window.addEventListener("pointerdown", markTap, true);
         window.addEventListener("touchstart", markTap, true);
         window.addEventListener("click", markTap, true);
         try {
           var blockEv = function (e) {
-            lastVis = Date.now();
+            lastVisEvent = Date.now();
             e.stopImmediatePropagation();
           };
           ["visibilitychange", "webkitvisibilitychange", "freeze", "pagehide", "blur"].forEach(function (ev) {
             window.addEventListener(ev, blockEv, true);
             document.addEventListener(ev, blockEv, true);
           });
-          Object.defineProperty(document, "hidden", {
+          Object.defineProperty(Document.prototype, "hidden", {
             get: function () { return false; },
             configurable: true
           });
-          Object.defineProperty(document, "visibilityState", {
+          Object.defineProperty(Document.prototype, "visibilityState", {
             get: function () { return "visible"; },
             configurable: true
           });
           document.hasFocus = function () { return true; };
+          if (typeof HTMLMediaElement !== "undefined" && !HTMLMediaElement.prototype.__kineticOrigPause) {
+            var origPause = HTMLMediaElement.prototype.pause;
+            HTMLMediaElement.prototype.__kineticOrigPause = origPause;
+            HTMLMediaElement.prototype.pause = function () {
+              var now = Date.now();
+              if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !window.__kineticAllowPause) {
+                return;
+              }
+              return origPause.apply(this, arguments);
+            };
+          }
           document.addEventListener("pause", function (e) {
             var t = e.target;
             if (t && t.tagName === "VIDEO" && !t.ended) {
               var now = Date.now();
-              if ((now - lastVis) < 800 && (now - lastTap) > 650) {
+              if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !window.__kineticAllowPause) {
                 setTimeout(function () {
                   try {
                     if (t.paused && !t.ended) {
@@ -4709,7 +4949,7 @@ class MediaPlaybackService : Service() {
         val playPauseLabel = if (isPlaying) "Pause" else "Play"
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_bolt)
+            .setSmallIcon(R.drawable.ic_notif_bolt)
             .setContentTitle(currentTitle)
             .setContentText(currentSubtitle)
             .setContentIntent(contentIntent)
@@ -4861,7 +5101,7 @@ class MediaPlaybackService : Service() {
 }
 EOF
 
-# MainActivity.kt — Complete v2.1.0 Ultraviolet + Fullscreen Video, Managers, Context Menu & Speed
+# MainActivity.kt — Complete v2.1.1 Ultraviolet + Background Audio, Edge-to-Edge PiP & Stroke Icons
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MainActivity.kt
 package com.kinetic.browser
 
@@ -4878,7 +5118,6 @@ import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.net.http.SslError
@@ -5079,14 +5318,20 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         if (isMediaPlaying) {
-            webViews[tabManager.activeTab.id]?.resumeTimers()
+            webViews[tabManager.activeTab.id]?.let { wv ->
+                wv.onResume()
+                wv.resumeTimers()
+            }
         }
     }
 
     override fun onStop() {
         super.onStop()
         if (isMediaPlaying) {
-            webViews[tabManager.activeTab.id]?.resumeTimers()
+            webViews[tabManager.activeTab.id]?.let { wv ->
+                wv.onResume()
+                wv.resumeTimers()
+            }
         }
     }
 
@@ -5758,7 +6003,7 @@ class MainActivity : AppCompatActivity() {
                 oldWv.onPause()
             } else {
                 oldWv.evaluateJavascript(
-                    "(function(){document.querySelectorAll('video,audio').forEach(function(m){m.pause();});})();",
+                    "(function(){window.__kineticAllowPause=true;document.querySelectorAll('video,audio').forEach(function(m){m.pause();});})();",
                     null
                 )
                 oldWv.onPause()
@@ -5829,25 +6074,41 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun triggerPictureInPicture(manual: Boolean) {
+        if (tabManager.activeTab.isHome) {
+            if (manual) {
+                Toast.makeText(this, "Open a video page to use Picture-in-Picture", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            !packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+        ) {
+            if (manual) {
+                Toast.makeText(this, "Picture-in-Picture is not supported on this device", Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        try {
+            val tab = tabManager.activeTab
+            when (tab.engineType) {
+                EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.evaluateJavascript(PIP_ENTER_JS, null)
+                EngineType.SHIELD_GECKO -> GeckoEngineHolder.sendPipState(true)
+            }
+            val aspect = if (activeVideoIsPortrait) Rational(9, 16) else Rational(16, 9)
+            val builder = PictureInPictureParams.Builder().setAspectRatio(aspect)
+            enterPictureInPictureMode(builder.build())
+        } catch (_: Exception) {
+            if (manual) {
+                Toast.makeText(this, "Could not enter Picture-in-Picture", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (store.autoPipEnabled &&
-            isMediaPlaying &&
-            !tabManager.activeTab.isHome &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
-        ) {
-            try {
-                val aspect = if (activeVideoIsPortrait) Rational(9, 16) else Rational(16, 9)
-                val rect = Rect()
-                engineHost.getGlobalVisibleRect(rect)
-                val builder = PictureInPictureParams.Builder().setAspectRatio(aspect)
-                if (!rect.isEmpty) {
-                    builder.setSourceRectHint(rect)
-                }
-                enterPictureInPictureMode(builder.build())
-            } catch (_: Exception) {
-            }
+        if (store.autoPipEnabled && isMediaPlaying && !tabManager.activeTab.isHome) {
+            triggerPictureInPicture(manual = false)
         }
     }
 
@@ -6224,6 +6485,19 @@ class MainActivity : AppCompatActivity() {
                     if (isMediaPlaying && !isFinishing) View.VISIBLE else visibility
                 )
             }
+
+            override fun dispatchWindowVisibilityChanged(visibility: Int) {
+                super.dispatchWindowVisibilityChanged(
+                    if (isMediaPlaying && !isFinishing) View.VISIBLE else visibility
+                )
+            }
+
+            override fun onVisibilityChanged(changedView: View, visibility: Int) {
+                super.onVisibilityChanged(
+                    changedView,
+                    if (isMediaPlaying && !isFinishing) View.VISIBLE else visibility
+                )
+            }
         }.apply {
             setBackgroundColor(Color.parseColor("#06050C"))
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
@@ -6334,8 +6608,11 @@ class MainActivity : AppCompatActivity() {
                     if (store.fingerprintProtection) {
                         view.evaluateJavascript(FINGERPRINT_SHIELD_JS, null)
                     }
-                    if (store.youtubeAdSkipEnabled && UrlSanitizer.isYouTubeUrl(url)) {
-                        view.evaluateJavascript(YOUTUBE_AD_SKIP_JS, null)
+                    if (UrlSanitizer.isYouTubeUrl(url)) {
+                        view.evaluateJavascript(YOUTUBE_BACKGROUND_AUDIO_JS, null)
+                        if (store.youtubeAdSkipEnabled) {
+                            view.evaluateJavascript(YOUTUBE_AD_SKIP_JS, null)
+                        }
                     }
                 }
 
@@ -6358,8 +6635,11 @@ class MainActivity : AppCompatActivity() {
                     if (store.fingerprintProtection) {
                         view.evaluateJavascript(FINGERPRINT_SHIELD_JS, null)
                     }
-                    if (store.youtubeAdSkipEnabled && UrlSanitizer.isYouTubeUrl(url)) {
-                        view.evaluateJavascript(YOUTUBE_AD_SKIP_JS, null)
+                    if (UrlSanitizer.isYouTubeUrl(url)) {
+                        view.evaluateJavascript(YOUTUBE_BACKGROUND_AUDIO_JS, null)
+                        if (store.youtubeAdSkipEnabled) {
+                            view.evaluateJavascript(YOUTUBE_AD_SKIP_JS, null)
+                        }
                     }
                     if (isInPictureInPictureMode) {
                         view.evaluateJavascript(PIP_ENTER_JS, null)
@@ -7078,6 +7358,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        view.findViewById<View>(R.id.menuPip).setOnClickListener {
+            dialog.dismiss()
+            triggerPictureInPicture(manual = true)
+        }
+
         view.findViewById<View>(R.id.menuFindInPage).setOnClickListener {
             dialog.dismiss()
             if (!tab.isHome) {
@@ -7112,7 +7397,7 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
             dialog.dismiss()
-            Toast.makeText(this, "KINETIC v2.1.0 (Build 9) — Ultraviolet", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "KINETIC v2.1.1 (Build 10) — Ultraviolet", Toast.LENGTH_SHORT).show()
         }
 
         dialog.setContentView(view)
@@ -7634,8 +7919,13 @@ class MainActivity : AppCompatActivity() {
               if(!document.getElementById(id)){
                 var s=document.createElement('style');
                 s.id=id;
-                s.textContent='video{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;object-fit:contain!important;z-index:2147483647!important;background:#000!important;}';
+                s.textContent='#player, #player-container-id, .html5-video-player, video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; transform: none !important; contain: none !important; z-index: 2147483647 !important; background: #000 !important; object-fit: contain !important; } ytm-mobile-topbar-renderer, .mobile-topbar-header, .ytp-chrome-top, .ytp-chrome-bottom, .player-controls-content, .ytp-bezel, ytm-item-section-renderer { display: none !important; }';
                 (document.head||document.documentElement).appendChild(s);
+              }
+              var v = window.__kineticPrimaryMedia || document.querySelector('video');
+              if (v && v.paused) {
+                var p = v.play();
+                if (p && p.catch) p.catch(function(){});
               }
             })();
         """
@@ -7773,6 +8063,7 @@ class MainActivity : AppCompatActivity() {
 
         private const val PRIMARY_MEDIA_PLAY_JS = """
             (function(){
+              window.__kineticAllowPause = false;
               var m = window.__kineticPrimaryMedia;
               if (!m || !m.isConnected) {
                 var list = Array.prototype.slice.call(document.querySelectorAll('video,audio'));
@@ -7798,7 +8089,60 @@ class MainActivity : AppCompatActivity() {
                   || list[0];
                 if (m) window.__kineticPrimaryMedia = m;
               }
-              if (m && !m.paused) m.pause();
+              if (m && !m.paused) {
+                window.__kineticAllowPause = true;
+                m.pause();
+              }
+            })();
+        """
+
+        private const val YOUTUBE_BACKGROUND_AUDIO_JS = """
+            (function() {
+              if (window !== window.top) return;
+              if (window.__kineticYtBgAudio) return;
+              window.__kineticYtBgAudio = true;
+              var lastTap = 0;
+              var lastVisEvent = 0;
+              window.__kineticAllowPause = false;
+              function markTap() {
+                lastTap = Date.now();
+                window.__kineticAllowPause = false;
+              }
+              window.addEventListener('pointerdown', markTap, true);
+              window.addEventListener('touchstart', markTap, true);
+              window.addEventListener('click', markTap, true);
+              try {
+                var blockEv = function(e) { lastVisEvent = Date.now(); e.stopImmediatePropagation(); };
+                ['visibilitychange','webkitvisibilitychange','freeze','pagehide','blur'].forEach(function(ev) {
+                  window.addEventListener(ev, blockEv, true);
+                  document.addEventListener(ev, blockEv, true);
+                });
+                Object.defineProperty(Document.prototype, 'hidden', { get: function() { return false; }, configurable: true });
+                Object.defineProperty(Document.prototype, 'visibilityState', { get: function() { return 'visible'; }, configurable: true });
+                document.hasFocus = function() { return true; };
+                if (typeof HTMLMediaElement !== 'undefined' && !HTMLMediaElement.prototype.__kineticOrigPause) {
+                  var origPause = HTMLMediaElement.prototype.pause;
+                  HTMLMediaElement.prototype.__kineticOrigPause = origPause;
+                  HTMLMediaElement.prototype.pause = function() {
+                    var now = Date.now();
+                    if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !window.__kineticAllowPause) {
+                      return;
+                    }
+                    return origPause.apply(this, arguments);
+                  };
+                }
+                document.addEventListener('pause', function(e) {
+                  var t = e.target;
+                  if (t && t.tagName === 'VIDEO' && !t.ended) {
+                    var now = Date.now();
+                    if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !window.__kineticAllowPause) {
+                      setTimeout(function() {
+                        try { if (t.paused && !t.ended) { var p = t.play(); if (p && p.catch) p.catch(function(){}); } } catch (err) {}
+                      }, 50);
+                    }
+                  }
+                }, true);
+              } catch (e) {}
             })();
         """
 
@@ -7807,33 +8151,6 @@ class MainActivity : AppCompatActivity() {
               if (window !== window.top) return;
               if (window.__kineticYtShield) return;
               window.__kineticYtShield = true;
-              var lastTap = 0;
-              var lastVis = 0;
-              function markTap() { lastTap = Date.now(); }
-              window.addEventListener('pointerdown', markTap, true);
-              window.addEventListener('touchstart', markTap, true);
-              window.addEventListener('click', markTap, true);
-              try {
-                var blockEv = function(e) { lastVis = Date.now(); e.stopImmediatePropagation(); };
-                ['visibilitychange','webkitvisibilitychange','freeze','pagehide','blur'].forEach(function(ev) {
-                  window.addEventListener(ev, blockEv, true);
-                  document.addEventListener(ev, blockEv, true);
-                });
-                Object.defineProperty(document, 'hidden', { get: function() { return false; }, configurable: true });
-                Object.defineProperty(document, 'visibilityState', { get: function() { return 'visible'; }, configurable: true });
-                document.hasFocus = function() { return true; };
-                document.addEventListener('pause', function(e) {
-                  var t = e.target;
-                  if (t && t.tagName === 'VIDEO' && !t.ended) {
-                    var now = Date.now();
-                    if ((now - lastVis) < 800 && (now - lastTap) > 650) {
-                      setTimeout(function() {
-                        try { if (t.paused && !t.ended) { var p = t.play(); if (p && p.catch) p.catch(function(){}); } } catch (err) {}
-                      }, 50);
-                    }
-                  }
-                }, true);
-              } catch (e) {}
               var STYLE_ID = 'kinetic-yt-cosmetic-shield';
               function injectCss() {
                 if (document.getElementById(STYLE_ID)) return;
@@ -7912,4 +8229,4 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-echo "KINETIC v2.1.0 (Build 9) Ultraviolet project generated successfully!"
+echo "KINETIC v2.1.1 (Build 10) Ultraviolet project generated successfully!"
