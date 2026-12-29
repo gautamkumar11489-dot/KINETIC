@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v2.1.1 (com.kinetic.browser, Build 10) Ultraviolet project..."
+echo "Initializing KINETIC Browser v2.1.2 (com.kinetic.browser, Build 11) Ultraviolet project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
@@ -55,7 +55,7 @@ android.nonTransitiveRClass=true
 EOF
 
 # =============================================================================
-# 2. App Module Gradle Configuration (v2.1.1 / versionCode 10)
+# 2. App Module Gradle Configuration (v2.1.2 / versionCode 11)
 # =============================================================================
 cat << 'EOF' > app/build.gradle
 plugins {
@@ -71,8 +71,8 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 10
-        versionName "2.1.1"
+        versionCode 11
+        versionName "2.1.2"
 
         ndk {
             abiFilters "arm64-v8a"
@@ -2728,7 +2728,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Version 2.1.1  •  Build 10"
+                    android:text="Version 2.1.2  •  Build 11"
                     android:textColor="@color/muted_lavender"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -3498,7 +3498,7 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
@@ -3664,7 +3664,7 @@ cat << 'EOF' > app/src/main/assets/shield/pip_bridge.js
         if (!existing) {
           var s = document.createElement("style");
           s.id = STYLE_ID;
-          s.textContent = "#player, #player-container-id, .html5-video-player, video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; transform: none !important; contain: none !important; z-index: 2147483647 !important; background: #000 !important; object-fit: contain !important; } ytm-mobile-topbar-renderer, .mobile-topbar-header, .ytp-chrome-top, .ytp-chrome-bottom, .player-controls-content, .ytp-bezel, ytm-item-section-renderer { display: none !important; }";
+          s.textContent = "video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; transform: none !important; z-index: 2147483647 !important; background: #000 !important; object-fit: contain !important; } .mobile-topbar-header, .ytp-chrome-top, .ytp-chrome-bottom, .player-controls-content, .ytp-bezel { opacity: 0 !important; pointer-events: none !important; }";
           (document.head || document.documentElement).appendChild(s);
         }
         var v = window.__kineticPrimaryMedia || document.querySelector("video");
@@ -3672,8 +3672,9 @@ cat << 'EOF' > app/src/main/assets/shield/pip_bridge.js
           var p = v.play();
           if (p && p.catch) p.catch(function () {});
         }
-      } else if (existing) {
-        existing.remove();
+      } else {
+        if (existing) existing.remove();
+        window.dispatchEvent(new Event("resize"));
       }
     } catch (e) {}
   }
@@ -3770,17 +3771,6 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
         targetWin.addEventListener(ev, blockEv, true);
         targetDoc.addEventListener(ev, blockEv, true);
       });
-      var docProto = targetWin.Document && targetWin.Document.prototype;
-      if (docProto) {
-        Object.defineProperty(docProto, "hidden", {
-          get: function () { return false; },
-          configurable: true
-        });
-        Object.defineProperty(docProto, "visibilityState", {
-          get: function () { return "visible"; },
-          configurable: true
-        });
-      }
       targetDoc.hasFocus = function () { return true; };
       var mediaProto = targetWin.HTMLMediaElement && targetWin.HTMLMediaElement.prototype;
       if (mediaProto && !mediaProto.__kineticOrigPause) {
@@ -3837,14 +3827,6 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
           ["visibilitychange", "webkitvisibilitychange", "freeze", "pagehide", "blur"].forEach(function (ev) {
             window.addEventListener(ev, blockEv, true);
             document.addEventListener(ev, blockEv, true);
-          });
-          Object.defineProperty(Document.prototype, "hidden", {
-            get: function () { return false; },
-            configurable: true
-          });
-          Object.defineProperty(Document.prototype, "visibilityState", {
-            get: function () { return "visible"; },
-            configurable: true
           });
           document.hasFocus = function () { return true; };
           if (typeof HTMLMediaElement !== "undefined" && !HTMLMediaElement.prototype.__kineticOrigPause) {
@@ -5101,7 +5083,7 @@ class MediaPlaybackService : Service() {
 }
 EOF
 
-# MainActivity.kt — Complete v2.1.1 Ultraviolet + Background Audio, Edge-to-Edge PiP & Stroke Icons
+# MainActivity.kt — Complete v2.1.2 Ultraviolet + Safe Polymer YouTube Watch Page & PiP Restore
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MainActivity.kt
 package com.kinetic.browser
 
@@ -7397,7 +7379,7 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
             dialog.dismiss()
-            Toast.makeText(this, "KINETIC v2.1.1 (Build 10) — Ultraviolet", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "KINETIC v2.1.2 (Build 11) — Ultraviolet", Toast.LENGTH_SHORT).show()
         }
 
         dialog.setContentView(view)
@@ -7919,7 +7901,7 @@ class MainActivity : AppCompatActivity() {
               if(!document.getElementById(id)){
                 var s=document.createElement('style');
                 s.id=id;
-                s.textContent='#player, #player-container-id, .html5-video-player, video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; transform: none !important; contain: none !important; z-index: 2147483647 !important; background: #000 !important; object-fit: contain !important; } ytm-mobile-topbar-renderer, .mobile-topbar-header, .ytp-chrome-top, .ytp-chrome-bottom, .player-controls-content, .ytp-bezel, ytm-item-section-renderer { display: none !important; }';
+                s.textContent='video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; transform: none !important; z-index: 2147483647 !important; background: #000 !important; object-fit: contain !important; } .mobile-topbar-header, .ytp-chrome-top, .ytp-chrome-bottom, .player-controls-content, .ytp-bezel { opacity: 0 !important; pointer-events: none !important; }';
                 (document.head||document.documentElement).appendChild(s);
               }
               var v = window.__kineticPrimaryMedia || document.querySelector('video');
@@ -7934,6 +7916,7 @@ class MainActivity : AppCompatActivity() {
             (function(){
               var s=document.getElementById('kinetic-pip-video-style');
               if(s) s.remove();
+              try { window.dispatchEvent(new Event('resize')); } catch (e) {}
             })();
         """
 
@@ -8117,8 +8100,6 @@ class MainActivity : AppCompatActivity() {
                   window.addEventListener(ev, blockEv, true);
                   document.addEventListener(ev, blockEv, true);
                 });
-                Object.defineProperty(Document.prototype, 'hidden', { get: function() { return false; }, configurable: true });
-                Object.defineProperty(Document.prototype, 'visibilityState', { get: function() { return 'visible'; }, configurable: true });
                 document.hasFocus = function() { return true; };
                 if (typeof HTMLMediaElement !== 'undefined' && !HTMLMediaElement.prototype.__kineticOrigPause) {
                   var origPause = HTMLMediaElement.prototype.pause;
@@ -8229,4 +8210,4 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-echo "KINETIC v2.1.1 (Build 10) Ultraviolet project generated successfully!"
+echo "KINETIC v2.1.2 (Build 11) Ultraviolet project generated successfully!"
