@@ -7598,12 +7598,12 @@ class MainActivity : AppCompatActivity() {
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     SpringAnimation(v, DynamicAnimation.SCALE_X, 1f).apply {
                         spring.stiffness = SpringForce.STIFFNESS_MEDIUM
-                        spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                        spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCY
                         start()
                     }
                     SpringAnimation(v, DynamicAnimation.SCALE_Y, 1f).apply {
                         spring.stiffness = SpringForce.STIFFNESS_MEDIUM
-                        spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                        spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCY
                         start()
                     }
                 }
@@ -7937,12 +7937,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 SpringAnimation(pill, DynamicAnimation.SCALE_X, if (hasFocus) 1.012f else 1f).apply {
                     spring.stiffness = SpringForce.STIFFNESS_MEDIUM
-                    spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                    spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCY
                     start()
                 }
                 SpringAnimation(pill, DynamicAnimation.SCALE_Y, if (hasFocus) 1.012f else 1f).apply {
                     spring.stiffness = SpringForce.STIFFNESS_MEDIUM
-                    spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                    spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCY
                     start()
                 }
             }
@@ -9505,7 +9505,7 @@ class MainActivity : AppCompatActivity() {
         var completed = false
         val slideAnim = SpringAnimation(indicator, DynamicAnimation.TRANSLATION_X, targetX).apply {
             spring.stiffness = SpringForce.STIFFNESS_MEDIUM
-            spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+            spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCY
             addEndListener { _, canceled, _, _ ->
                 if (!canceled && !completed) {
                     completed = true
@@ -9788,7 +9788,7 @@ class MainActivity : AppCompatActivity() {
                                         card.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                         SpringAnimation(card, DynamicAnimation.TRANSLATION_X, 0f).apply {
                                             spring.stiffness = SpringForce.STIFFNESS_MEDIUM
-                                            spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                                            spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCY
                                             start()
                                         }
                                         card.animate().alpha(1f).setDuration(140L).start()
