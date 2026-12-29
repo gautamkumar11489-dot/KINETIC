@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v2.2.0 (com.kinetic.browser, Build 12) Three Experiences project..."
+echo "Initializing KINETIC Browser v2.3.0 (com.kinetic.browser, Build 13) Glass-Obsidian project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
@@ -55,7 +55,7 @@ android.nonTransitiveRClass=true
 EOF
 
 # =============================================================================
-# 2. App Module Gradle Configuration (v2.2.0 / versionCode 12)
+# 2. App Module Gradle Configuration (v2.3.0 / versionCode 13)
 # =============================================================================
 cat << 'EOF' > app/build.gradle
 plugins {
@@ -71,8 +71,8 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 12
-        versionName "2.2.0"
+        versionCode 13
+        versionName "2.3.0"
 
         ndk {
             abiFilters "arm64-v8a"
@@ -251,6 +251,14 @@ cat << 'EOF' > app/src/main/res/values/themes.xml
         <item name="android:statusBarColor">@color/canvas_obsidian</item>
         <item name="android:navigationBarColor">@color/elevated_card</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowAnimationStyle">@style/KineticActivityAnim</item>
+    </style>
+
+    <style name="KineticActivityAnim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/activity_open_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/activity_close_exit</item>
+        <item name="android:taskOpenEnterAnimation">@anim/activity_open_enter</item>
+        <item name="android:taskCloseExitAnimation">@anim/activity_close_exit</item>
     </style>
 
     <style name="KineticFullScreenDialogAnim" parent="@android:style/Animation.Dialog">
@@ -308,6 +316,44 @@ cat << 'EOF' > app/src/main/res/values/themes.xml
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 </resources>
+EOF
+
+cat << 'EOF' > app/src/main/res/anim/activity_open_enter.xml
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic">
+    <scale
+        android:duration="240"
+        android:fromXScale="0.94"
+        android:fromYScale="0.94"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="1.0"
+        android:toYScale="1.0" />
+    <alpha
+        android:duration="220"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>
+EOF
+
+cat << 'EOF' > app/src/main/res/anim/activity_close_exit.xml
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/accelerate_cubic">
+    <scale
+        android:duration="190"
+        android:fromXScale="1.0"
+        android:fromYScale="1.0"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="0.94"
+        android:toYScale="0.94" />
+    <alpha
+        android:duration="170"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0" />
+</set>
 EOF
 
 cat << 'EOF' > app/src/main/res/anim/dialog_fade_slide_in.xml
@@ -1380,9 +1426,49 @@ cat << 'EOF' > app/src/main/res/drawable/bg_search_pill.xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/elevated_card" />
-    <stroke android:width="1.2dp" android:color="@color/ultraviolet_glow" />
+    <solid android:color="#141022" />
+    <stroke android:width="1dp" android:color="#1AFFFFFF" />
     <corners android:radius="28dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_search_pill_focused.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#141022" />
+    <stroke android:width="1.6dp" android:color="@color/ultraviolet_glow" />
+    <corners android:radius="28dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_segmented_track.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#110D1D" />
+    <stroke android:width="1dp" android:color="#14FFFFFF" />
+    <corners android:radius="26dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_segmented_thumb.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#22163B" />
+    <stroke android:width="1.5dp" android:color="@color/ultraviolet_glow" />
+    <corners android:radius="22dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_segmented_thumb_azure.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#102230" />
+    <stroke android:width="1.5dp" android:color="@color/electric_azure" />
+    <corners android:radius="22dp" />
 </shape>
 EOF
 
@@ -1402,8 +1488,8 @@ cat << 'EOF' > app/src/main/res/drawable/bg_speed_dial.xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/elevated_card" />
-    <stroke android:width="1dp" android:color="@color/rim_border" />
+    <solid android:color="#141022" />
+    <stroke android:width="1dp" android:color="#14FFFFFF" />
     <corners android:radius="18dp" />
 </shape>
 EOF
@@ -1412,9 +1498,9 @@ cat << 'EOF' > app/src/main/res/drawable/bg_card_ultraviolet.xml
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="@color/elevated_card" />
-    <stroke android:width="1dp" android:color="@color/rim_border" />
-    <corners android:radius="18dp" />
+    <solid android:color="#141022" />
+    <stroke android:width="1dp" android:color="#14FFFFFF" />
+    <corners android:radius="20dp" />
 </shape>
 EOF
 
@@ -1423,7 +1509,7 @@ cat << 'EOF' > app/src/main/res/drawable/bg_dock_curved.xml
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/elevated_card" />
-    <stroke android:width="1dp" android:color="@color/rim_border" />
+    <stroke android:width="1dp" android:color="#18FFFFFF" />
     <corners android:topLeftRadius="26dp" android:topRightRadius="26dp" />
 </shape>
 EOF
@@ -1872,141 +1958,153 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                             android:src="@drawable/ic_profile" />
                     </LinearLayout>
 
-                    <ImageView
-                        android:layout_width="96dp"
-                        android:layout_height="96dp"
-                        android:layout_marginTop="24dp"
-                        android:contentDescription="@string/app_name"
-                        android:src="@drawable/ic_kinetic_logo" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:fontFamily="sans-serif-black"
-                        android:letterSpacing="0.32"
-                        android:text="KINETIC"
-                        android:textColor="@color/ice_white"
-                        android:textSize="30sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:letterSpacing="0.16"
-                        android:text="@string/home_tagline"
-                        android:textColor="@color/muted_lavender"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <!-- Three Experiences Mode Switcher (Normal | Reels | Agent) -->
+                    <!-- Hero Crest & Wordmark -->
                     <LinearLayout
+                        android:id="@+id/homeHeroBlock"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:gravity="center"
-                        android:orientation="horizontal">
+                        android:layout_marginTop="20dp"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
 
-                        <LinearLayout
-                            android:id="@+id/expNormalHome"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_exp_pill_active"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:gravity="center"
-                            android:orientation="horizontal"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp">
+                        <ImageView
+                            android:layout_width="92dp"
+                            android:layout_height="92dp"
+                            android:contentDescription="@string/app_name"
+                            android:src="@drawable/ic_kinetic_logo" />
 
-                            <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
-                                android:contentDescription="Normal Mode"
-                                android:src="@drawable/ic_bolt" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:fontFamily="sans-serif-black"
+                            android:letterSpacing="0.32"
+                            android:text="KINETIC"
+                            android:textColor="@color/ice_white"
+                            android:textSize="30sp"
+                            android:textStyle="bold" />
 
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="Normal"
-                                android:textColor="@color/ice_white"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/expReelsHome"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_exp_pill_inactive"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:gravity="center"
-                            android:orientation="horizontal"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp">
-
-                            <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
-                                android:contentDescription="Reels Mode"
-                                android:src="@drawable/ic_reels" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="Reels"
-                                android:textColor="@color/ice_white"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/expAgentHome"
-                            android:layout_width="0dp"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_exp_pill_inactive"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:gravity="center"
-                            android:orientation="horizontal"
-                            android:paddingStart="8dp"
-                            android:paddingEnd="8dp">
-
-                            <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
-                                android:contentDescription="Agent Mode"
-                                android:src="@drawable/ic_agent" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="Agent"
-                                android:textColor="@color/electric_azure"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="sans-serif"
+                            android:letterSpacing="0.16"
+                            android:text="@string/home_tagline"
+                            android:textColor="@color/muted_lavender"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Rounded Google G Search Pill -->
+                    <!-- Unified Glass Sliding Experience Capsule (Normal | Reels | Agent) -->
+                    <FrameLayout
+                        android:id="@+id/homeExpCapsule"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="20dp"
+                        android:background="@drawable/bg_segmented_track"
+                        android:padding="4dp">
+
+                        <View
+                            android:id="@+id/expSlidingIndicator"
+                            android:layout_width="104dp"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_segmented_thumb" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="horizontal">
+
+                            <LinearLayout
+                                android:id="@+id/expNormalHome"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="17dp"
+                                    android:layout_height="17dp"
+                                    android:contentDescription="Normal Mode"
+                                    android:src="@drawable/ic_bolt" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:fontFamily="sans-serif"
+                                    android:text="Normal"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/expReelsHome"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="17dp"
+                                    android:layout_height="17dp"
+                                    android:contentDescription="Reels Mode"
+                                    android:src="@drawable/ic_reels" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:fontFamily="sans-serif"
+                                    android:text="Reels"
+                                    android:textColor="@color/ice_white"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:id="@+id/expAgentHome"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:gravity="center"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="17dp"
+                                    android:layout_height="17dp"
+                                    android:contentDescription="Agent Mode"
+                                    android:src="@drawable/ic_agent" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:fontFamily="sans-serif"
+                                    android:text="Agent"
+                                    android:textColor="@color/electric_azure"
+                                    android:textSize="13sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <!-- Elevated Glass Search Pill -->
                     <LinearLayout
+                        android:id="@+id/homeSearchPillContainer"
                         android:layout_width="match_parent"
                         android:layout_height="54dp"
-                        android:layout_marginTop="26dp"
+                        android:layout_marginTop="16dp"
                         android:background="@drawable/bg_search_pill"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
@@ -2027,10 +2125,10 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
                             android:background="@android:color/transparent"
+                            android:fontFamily="sans-serif"
                             android:hint="@string/search_hint"
                             android:imeOptions="actionGo"
                             android:inputType="textUri"
-                            android:fontFamily="sans-serif-medium"
                             android:maxLines="1"
                             android:singleLine="true"
                             android:textColor="@color/ice_white"
@@ -2055,31 +2153,167 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                         </FrameLayout>
                     </LinearLayout>
 
-                    <!-- Dynamic Speed-Dial Grid (always keeps + Add visible; long-press custom to delete) -->
+                    <!-- Dynamic 4-Column Speed-Dial Grid -->
                     <LinearLayout
                         android:id="@+id/speedDialContainer"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
+                        android:layout_marginTop="20dp"
                         android:orientation="vertical" />
 
-                    <!-- "A faster, cleaner, more private web >" Card -->
+                    <!-- 2-Column Live Shield Telemetry Dashboard -->
+                    <LinearLayout
+                        android:id="@+id/homeTelemetryDashboard"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:orientation="horizontal">
+
+                        <!-- Card 1: Trackers Blocked -->
+                        <LinearLayout
+                            android:id="@+id/telemetryBlockedCard"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_card_ultraviolet"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical"
+                            android:paddingStart="16dp"
+                            android:paddingTop="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingBottom="16dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="16dp"
+                                    android:layout_height="16dp"
+                                    android:contentDescription="Shield"
+                                    android:src="@drawable/ic_shield" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:fontFamily="sans-serif"
+                                    android:letterSpacing="0.06"
+                                    android:text="BLOCKED"
+                                    android:textColor="@color/muted_lavender"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/telemetryBlockedCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:fontFamily="sans-serif-black"
+                                android:text="0"
+                                android:textColor="@color/ice_white"
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/telemetryShieldStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:fontFamily="sans-serif"
+                                android:maxLines="1"
+                                android:text="Kinetic Shield active"
+                                android:textColor="@color/muted_lavender"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- Card 2: Active Engine & Data Saved -->
+                        <LinearLayout
+                            android:id="@+id/telemetryEngineCard"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_card_ultraviolet"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical"
+                            android:paddingStart="16dp"
+                            android:paddingTop="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingBottom="16dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <ImageView
+                                    android:layout_width="16dp"
+                                    android:layout_height="16dp"
+                                    android:contentDescription="Engine"
+                                    android:src="@drawable/ic_bolt" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="6dp"
+                                    android:fontFamily="sans-serif"
+                                    android:letterSpacing="0.06"
+                                    android:text="DATA SAVED"
+                                    android:textColor="@color/muted_lavender"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/telemetryDataSaved"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:fontFamily="sans-serif-black"
+                                android:text="0 KB"
+                                android:textColor="@color/electric_azure"
+                                android:textSize="26sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/telemetryEngineStatus"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:fontFamily="sans-serif"
+                                android:maxLines="1"
+                                android:text="Turbo Chromium"
+                                android:textColor="@color/muted_lavender"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Sleek Glass Privacy Summary Card -->
                     <LinearLayout
                         android:id="@+id/privacyBannerCard"
                         android:layout_width="match_parent"
-                        android:layout_height="76dp"
-                        android:layout_marginTop="22dp"
+                        android:layout_height="72dp"
+                        android:layout_marginTop="12dp"
                         android:background="@drawable/bg_card_ultraviolet"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="14dp">
+                        android:paddingStart="18dp"
+                        android:paddingEnd="16dp">
 
                         <ImageView
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
                             android:contentDescription="Kinetic Shield"
                             android:src="@drawable/ic_kinetic_logo" />
 
@@ -2093,7 +2327,7 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="sans-serif"
                                 android:text="@string/privacy_banner"
                                 android:textColor="@color/ice_white"
                                 android:textSize="14sp"
@@ -2104,7 +2338,7 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:fontFamily="sans-serif-medium"
+                                android:fontFamily="sans-serif"
                                 android:text="Kinetic Shield active  •  0 blocked"
                                 android:textColor="@color/muted_lavender"
                                 android:textSize="11sp" />
@@ -2588,99 +2822,107 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
             android:layout_marginBottom="16dp"
             android:background="@color/rim_border" />
 
-        <LinearLayout
+        <FrameLayout
+            android:id="@+id/menuExpCapsule"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:gravity="center"
-            android:orientation="horizontal">
+            android:layout_height="52dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_segmented_track"
+            android:padding="4dp">
+
+            <View
+                android:id="@+id/menuExpSlidingIndicator"
+                android:layout_width="100dp"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_segmented_thumb" />
 
             <LinearLayout
-                android:id="@+id/expNormalMenu"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_exp_pill_active"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:orientation="horizontal">
 
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="Normal"
-                    android:src="@drawable/ic_bolt" />
+                <LinearLayout
+                    android:id="@+id/expNormalMenu"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="Normal"
-                    android:textColor="@color/ice_white"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    <ImageView
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:contentDescription="Normal"
+                        android:src="@drawable/ic_bolt" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="sans-serif"
+                        android:text="Normal"
+                        android:textColor="@color/ice_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/expReelsMenu"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:contentDescription="Reels"
+                        android:src="@drawable/ic_reels" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="sans-serif"
+                        android:text="Reels"
+                        android:textColor="@color/ice_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/expAgentMenu"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="17dp"
+                        android:layout_height="17dp"
+                        android:contentDescription="Agent"
+                        android:src="@drawable/ic_agent" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="sans-serif"
+                        android:text="Agent"
+                        android:textColor="@color/electric_azure"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/expReelsMenu"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_exp_pill_inactive"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="Reels"
-                    android:src="@drawable/ic_reels" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="Reels"
-                    android:textColor="@color/ice_white"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/expAgentMenu"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_exp_pill_inactive"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="Agent"
-                    android:src="@drawable/ic_agent" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="Agent"
-                    android:textColor="@color/electric_azure"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/menuBookmarks"
@@ -3082,7 +3324,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Version 2.2.0  •  Build 12"
+                    android:text="Version 2.3.0  •  Build 13"
                     android:textColor="@color/muted_lavender"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -4066,10 +4308,10 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_mode.xml
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:ellipsize="end"
-                android:text="Isolated Gecko session  •  Local device traces wiped on exit"
+                android:text="Isolated Gecko session  •  Local traces wiped on exit"
                 android:textColor="@color/muted_lavender"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -4084,8 +4326,8 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_mode.xml
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
             android:text="Co-Pilot"
             android:textColor="@color/electric_azure"
             android:textSize="12sp"
@@ -4102,24 +4344,24 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_mode.xml
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
-    <!-- Tactical URL / Intel Bar -->
+    <!-- Tactical Search / URL Bar (Defaults to Brave Search) -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="52dp"
+        android:layout_height="60dp"
         android:background="@color/canvas_obsidian"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
         <EditText
             android:id="@+id/agentUrlInput"
             android:layout_width="0dp"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
-            android:background="@drawable/bg_exp_pill_inactive"
+            android:background="@drawable/bg_search_pill"
             android:fontFamily="sans-serif-medium"
-            android:hint="Enter target URL or query"
+            android:hint="Search Brave or enter target URL"
             android:imeOptions="actionGo"
             android:inputType="textUri"
             android:maxLines="1"
@@ -4132,15 +4374,15 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_mode.xml
         <TextView
             android:id="@+id/agentGoBtn"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="48dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_agent_pill_active"
             android:clickable="true"
             android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
             android:text="Go"
             android:textColor="@color/electric_azure"
             android:textSize="13sp"
@@ -4154,197 +4396,571 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_mode.xml
         android:layout_height="2dp"
         android:max="100"
         android:progressBackgroundTint="#00000000"
-        android:progressTint="@color/ultraviolet_glow"
+        android:progressTint="@color/electric_azure"
         android:visibility="gone" />
 
-    <!-- Isolated GeckoView Viewport -->
+    <!-- Main Viewport: Native Agent Command Hub + Isolated GeckoView -->
     <FrameLayout
-        android:id="@+id/agentGeckoContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/canvas_obsidian" />
+        android:background="@color/canvas_obsidian">
 
-    <!-- Collapsible Agent Co-Pilot Drawer -->
+        <FrameLayout
+            android:id="@+id/agentGeckoContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/canvas_obsidian"
+            android:visibility="gone" />
+
+        <ScrollView
+            android:id="@+id/agentHomeHub"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:id="@+id/agentHomeHubContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingTop="28dp"
+                android:paddingEnd="20dp"
+                android:paddingBottom="28dp">
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="Agent Command Hub Crest"
+                    android:src="@drawable/ic_agent" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="0.14"
+                    android:text="AGENT COMMAND HUB"
+                    android:textColor="@color/ice_white"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_agent_pill_active"
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="12dp"
+                    android:paddingTop="5dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="5dp"
+                    android:text="ZERO-TRACE  •  BRAVE SEARCH DEFAULT"
+                    android:textColor="@color/electric_azure"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="sans-serif"
+                    android:gravity="center"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Search privately with zero browser promo popups, or launch a 1-tap intelligence mission below."
+                    android:textColor="@color/muted_lavender"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="10dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.08"
+                    android:text="QUICK INTEL MISSIONS"
+                    android:textColor="@color/muted_lavender"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <!-- Mission 1: Brave Search -->
+                <LinearLayout
+                    android:id="@+id/agentMissionBrave"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/bg_card_ultraviolet"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="14dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="Brave Search"
+                        android:src="@drawable/ic_find" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Brave Search"
+                            android:textColor="@color/ice_white"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="sans-serif"
+                            android:text="Independent private search with zero browser ads"
+                            android:textColor="@color/muted_lavender"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Mission 2: Summarize Active Tab -->
+                <LinearLayout
+                    android:id="@+id/agentMissionSummarize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/bg_card_ultraviolet"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="14dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="Summarize Active Tab"
+                        android:src="@drawable/ic_speaker" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Summarize Active Tab"
+                            android:textColor="@color/ice_white"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="sans-serif"
+                            android:text="Inspect current page in Co-Pilot for AI summary or audio"
+                            android:textColor="@color/muted_lavender"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Mission 3: Extract Clean Links -->
+                <LinearLayout
+                    android:id="@+id/agentMissionCleanLinks"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/bg_card_ultraviolet"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="14dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="Extract Clean Links"
+                        android:src="@drawable/ic_link" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Extract Clean Links"
+                            android:textColor="@color/ice_white"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="sans-serif"
+                            android:text="Scan active tab links and strip all tracking parameters"
+                            android:textColor="@color/muted_lavender"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Mission 4: Startpage Research -->
+                <LinearLayout
+                    android:id="@+id/agentMissionStartpage"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card_ultraviolet"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="60dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="14dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="Research via Startpage"
+                        android:src="@drawable/ic_shield" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Research via Startpage"
+                            android:textColor="@color/ice_white"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="sans-serif"
+                            android:text="Private web research routed through isolated Gecko"
+                            android:textColor="@color/muted_lavender"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+</LinearLayout>
+EOF
+
+cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:orientation="vertical">
+
+    <!-- Drag Handle -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="4dp"
+        android:background="@color/rim_border" />
+
     <ScrollView
-        android:id="@+id/agentCopilotDrawer"
         android:layout_width="match_parent"
-        android:layout_height="290dp"
-        android:background="@color/elevated_card"
-        android:overScrollMode="never"
-        android:visibility="gone">
+        android:layout_height="wrap_content"
+        android:overScrollMode="never">
 
         <LinearLayout
+            android:id="@+id/agentCopilotRoot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="16dp"
             android:paddingTop="12dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="16dp">
+            android:paddingBottom="24dp">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginBottom="12dp"
-                android:background="@color/rim_border" />
-
-            <!-- Co-Pilot Action Buttons -->
+            <!-- Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <LinearLayout
-                    android:id="@+id/agentReadAloudBtn"
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="Agent Co-Pilot"
+                    android:src="@drawable/ic_agent" />
+
+                <TextView
                     android:layout_width="0dp"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="0.06"
+                    android:text="AGENT CO-PILOT"
+                    android:textColor="@color/ice_white"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
                     android:background="@drawable/bg_agent_pill_active"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
+                    android:fontFamily="sans-serif-medium"
+                    android:paddingStart="10dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="10dp"
+                    android:paddingBottom="4dp"
+                    android:text="RAM ONLY"
+                    android:textColor="@color/electric_azure"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="Read Intel Aloud"
-                        android:src="@drawable/ic_speaker" />
+            <!-- Quick Intel Actions Card -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_card_ultraviolet"
+                android:orientation="vertical"
+                android:padding="16dp">
 
-                    <TextView
-                        android:id="@+id/agentReadAloudLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Read Aloud"
-                        android:textColor="@color/ice_white"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.06"
+                    android:text="PAGE ACTIONS"
+                    android:textColor="@color/muted_lavender"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
-                    android:id="@+id/agentInspectLinksBtn"
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_exp_pill_inactive"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp">
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="Inspect Links"
-                        android:src="@drawable/ic_link" />
+                    <LinearLayout
+                        android:id="@+id/agentReadAloudBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_agent_pill_active"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="Clean Links"
-                        android:textColor="@color/ice_white"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="Read Intel Aloud"
+                            android:src="@drawable/ic_speaker" />
+
+                        <TextView
+                            android:id="@+id/agentReadAloudLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Read Aloud"
+                            android:textColor="@color/ice_white"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/agentInspectLinksBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_exp_pill_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="Inspect Links"
+                            android:src="@drawable/ic_link" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Clean Links"
+                            android:textColor="@color/ice_white"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Extracted Links Container -->
+            <!-- Extracted Links Card Container -->
             <LinearLayout
                 android:id="@+id/agentLinksContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card_ultraviolet"
                 android:orientation="vertical"
+                android:padding="16dp"
                 android:visibility="gone" />
 
-            <!-- Optional In-Memory AI Q&A (RAM-only key) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="IN-MEMORY AI Q&amp;A (KEY NEVER SAVED TO DISK)"
-                android:textColor="@color/muted_lavender"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/agentApiKeyInput"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_exp_pill_inactive"
-                android:fontFamily="sans-serif-medium"
-                android:hint="Optional Gemini API Key (RAM only)"
-                android:inputType="textPassword"
-                android:maxLines="1"
-                android:paddingStart="14dp"
-                android:paddingEnd="14dp"
-                android:textColor="@color/ice_white"
-                android:textColorHint="@color/muted_lavender"
-                android:textSize="13sp" />
-
+            <!-- Optional In-Memory AI Q&A Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card_ultraviolet"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.06"
+                    android:text="IN-MEMORY AI Q&amp;A  •  KEY NEVER SAVED"
+                    android:textColor="@color/muted_lavender"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <EditText
-                    android:id="@+id/agentQuestionInput"
-                    android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_exp_pill_inactive"
+                    android:id="@+id/agentApiKeyInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_search_pill"
                     android:fontFamily="sans-serif-medium"
-                    android:hint="Ask about active page intel..."
-                    android:inputType="text"
+                    android:hint="Optional Gemini API key (RAM only)"
+                    android:inputType="textPassword"
                     android:maxLines="1"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="14dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
                     android:textColor="@color/ice_white"
                     android:textColorHint="@color/muted_lavender"
                     android:textSize="13sp" />
 
+                <EditText
+                    android:id="@+id/agentQuestionInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_search_pill"
+                    android:fontFamily="sans-serif-medium"
+                    android:hint="Ask a question about this page..."
+                    android:imeOptions="actionSend"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:textColor="@color/ice_white"
+                    android:textColorHint="@color/muted_lavender"
+                    android:textSize="14sp" />
+
                 <TextView
                     android:id="@+id/agentAskBtn"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
                     android:background="@drawable/bg_agent_pill_active"
                     android:clickable="true"
                     android:focusable="true"
-                    android:fontFamily="sans-serif-medium"
+                    android:fontFamily="sans-serif-black"
                     android:gravity="center"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:text="Ask"
+                    android:text="Ask Agent"
                     android:textColor="@color/electric_azure"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/agentAnswerText"
+            <!-- Intel Output Card -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:fontFamily="sans-serif-medium"
-                android:lineSpacingMultiplier="1.25"
-                android:text="Tap Read Aloud, Clean Links, or Ask to analyze the active isolated page."
-                android:textColor="@color/muted_lavender"
-                android:textSize="13sp" />
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_card_ultraviolet"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.06"
+                    android:text="INTEL OUTPUT"
+                    android:textColor="@color/muted_lavender"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/agentAnswerText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif"
+                    android:lineSpacingExtra="4dp"
+                    android:text="Load a page or choose a mission to inspect links, read aloud, or run AI Q&amp;A."
+                    android:textColor="@color/ice_white"
+                    android:textIsSelectable="true"
+                    android:textSize="14sp" />
+            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>
@@ -4354,7 +4970,7 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
@@ -5998,11 +6614,14 @@ class MediaPlaybackService : Service() {
 }
 EOF
 
-# MainActivity.kt — Complete v2.2.0 Three Experiences (Normal, Reel Mode, Agent Mode)
+# MainActivity.kt — Complete v2.3.0 Flagship Glass-Obsidian + Sliding Mode Capsule & Telemetry
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MainActivity.kt
 package com.kinetic.browser
 
 import android.Manifest
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.app.DownloadManager
@@ -6147,6 +6766,17 @@ class MainActivity : AppCompatActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var isGeckoFullscreen: Boolean = false
+    private lateinit var homeHeroBlock: View
+    private lateinit var homeExpCapsule: FrameLayout
+    private lateinit var expSlidingIndicator: View
+    private lateinit var homeSearchPillContainer: View
+    private lateinit var homeTelemetryDashboard: View
+    private lateinit var telemetryBlockedCount: TextView
+    private lateinit var telemetryShieldStatus: TextView
+    private lateinit var telemetryDataSaved: TextView
+    private lateinit var telemetryEngineStatus: TextView
+    private var centerOrbPulseAnimator: ObjectAnimator? = null
+    private var lastAnimatedBlockedCount: Int = 0
     private var activeReelDialog: Dialog? = null
     private var activeAgentDialog: Dialog? = null
     private var activeAgentTts: TextToSpeech? = null
@@ -6428,17 +7058,64 @@ class MainActivity : AppCompatActivity() {
         }
 
         homeSearchGoBtn.setOnClickListener { submitHomeSearch() }
+        homeHeroBlock = findViewById(R.id.homeHeroBlock)
+        homeExpCapsule = findViewById(R.id.homeExpCapsule)
+        expSlidingIndicator = findViewById(R.id.expSlidingIndicator)
+        homeSearchPillContainer = findViewById(R.id.homeSearchPillContainer)
+        homeTelemetryDashboard = findViewById(R.id.homeTelemetryDashboard)
+        telemetryBlockedCount = findViewById(R.id.telemetryBlockedCount)
+        telemetryShieldStatus = findViewById(R.id.telemetryShieldStatus)
+        telemetryDataSaved = findViewById(R.id.telemetryDataSaved)
+        telemetryEngineStatus = findViewById(R.id.telemetryEngineStatus)
+
+        val telemetryBlockedCard = findViewById<View>(R.id.telemetryBlockedCard)
+        val telemetryEngineCard = findViewById<View>(R.id.telemetryEngineCard)
+        attachSpringFeedback(telemetryBlockedCard)
+        attachSpringFeedback(telemetryEngineCard)
+        telemetryBlockedCard.setOnClickListener { showSettingsScreen() }
+        telemetryEngineCard.setOnClickListener { showSettingsScreen() }
+
+        homeExpCapsule.post {
+            val innerW = homeExpCapsule.width - homeExpCapsule.paddingStart - homeExpCapsule.paddingEnd
+            if (innerW > 0) {
+                expSlidingIndicator.layoutParams = expSlidingIndicator.layoutParams.apply {
+                    width = innerW / 3
+                }
+            }
+        }
+
         val expNormalHome = findViewById<View>(R.id.expNormalHome)
         val expReelsHome = findViewById<View>(R.id.expReelsHome)
         val expAgentHome = findViewById<View>(R.id.expAgentHome)
-        attachSpringPress(expNormalHome)
-        attachSpringPress(expReelsHome)
-        attachSpringPress(expAgentHome)
+        attachSpringFeedback(expNormalHome)
+        attachSpringFeedback(expReelsHome)
+        attachSpringFeedback(expAgentHome)
         expNormalHome.setOnClickListener {
-            Toast.makeText(this, "Normal Mode active", Toast.LENGTH_SHORT).show()
+            slideExperienceCapsule(homeExpCapsule, expSlidingIndicator, 0, null)
         }
-        expReelsHome.setOnClickListener { openReelModeDialog() }
-        expAgentHome.setOnClickListener { openAgentModeDialog() }
+        expReelsHome.setOnClickListener {
+            slideExperienceCapsule(homeExpCapsule, expSlidingIndicator, 1) {
+                openReelModeDialog()
+            }
+        }
+        expAgentHome.setOnClickListener {
+            slideExperienceCapsule(homeExpCapsule, expSlidingIndicator, 2) {
+                openAgentModeDialog()
+            }
+        }
+
+        homeSearchInput.setOnFocusChangeListener { _, hasFocus ->
+            homeSearchPillContainer.setBackgroundResource(
+                if (hasFocus) R.drawable.bg_search_pill_focused else R.drawable.bg_search_pill
+            )
+            homeSearchPillContainer.animate()
+                .scaleX(if (hasFocus) 1.015f else 1f)
+                .scaleY(if (hasFocus) 1.015f else 1f)
+                .setDuration(180L)
+                .setInterpolator(FastOutSlowInInterpolator())
+                .start()
+        }
+        startCenterOrbAmbientPulse()
 
         homeSearchInput.setOnEditorActionListener { _, actionId, event ->
             if (isSubmitAction(actionId, event)) {
@@ -6591,6 +7268,17 @@ class MainActivity : AppCompatActivity() {
         urlOverflowBtn.setOnClickListener { showMenuDrawer() }
 
         urlInput.setOnFocusChangeListener { _, hasFocus ->
+            (urlInput.parent as? View)?.let { pill ->
+                pill.setBackgroundResource(
+                    if (hasFocus) R.drawable.bg_search_pill_focused else R.drawable.bg_search_pill
+                )
+                pill.animate()
+                    .scaleX(if (hasFocus) 1.012f else 1f)
+                    .scaleY(if (hasFocus) 1.012f else 1f)
+                    .setDuration(180L)
+                    .setInterpolator(FastOutSlowInInterpolator())
+                    .start()
+            }
             urlQuickActionsBar.visibility = if (hasFocus && !isFullscreenVideo && !isInPictureInPictureMode) {
                 View.VISIBLE
             } else {
@@ -7345,6 +8033,7 @@ class MainActivity : AppCompatActivity() {
             swipeRefreshLayout.visibility = View.GONE
             homeScreen.visibility = View.VISIBLE
             animateViewportTransition(homeScreen, animateDirection)
+            playHomeEntranceChoreography()
         } else {
             topUrlBar.visibility = if (isInPictureInPictureMode || isFullscreenVideo) View.GONE else View.VISIBLE
             homeScreen.visibility = View.GONE
@@ -7994,8 +8683,96 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateBlockedCounters() {
         val tab = tabManager.activeTab
-        homeShieldStatsText.text = "Kinetic Shield active  •  ${tabManager.sessionBlockedCount} blocked"
+        val totalBlocked = tabManager.sessionBlockedCount
+        homeShieldStatsText.text = "Kinetic Shield active  •  $totalBlocked blocked"
         urlBlockedCount.text = tab.blockedCount.toString()
+
+        if (::telemetryBlockedCount.isInitialized) {
+            if (totalBlocked != lastAnimatedBlockedCount) {
+                ValueAnimator.ofInt(lastAnimatedBlockedCount, totalBlocked).apply {
+                    duration = 380L
+                    interpolator = FastOutSlowInInterpolator()
+                    addUpdateListener { anim ->
+                        telemetryBlockedCount.text = (anim.animatedValue as Int).toString()
+                    }
+                    start()
+                }
+                lastAnimatedBlockedCount = totalBlocked
+            } else {
+                telemetryBlockedCount.text = totalBlocked.toString()
+            }
+            telemetryShieldStatus.text = if (store.blockAdsAndTrackers) "Kinetic Shield active" else "Shield paused"
+            val savedKb = totalBlocked * 42
+            telemetryDataSaved.text = if (savedKb >= 1024) {
+                String.format(Locale.US, "%.1f MB", savedKb / 1024.0)
+            } else {
+                "$savedKb KB"
+            }
+            telemetryEngineStatus.text = when (tab.engineType) {
+                EngineType.TURBO_CHROMIUM -> "Turbo Chromium"
+                EngineType.SHIELD_GECKO -> "Shield Gecko"
+            }
+        }
+    }
+
+    private fun slideExperienceCapsule(
+        capsule: FrameLayout,
+        indicator: View,
+        targetIndex: Int,
+        onComplete: (() -> Unit)?
+    ) {
+        val innerW = capsule.width - capsule.paddingStart - capsule.paddingEnd
+        val segW = if (innerW > 0) innerW / 3f else indicator.width.toFloat()
+        indicator.setBackgroundResource(
+            if (targetIndex == 2) R.drawable.bg_segmented_thumb_azure else R.drawable.bg_segmented_thumb
+        )
+        indicator.animate()
+            .translationX(segW * targetIndex)
+            .setDuration(220L)
+            .setInterpolator(FastOutSlowInInterpolator())
+            .withEndAction { onComplete?.invoke() }
+            .start()
+    }
+
+    private fun playHomeEntranceChoreography() {
+        if (!::homeHeroBlock.isInitialized) return
+        val blocks = listOf(
+            homeHeroBlock,
+            homeExpCapsule,
+            homeSearchPillContainer,
+            speedDialContainer,
+            homeTelemetryDashboard
+        )
+        val offsetPx = 24f * resources.displayMetrics.density
+        blocks.forEachIndexed { idx, v ->
+            v.animate().cancel()
+            v.alpha = 0f
+            v.translationY = offsetPx
+            v.scaleX = 0.96f
+            v.scaleY = 0.96f
+            v.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(idx * 45L)
+                .setDuration(260L)
+                .setInterpolator(FastOutSlowInInterpolator())
+                .start()
+        }
+    }
+
+    private fun startCenterOrbAmbientPulse() {
+        centerOrbPulseAnimator?.cancel()
+        val scaleX = PropertyValuesHolder.ofFloat(View.SCALE_X, 1.0f, 1.035f)
+        val scaleY = PropertyValuesHolder.ofFloat(View.SCALE_Y, 1.0f, 1.035f)
+        centerOrbPulseAnimator = ObjectAnimator.ofPropertyValuesHolder(dockCenterKBtn, scaleX, scaleY).apply {
+            duration = 2400L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            interpolator = FastOutSlowInInterpolator()
+            start()
+        }
     }
 
     private fun updateProgressBar(tab: BrowserTab) {
@@ -8011,6 +8788,31 @@ class MainActivity : AppCompatActivity() {
             pageProgressBar.visibility = View.GONE
             pageProgressBar.progress = 0
             urlReloadBtn.setImageResource(R.drawable.ic_refresh)
+        }
+    }
+
+    private fun playContainerStagger(
+        container: ViewGroup,
+        staggerMs: Long = 40L,
+        liftDp: Float = 20f
+    ) {
+        val liftPx = liftDp * resources.displayMetrics.density
+        val maxAnimated = minOf(container.childCount, 10)
+        var animIdx = 0
+        for (i in 0 until maxAnimated) {
+            val child = container.getChildAt(i) ?: continue
+            if (child.visibility != View.VISIBLE) continue
+            child.animate().cancel()
+            child.alpha = 0f
+            child.translationY = liftPx
+            child.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay(animIdx * staggerMs)
+                .setDuration(220L)
+                .setInterpolator(FastOutSlowInInterpolator())
+                .start()
+            animIdx++
         }
     }
 
@@ -8220,6 +9022,21 @@ class MainActivity : AppCompatActivity() {
                         dismissCard(if (colIdx == 0) -1f else 1f)
                     }
 
+                    val cardIndex = (rowIdx * 2 + colIdx).coerceAtMost(10)
+                    card.alpha = 0f
+                    card.translationY = 20f * dp
+                    card.scaleX = 0.95f
+                    card.scaleY = 0.95f
+                    card.animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setStartDelay(cardIndex * 35L)
+                        .setDuration(220L)
+                        .setInterpolator(FastOutSlowInInterpolator())
+                        .start()
+
                     row.addView(card)
                 }
 
@@ -8249,16 +9066,32 @@ class MainActivity : AppCompatActivity() {
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_menu_drawer, null)
         val tab = tabManager.activeTab
 
+        val menuExpCapsule = view.findViewById<FrameLayout>(R.id.menuExpCapsule)
+        val menuExpIndicator = view.findViewById<View>(R.id.menuExpSlidingIndicator)
+        menuExpCapsule.post {
+            val innerW = menuExpCapsule.width - menuExpCapsule.paddingStart - menuExpCapsule.paddingEnd
+            if (innerW > 0) {
+                menuExpIndicator.layoutParams = menuExpIndicator.layoutParams.apply {
+                    width = innerW / 3
+                }
+            }
+        }
         view.findViewById<View>(R.id.expNormalMenu).setOnClickListener {
-            dialog.dismiss()
+            slideExperienceCapsule(menuExpCapsule, menuExpIndicator, 0) {
+                dialog.dismiss()
+            }
         }
         view.findViewById<View>(R.id.expReelsMenu).setOnClickListener {
-            dialog.dismiss()
-            openReelModeDialog()
+            slideExperienceCapsule(menuExpCapsule, menuExpIndicator, 1) {
+                dialog.dismiss()
+                openReelModeDialog()
+            }
         }
         view.findViewById<View>(R.id.expAgentMenu).setOnClickListener {
-            dialog.dismiss()
-            openAgentModeDialog()
+            slideExperienceCapsule(menuExpCapsule, menuExpIndicator, 2) {
+                dialog.dismiss()
+                openAgentModeDialog()
+            }
         }
 
         view.findViewById<View>(R.id.menuBookmarks).setOnClickListener {
@@ -8354,7 +9187,7 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
             dialog.dismiss()
-            Toast.makeText(this, "KINETIC v2.2.0 (Build 12) — Three Experiences", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "KINETIC v2.3.0 (Build 13) — Glass-Obsidian", Toast.LENGTH_SHORT).show()
         }
 
         dialog.setContentView(view)
@@ -8482,6 +9315,7 @@ class MainActivity : AppCompatActivity() {
         renderList("")
         dialog.setContentView(root)
         dialog.show()
+        playContainerStagger(listContainer, staggerMs = 40L, liftDp = 20f)
     }
 
     private fun showBookmarksDialog() {
@@ -8744,6 +9578,10 @@ class MainActivity : AppCompatActivity() {
 
         dialog.setContentView(root)
         dialog.show()
+        val settingsScroll = (root as? ViewGroup)?.getChildAt(1) as? ScrollView
+        (settingsScroll?.getChildAt(0) as? ViewGroup)?.let {
+            playContainerStagger(it, staggerMs = 40L, liftDp = 20f)
+        }
     }
 
     private fun showPrivateModeScreen() {
@@ -8860,10 +9698,10 @@ class MainActivity : AppCompatActivity() {
         val tabReelsLabel = view.findViewById<TextView>(R.id.reelTabReelsLabel)
         val tabInboxLabel = view.findViewById<TextView>(R.id.reelTabInboxLabel)
 
-        attachSpringPress(shareBtn)
-        attachSpringPress(exitBtn)
-        attachSpringPress(tabReels)
-        attachSpringPress(tabInbox)
+        attachSpringFeedback(shareBtn)
+        attachSpringFeedback(exitBtn)
+        attachSpringFeedback(tabReels)
+        attachSpringFeedback(tabInbox)
 
         var currentReelUrl = "https://www.instagram.com/reels/"
         val timerHandler = Handler(Looper.getMainLooper())
@@ -8989,10 +9827,14 @@ class MainActivity : AppCompatActivity() {
             } catch (_: Exception) {
             }
             if (activeReelDialog === dialog) activeReelDialog = null
+            if (::homeExpCapsule.isInitialized) {
+                slideExperienceCapsule(homeExpCapsule, expSlidingIndicator, 0, null)
+            }
         }
 
         reelWebView.loadUrl("https://www.instagram.com/reels/")
         dialog.show()
+        (view as? ViewGroup)?.let { playContainerStagger(it, staggerMs = 40L, liftDp = 20f) }
     }
 
     private fun openAgentModeDialog() {
@@ -9008,26 +9850,38 @@ class MainActivity : AppCompatActivity() {
         val goBtn = view.findViewById<View>(R.id.agentGoBtn)
         val progressBar = view.findViewById<ProgressBar>(R.id.agentProgressBar)
         val geckoContainer = view.findViewById<FrameLayout>(R.id.agentGeckoContainer)
-        val copilotDrawer = view.findViewById<ScrollView>(R.id.agentCopilotDrawer)
-        val readAloudBtn = view.findViewById<View>(R.id.agentReadAloudBtn)
-        val readAloudLabel = view.findViewById<TextView>(R.id.agentReadAloudLabel)
-        val inspectLinksBtn = view.findViewById<View>(R.id.agentInspectLinksBtn)
-        val linksContainer = view.findViewById<LinearLayout>(R.id.agentLinksContainer)
-        val apiKeyInput = view.findViewById<EditText>(R.id.agentApiKeyInput)
-        val questionInput = view.findViewById<EditText>(R.id.agentQuestionInput)
-        val askBtn = view.findViewById<View>(R.id.agentAskBtn)
-        val answerText = view.findViewById<TextView>(R.id.agentAnswerText)
+        val homeHub = view.findViewById<ScrollView>(R.id.agentHomeHub)
+        val homeHubContent = view.findViewById<LinearLayout>(R.id.agentHomeHubContent)
+        val missionBrave = view.findViewById<View>(R.id.agentMissionBrave)
+        val missionSummarize = view.findViewById<View>(R.id.agentMissionSummarize)
+        val missionCleanLinks = view.findViewById<View>(R.id.agentMissionCleanLinks)
+        val missionStartpage = view.findViewById<View>(R.id.agentMissionStartpage)
 
-        attachSpringPress(copilotBtn)
-        attachSpringPress(exitBtn)
-        attachSpringPress(goBtn)
-        attachSpringPress(readAloudBtn)
-        attachSpringPress(inspectLinksBtn)
-        attachSpringPress(askBtn)
+        attachSpringFeedback(copilotBtn)
+        attachSpringFeedback(exitBtn)
+        attachSpringFeedback(goBtn)
+        attachSpringFeedback(missionBrave)
+        attachSpringFeedback(missionSummarize)
+        attachSpringFeedback(missionCleanLinks)
+        attachSpringFeedback(missionStartpage)
+
+        urlInput.setOnFocusChangeListener { v, hasFocus ->
+            v.setBackgroundResource(
+                if (hasFocus) R.drawable.bg_search_pill_focused else R.drawable.bg_search_pill
+            )
+        }
 
         var agentCanGoBack = false
         var pendingAction: String? = null
+        var pendingQuestion: String = ""
         var isSpeaking = false
+        var lastAnswerText = "Load a page or choose a mission to inspect links, read aloud, or run AI Q&A."
+        var activeCopilotSheet: BottomSheetDialog? = null
+        var sheetAnswerText: TextView? = null
+        var sheetReadAloudLabel: TextView? = null
+        var sheetLinksContainer: LinearLayout? = null
+        var sheetQuestionInput: EditText? = null
+        var sheetApiKeyInput: EditText? = null
 
         val runtime = GeckoEngineHolder.getOrCreateRuntime(this, store.nightMode)
         val sessionSettings = GeckoSessionSettings.Builder()
@@ -9039,11 +9893,44 @@ class MainActivity : AppCompatActivity() {
         activeAgentSession = agentSession
         activeAgentGeckoView = agentGeckoView
 
+        fun updateAnswerOutput(msg: String) {
+            lastAnswerText = msg
+            sheetAnswerText?.text = msg
+        }
+
+        fun showAgentBrowserSurface() {
+            if (homeHub.visibility == View.VISIBLE) {
+                homeHub.visibility = View.GONE
+            }
+            if (geckoContainer.visibility != View.VISIBLE) {
+                geckoContainer.visibility = View.VISIBLE
+            }
+        }
+
+        fun showAgentHomeHub() {
+            geckoContainer.visibility = View.GONE
+            homeHub.visibility = View.VISIBLE
+            urlInput.setText("")
+            playContainerStagger(homeHubContent, staggerMs = 40L, liftDp = 20f)
+        }
+
+        fun navigateAgent(raw: String) {
+            val target = UrlSanitizer.normalizeInput(raw, true, "brave")
+            if (target == UrlSanitizer.HOME_URL) return
+            showAgentBrowserSurface()
+            urlInput.setText(target)
+            hideKeyboard(urlInput)
+            agentSession.loadUri(target)
+        }
+
         agentSession.progressDelegate = object : GeckoSession.ProgressDelegate {
             override fun onProgressChange(session: GeckoSession, progress: Int) {
                 runOnUiThread {
                     progressBar.progress = progress
                     progressBar.visibility = if (progress in 1..99) View.VISIBLE else View.GONE
+                    if (progress == 100 && pendingAction != null) {
+                        GeckoEngineHolder.requestAgentExtract()
+                    }
                 }
             }
         }
@@ -9051,10 +9938,10 @@ class MainActivity : AppCompatActivity() {
             override fun onLocationChange(
                 session: GeckoSession,
                 url: String?,
-                perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>,
+                perms: List<GeckoSession.PermissionDelegate.ContentPermission>,
                 hasUserGesture: Boolean
             ) {
-                if (!url.isNullOrBlank()) {
+                if (!url.isNullOrBlank() && url != "about:blank") {
                     runOnUiThread {
                         if (!urlInput.hasFocus()) urlInput.setText(url)
                     }
@@ -9076,24 +9963,16 @@ class MainActivity : AppCompatActivity() {
             )
         )
 
-        fun navigateAgent(raw: String) {
-            val target = UrlSanitizer.normalizeInput(raw, true, store.searchEngine)
-            if (target == UrlSanitizer.HOME_URL) return
-            urlInput.setText(target)
-            hideKeyboard(urlInput)
-            agentSession.loadUri(target)
-        }
-
         fun speakExtractedIntel(title: String, text: String) {
             val speechText = buildString {
                 if (title.isNotBlank()) append(title).append(". ")
                 append(text.take(3500))
             }.trim()
             if (speechText.isBlank()) {
-                answerText.text = "No readable text found on this page."
+                updateAnswerOutput("No readable text found on this page.")
                 return
             }
-            answerText.text = "Reading aloud: " + speechText.take(280) + if (speechText.length > 280) "..." else ""
+            updateAnswerOutput("Reading aloud: " + speechText.take(280) + if (speechText.length > 280) "..." else "")
             if (activeAgentTts == null) {
                 activeAgentTts = TextToSpeech(this) { status ->
                     if (status == TextToSpeech.SUCCESS) {
@@ -9101,40 +9980,40 @@ class MainActivity : AppCompatActivity() {
                         activeAgentTts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, "kinetic_agent_tts")
                         runOnUiThread {
                             isSpeaking = true
-                            readAloudLabel.text = "Stop Audio"
+                            sheetReadAloudLabel?.text = "Stop Audio"
                         }
                     }
                 }
             } else {
                 activeAgentTts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, "kinetic_agent_tts")
                 isSpeaking = true
-                readAloudLabel.text = "Stop Audio"
+                sheetReadAloudLabel?.text = "Stop Audio"
             }
         }
 
         fun renderSanitizedLinks(rawLinks: List<String>) {
-            linksContainer.removeAllViews()
+            val container = sheetLinksContainer ?: return
+            container.removeAllViews()
             val cleaned = rawLinks.map { UrlSanitizer.sanitize(it, true) }.distinct().take(15)
             if (cleaned.isEmpty()) {
-                linksContainer.visibility = View.GONE
-                answerText.text = "No external HTTP/HTTPS links detected on this page."
+                container.visibility = View.GONE
+                updateAnswerOutput("No external HTTP/HTTPS links detected on this page.")
                 return
             }
-            linksContainer.visibility = View.VISIBLE
-            answerText.text = "Found ${cleaned.size} sanitized links (tracking parameters stripped)."
+            container.visibility = View.VISIBLE
+            updateAnswerOutput("Found ${cleaned.size} sanitized links (tracking parameters stripped).")
+            val dp = resources.displayMetrics.density
             cleaned.forEach { cleanLink ->
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                     setBackgroundResource(R.drawable.bg_exp_pill_inactive)
-                    val pH = (12 * resources.displayMetrics.density).toInt()
-                    val pV = (8 * resources.displayMetrics.density).toInt()
-                    setPadding(pH, pV, pH, pV)
+                    setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (10 * dp).toInt())
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT
                     ).apply {
-                        bottomMargin = (6 * resources.displayMetrics.density).toInt()
+                        bottomMargin = (8 * dp).toInt()
                     }
                 }
                 val tv = TextView(this).apply {
@@ -9149,7 +10028,7 @@ class MainActivity : AppCompatActivity() {
                     text = "Copy"
                     setTextColor(ContextCompat.getColor(this@MainActivity, R.color.electric_azure))
                     textSize = 12f
-                    setPadding(16, 8, 16, 8)
+                    setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt())
                     setOnClickListener {
                         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("Clean Link", cleanLink))
@@ -9160,32 +10039,32 @@ class MainActivity : AppCompatActivity() {
                     text = "Open"
                     setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ultraviolet_glow))
                     textSize = 12f
-                    setPadding(16, 8, 8, 8)
+                    setPadding((12 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt(), (8 * dp).toInt())
                     setOnClickListener {
-                        copilotDrawer.visibility = View.GONE
+                        activeCopilotSheet?.dismiss()
                         navigateAgent(cleanLink)
                     }
                 }
                 row.addView(tv)
                 row.addView(copyBtn)
                 row.addView(openBtn)
-                linksContainer.addView(row)
+                container.addView(row)
             }
         }
 
         fun runInMemoryAiQuery(question: String) {
-            val key = apiKeyInput.text?.toString()?.trim().orEmpty().also {
+            val key = sheetApiKeyInput?.text?.toString()?.trim().orEmpty().also {
                 if (it.isNotBlank()) inMemoryGeminiKey = it
             }.ifBlank { inMemoryGeminiKey.orEmpty() }
             if (key.isBlank()) {
-                answerText.text = "Enter an optional Gemini API key above (kept in RAM only) to run AI Q&A."
+                updateAnswerOutput("Enter an optional Gemini API key above (kept in RAM only) to run AI Q&A.")
                 return
             }
             if (agentExtractedText.isBlank()) {
-                answerText.text = "No page intel extracted yet. Load a page and tap Ask again."
+                updateAnswerOutput("No page intel extracted yet. Load a page and tap Ask Agent again.")
                 return
             }
-            answerText.text = "Analyzing extracted page intel..."
+            updateAnswerOutput("Analyzing extracted page intel...")
             val promptText = "Page Title: $agentExtractedTitle\n\nPage Content:\n${agentExtractedText.take(4500)}\n\nQuestion: $question"
             Thread {
                 try {
@@ -9229,17 +10108,116 @@ class MainActivity : AppCompatActivity() {
                     }
                     runOnUiThread {
                         if (activeAgentDialog === dialog) {
-                            answerText.text = reply
+                            updateAnswerOutput(reply)
                         }
                     }
                 } catch (e: Exception) {
                     runOnUiThread {
                         if (activeAgentDialog === dialog) {
-                            answerText.text = "Request failed: ${e.message ?: "network error"}"
+                            updateAnswerOutput("Request failed: ${e.message ?: "network error"}")
                         }
                     }
                 }
             }.apply { isDaemon = true; start() }
+        }
+
+        fun openCopilotSheet(prefillQuestion: String? = null) {
+            activeCopilotSheet?.dismiss()
+            val sheet = BottomSheetDialog(this, R.style.KineticBottomSheetDialog)
+            val sheetView = LayoutInflater.from(this).inflate(R.layout.dialog_agent_copilot_sheet, null)
+            sheet.setContentView(sheetView)
+            activeCopilotSheet = sheet
+
+            val copilotRoot = sheetView.findViewById<LinearLayout>(R.id.agentCopilotRoot)
+            val readAloudBtn = sheetView.findViewById<View>(R.id.agentReadAloudBtn)
+            val readAloudLabel = sheetView.findViewById<TextView>(R.id.agentReadAloudLabel)
+            val inspectLinksBtn = sheetView.findViewById<View>(R.id.agentInspectLinksBtn)
+            val linksContainer = sheetView.findViewById<LinearLayout>(R.id.agentLinksContainer)
+            val apiKeyInput = sheetView.findViewById<EditText>(R.id.agentApiKeyInput)
+            val questionInput = sheetView.findViewById<EditText>(R.id.agentQuestionInput)
+            val askBtn = sheetView.findViewById<View>(R.id.agentAskBtn)
+            val answerText = sheetView.findViewById<TextView>(R.id.agentAnswerText)
+
+            sheetAnswerText = answerText
+            sheetReadAloudLabel = readAloudLabel
+            sheetLinksContainer = linksContainer
+            sheetQuestionInput = questionInput
+            sheetApiKeyInput = apiKeyInput
+
+            attachSpringFeedback(readAloudBtn)
+            attachSpringFeedback(inspectLinksBtn)
+            attachSpringFeedback(askBtn)
+
+            readAloudLabel.text = if (isSpeaking) "Stop Audio" else "Read Aloud"
+            answerText.text = lastAnswerText
+            if (!inMemoryGeminiKey.isNullOrBlank()) {
+                apiKeyInput.setText(inMemoryGeminiKey)
+            }
+            if (!prefillQuestion.isNullOrBlank()) {
+                questionInput.setText(prefillQuestion)
+            }
+            if (agentExtractedLinks.isNotEmpty()) {
+                renderSanitizedLinks(agentExtractedLinks)
+            }
+
+            readAloudBtn.setOnClickListener {
+                if (isSpeaking) {
+                    activeAgentTts?.stop()
+                    isSpeaking = false
+                    readAloudLabel.text = "Read Aloud"
+                    return@setOnClickListener
+                }
+                if (geckoContainer.visibility != View.VISIBLE) {
+                    updateAnswerOutput("Open a webpage first to read page intel aloud.")
+                    return@setOnClickListener
+                }
+                pendingAction = "read"
+                updateAnswerOutput("Extracting page intel...")
+                GeckoEngineHolder.requestAgentExtract()
+            }
+
+            inspectLinksBtn.setOnClickListener {
+                if (geckoContainer.visibility != View.VISIBLE) {
+                    updateAnswerOutput("Open a webpage first to scan and sanitize links.")
+                    return@setOnClickListener
+                }
+                pendingAction = "links"
+                updateAnswerOutput("Scanning and sanitizing page links...")
+                GeckoEngineHolder.requestAgentExtract()
+            }
+
+            askBtn.setOnClickListener {
+                val q = questionInput.text?.toString()?.trim().orEmpty()
+                if (q.isBlank()) {
+                    Toast.makeText(this, "Enter a question first", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (geckoContainer.visibility != View.VISIBLE) {
+                    updateAnswerOutput("Open a webpage first before asking Agent Co-Pilot.")
+                    return@setOnClickListener
+                }
+                hideKeyboard(questionInput)
+                pendingQuestion = q
+                pendingAction = "ask"
+                updateAnswerOutput("Extracting active page intel...")
+                GeckoEngineHolder.requestAgentExtract()
+            }
+
+            sheet.setOnDismissListener {
+                val enteredKey = apiKeyInput.text?.toString()?.trim().orEmpty()
+                if (enteredKey.isNotBlank()) inMemoryGeminiKey = enteredKey
+                if (activeCopilotSheet === sheet) {
+                    activeCopilotSheet = null
+                    sheetAnswerText = null
+                    sheetReadAloudLabel = null
+                    sheetLinksContainer = null
+                    sheetQuestionInput = null
+                    sheetApiKeyInput = null
+                }
+            }
+
+            sheet.show()
+            playContainerStagger(copilotRoot, staggerMs = 40L, liftDp = 20f)
         }
 
         GeckoEngineHolder.onAgentIntelReceived = { title, text, links ->
@@ -9250,45 +10228,49 @@ class MainActivity : AppCompatActivity() {
                 when (pendingAction) {
                     "read" -> speakExtractedIntel(title, text)
                     "links" -> renderSanitizedLinks(links)
-                    "ask" -> runInMemoryAiQuery(questionInput.text?.toString()?.trim().orEmpty())
+                    "ask" -> runInMemoryAiQuery(pendingQuestion.ifBlank {
+                        sheetQuestionInput?.text?.toString()?.trim().orEmpty()
+                    })
                 }
                 pendingAction = null
             }
         }
 
         copilotBtn.setOnClickListener {
-            copilotDrawer.visibility =
-                if (copilotDrawer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            openCopilotSheet()
         }
 
-        readAloudBtn.setOnClickListener {
-            if (isSpeaking) {
-                activeAgentTts?.stop()
-                isSpeaking = false
-                readAloudLabel.text = "Read Aloud"
-                return@setOnClickListener
+        missionBrave.setOnClickListener {
+            navigateAgent("https://search.brave.com/")
+        }
+
+        missionSummarize.setOnClickListener {
+            val activeTab = tabManager.activeTab
+            if (!activeTab.isHome && activeTab.url.startsWith("http")) {
+                navigateAgent(activeTab.url)
+                updateAnswerOutput("Loaded active tab in isolated Agent Gecko. Tap Read Aloud or Ask Agent below.")
+                openCopilotSheet(prefillQuestion = "Summarize the key takeaways from this page.")
+            } else {
+                Toast.makeText(this, "Open a webpage first or search above", Toast.LENGTH_SHORT).show()
+                urlInput.requestFocus()
             }
-            pendingAction = "read"
-            answerText.text = "Extracting page intel..."
-            GeckoEngineHolder.requestAgentExtract()
         }
 
-        inspectLinksBtn.setOnClickListener {
-            pendingAction = "links"
-            answerText.text = "Scanning and sanitizing page links..."
-            GeckoEngineHolder.requestAgentExtract()
-        }
-
-        askBtn.setOnClickListener {
-            val q = questionInput.text?.toString()?.trim().orEmpty()
-            if (q.isBlank()) {
-                Toast.makeText(this, "Enter a question first", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+        missionCleanLinks.setOnClickListener {
+            val activeTab = tabManager.activeTab
+            if (!activeTab.isHome && activeTab.url.startsWith("http")) {
+                pendingAction = "links"
+                updateAnswerOutput("Loading active tab to scan and sanitize links...")
+                navigateAgent(activeTab.url)
+                openCopilotSheet()
+            } else {
+                Toast.makeText(this, "Open a webpage first or search above", Toast.LENGTH_SHORT).show()
+                urlInput.requestFocus()
             }
-            hideKeyboard(questionInput)
-            pendingAction = "ask"
-            answerText.text = "Extracting active page intel..."
-            GeckoEngineHolder.requestAgentExtract()
+        }
+
+        missionStartpage.setOnClickListener {
+            navigateAgent("https://www.startpage.com/")
         }
 
         goBtn.setOnClickListener {
@@ -9309,11 +10291,11 @@ class MainActivity : AppCompatActivity() {
 
         dialog.setOnKeyListener { _, keyCode, event ->
             if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
-                if (copilotDrawer.visibility == View.VISIBLE) {
-                    copilotDrawer.visibility = View.GONE
-                    true
-                } else if (agentCanGoBack) {
+                if (agentCanGoBack) {
                     agentSession.goBack()
+                    true
+                } else if (geckoContainer.visibility == View.VISIBLE) {
+                    showAgentHomeHub()
                     true
                 } else {
                     dialog.dismiss()
@@ -9325,13 +10307,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         dialog.setOnDismissListener {
-            apiKeyInput.setText("")
-            questionInput.setText("")
+            activeCopilotSheet?.dismiss()
+            activeCopilotSheet = null
+            inMemoryGeminiKey = null
             destroyAgentSession(showToast = !isFinishing)
         }
 
-        navigateAgent("https://duckduckgo.com/")
         dialog.show()
+        playContainerStagger(homeHubContent, staggerMs = 40L, liftDp = 20f)
     }
 
     private fun destroyAgentSession(showToast: Boolean) {
@@ -9353,8 +10336,11 @@ class MainActivity : AppCompatActivity() {
         agentExtractedTitle = ""
         agentExtractedText = ""
         agentExtractedLinks = emptyList()
-        GeckoEngineHolder.clearStorageIfInitialized()
+        GeckoEngineHolder.clearCacheIfInitialized()
         activeAgentDialog = null
+        if (::homeExpCapsule.isInitialized) {
+            slideExperienceCapsule(homeExpCapsule, expSlidingIndicator, 0, null)
+        }
         if (showToast) {
             Toast.makeText(
                 this,
@@ -9372,6 +10358,8 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         // Prevent static Activity leaks on rotation / exit
+        centerOrbPulseAnimator?.cancel()
+        centerOrbPulseAnimator = null
         activeReelDialog?.dismiss()
         activeReelDialog = null
         destroyAgentSession(showToast = false)
@@ -9720,4 +10708,4 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-echo "KINETIC v2.2.0 (Build 12) Three Experiences project generated successfully!"
+echo "KINETIC v2.3.0 (Build 13) Glass-Obsidian project generated successfully!"
