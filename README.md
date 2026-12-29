@@ -19,7 +19,6 @@
     <a href="#three-experiences--one-browser">Three Experiences</a> •
     <a href="#key-features">Features</a> •
     <a href="#gesture-guide">Gestures</a> •
-    <a href="#screenshots">Screenshots</a> •
     <a href="#architecture--tech-stack">Architecture</a> •
     <a href="#installation">Installation</a> •
     <a href="#cloud-build-github-actions">Cloud Build</a>
@@ -30,7 +29,7 @@
 
 ## Overview
 
-**KINETIC** (`com.kinetic.browser`) is a fast, privacy-first, **120Hz dual-engine Android browser** featuring real **physics-driven spring motion (`DynamicAnimation`)**, a **Live 3-Theme Engine**, and zero-PC cloud compilation (`Setup.sh` + GitHub Actions).
+**KINETIC** (`com.kinetic.browser`) is a fast, privacy-first, **120Hz dual-engine Android browser** featuring real **physics-driven spring motion (`DynamicAnimation`)**, a **Live 3-Theme Engine**, and zero-PC cloud compilation (`setup.sh` + GitHub Actions).
 
 Built for one-handed mobile ergonomics, KINETIC pairs the low-RAM responsiveness of **Turbo Chromium (`WebView`)** with the strict tracker isolation of lazy-loaded **Shield Gecko (`GeckoView 133`)**—unifying everyday browsing, distraction-free short-form video, and an offline + AI Agent Co-Pilot inside a single application.
 
@@ -85,16 +84,6 @@ Switch seamlessly between three purpose-built experiences using the **Spring-Ani
 
 ---
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/home.png" alt="Home & Telemetry" width="230" />
-  <img src="docs/screenshots/reels.png" alt="Reel Mode" width="230" />
-  <img src="docs/screenshots/agent.png" alt="Agent Command Hub" width="230" />
-</p>
-
----
-
 ## Architecture & Tech Stack
 
 * **Language:** Kotlin `1.9.24`
@@ -108,9 +97,8 @@ Switch seamlessly between three purpose-built experiences using the **Spring-Ani
 ```text
 KINETIC/
 ├── .github/workflows/build-apk.yml              # Automated Gradle 8.7 cloud build & release workflow
-├── Setup.sh                                     # Self-contained full project generator script (v2.4.0)
+├── setup.sh                                     # Self-contained full project generator script (v2.4.0)
 ├── README.md                                    # Project documentation
-├── docs/screenshots/                            # Device screenshots (home.png, reels.png, agent.png)
 └── app/src/main/
     ├── AndroidManifest.xml                      # Permissions, PiP config, MediaPlayback FGS
     ├── assets/shield/                           # Built-in GeckoView WebExtension (adblock, YT & PiP bridge)
@@ -144,3 +132,4 @@ KINETIC is engineered as a zero-PC, single-script generator pipeline:
 
 1. Fork or clone [`gautamkumar11489-dot/KINETIC`](https://github.com).
 2. Ensure **Settings → Actions → General → Workflow permissions** is set to **Read and write permissions**.
+3. Push any update to `setup.sh` on `main` (or run **Build & Release KINETIC APK** manually under the **Actions** tab).
