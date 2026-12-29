@@ -4,15 +4,13 @@
 
   <p>
     <a href="https://github.com">
-      <img src="https://shields.io" alt="Version 2.4.0" />
+      <img src="https://github.com" alt="Build APK" />
     </a>
-    <img src="https://shields.io" alt="Platform Android" />
-    <img src="https://shields.io" alt="Kotlin 1.9.24" />
-    <img src="https://shields.io" alt="GeckoView 133" />
-    <a href="https://github.com">
-      <img src="https://shields.io" alt="GitHub Actions" />
-    </a>
-    <img src="https://shields.io" alt="MIT License" />
+    <img src="https://badgen.net" alt="Version 2.4.0" />
+    <img src="https://badgen.net" alt="Platform Android" />
+    <img src="https://badgen.net" alt="Kotlin 1.9.24" />
+    <img src="https://badgen.net" alt="GeckoView 133" />
+    <img src="https://badgen.net" alt="MIT License" />
   </p>
 
   <p>
