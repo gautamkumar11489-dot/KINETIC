@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v2.1.2 (com.kinetic.browser, Build 11) Ultraviolet project..."
+echo "Initializing KINETIC Browser v2.2.0 (com.kinetic.browser, Build 12) Three Experiences project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
@@ -55,7 +55,7 @@ android.nonTransitiveRClass=true
 EOF
 
 # =============================================================================
-# 2. App Module Gradle Configuration (v2.1.2 / versionCode 11)
+# 2. App Module Gradle Configuration (v2.2.0 / versionCode 12)
 # =============================================================================
 cat << 'EOF' > app/build.gradle
 plugins {
@@ -71,8 +71,8 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 11
-        versionName "2.1.2"
+        versionCode 12
+        versionName "2.2.0"
 
         ndk {
             abiFilters "arm64-v8a"
@@ -1170,6 +1170,165 @@ cat << 'EOF' > app/src/main/res/drawable/ic_pip.xml
 </vector>
 EOF
 
+cat << 'EOF' > app/src/main/res/drawable/bg_exp_pill_active.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#110D1D" />
+    <stroke
+        android:width="1.6dp"
+        android:color="#9D4EDD" />
+    <corners android:radius="24dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_exp_pill_inactive.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#110D1D" />
+    <stroke
+        android:width="1dp"
+        android:color="#2E1F47" />
+    <corners android:radius="24dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/bg_agent_pill_active.xml
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#110D1D" />
+    <stroke
+        android:width="1.6dp"
+        android:color="#00D2FF" />
+    <corners android:radius="24dp" />
+</shape>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_reels.xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5,4 H19 C20.1,4 21,4.9 21,6 V18 C21,19.1 20.1,20 19,20 H5 C3.9,20 3,19.1 3,18 V6 C3,4.9 3.9,4 5,4 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3,9 H21 M8.5,4 L10.5,9 M14.5,4 L16.5,9" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D946EF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10.5,12.2 L15,14.7 L10.5,17.2 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_inbox.xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M20.5,3.5 L10.5,13.5" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M20.5,3.5 L14,20.5 L10.5,13.5 L3.5,10 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_agent.xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00D2FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,2.5 L20.5,7.3 V16.7 L12,21.5 L3.5,16.7 V7.3 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00D2FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.5,12 C9.6,10.3 10.8,9.6 12,9.6 C13.2,9.6 14.4,10.3 15.5,12 C14.4,13.7 13.2,14.4 12,14.4 C10.8,14.4 9.6,13.7 8.5,12 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F5F3FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,11.1 A0.9,0.9 0 1,1 11.99,11.1 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_speaker.xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00D2FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M11,5.5 L6.5,9.5 H3.5 V14.5 H6.5 L11,18.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00D2FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M15,9.5 C16.3,10.8 16.3,13.2 15,14.5 M18,7 C20.6,9.7 20.6,14.3 18,17" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_link.xml
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00D2FF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M10,14 L14,10 M8.5,10.5 L6.5,12.5 C4.8,14.2 4.8,16.8 6.5,18.5 C8.2,20.2 10.8,20.2 12.5,18.5 L14.5,16.5 M15.5,13.5 L17.5,11.5 C19.2,9.8 19.2,7.2 17.5,5.5 C15.8,3.8 13.2,3.8 11.5,5.5 L9.5,7.5" />
+</vector>
+EOF
+
+
 cat << 'EOF' > app/src/main/res/drawable/ic_play.xml
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -1741,6 +1900,107 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                         android:textColor="@color/muted_lavender"
                         android:textSize="11sp"
                         android:textStyle="bold" />
+
+                    <!-- Three Experiences Mode Switcher (Normal | Reels | Agent) -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/expNormalHome"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_exp_pill_active"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="Normal Mode"
+                                android:src="@drawable/ic_bolt" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="Normal"
+                                android:textColor="@color/ice_white"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/expReelsHome"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_exp_pill_inactive"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="Reels Mode"
+                                android:src="@drawable/ic_reels" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="Reels"
+                                android:textColor="@color/ice_white"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/expAgentHome"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_exp_pill_inactive"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp">
+
+                            <ImageView
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="Agent Mode"
+                                android:src="@drawable/ic_agent" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="Agent"
+                                android:textColor="@color/electric_azure"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+                    </LinearLayout>
 
                     <!-- Rounded Google G Search Pill -->
                     <LinearLayout
@@ -2329,6 +2589,100 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
             android:background="@color/rim_border" />
 
         <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/expNormalMenu"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_exp_pill_active"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="Normal"
+                    android:src="@drawable/ic_bolt" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Normal"
+                    android:textColor="@color/ice_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/expReelsMenu"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_exp_pill_inactive"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="Reels"
+                    android:src="@drawable/ic_reels" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Reels"
+                    android:textColor="@color/ice_white"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/expAgentMenu"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_exp_pill_inactive"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="Agent"
+                    android:src="@drawable/ic_agent" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="Agent"
+                    android:textColor="@color/electric_azure"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/menuBookmarks"
             android:layout_width="match_parent"
             android:layout_height="48dp"
@@ -2728,7 +3082,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Version 2.1.2  •  Build 11"
+                    android:text="Version 2.2.0  •  Build 12"
                     android:textColor="@color/muted_lavender"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -3494,11 +3848,513 @@ EOF
 # =============================================================================
 # 8. Bundled GeckoView Shield WebExtension (Main-World YT Injection + PiP Bridge)
 # =============================================================================
+
+cat << 'EOF' > app/src/main/res/layout/dialog_reel_mode.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas_obsidian"
+    android:orientation="vertical">
+
+    <!-- KINETIC Reel Mode Native Top Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@color/elevated_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="Reels Mode"
+            android:src="@drawable/ic_reels" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-black"
+            android:text="REEL MODE"
+            android:textColor="@color/ice_white"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/reelTimerPill"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_exp_pill_active"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="00:00"
+            android:textColor="@color/ice_white"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/reelShareBtn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:contentDescription="Clean Share Reel"
+            android:focusable="true"
+            android:padding="13dp"
+            android:src="@drawable/ic_share" />
+
+        <ImageView
+            android:id="@+id/reelExitBtn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:contentDescription="Exit Reels"
+            android:focusable="true"
+            android:padding="13dp"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rim_border" />
+
+    <ProgressBar
+        android:id="@+id/reelProgressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:max="100"
+        android:progressBackgroundTint="#00000000"
+        android:progressTint="@color/ultraviolet_glow"
+        android:visibility="gone" />
+
+    <!-- Dedicated Reel Mode WebView Host -->
+    <FrameLayout
+        android:id="@+id/reelWebContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/canvas_obsidian" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/rim_border" />
+
+    <!-- Strictly 2 Bottom Tabs: Reels & Inbox -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:background="@color/elevated_card"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <LinearLayout
+            android:id="@+id/reelTabReels"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_exp_pill_active"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Reels"
+                android:src="@drawable/ic_reels" />
+
+            <TextView
+                android:id="@+id/reelTabReelsLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Reels"
+                android:textColor="@color/ice_white"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/reelTabInbox"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_exp_pill_inactive"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Inbox"
+                android:src="@drawable/ic_inbox" />
+
+            <TextView
+                android:id="@+id/reelTabInboxLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="Inbox"
+                android:textColor="@color/muted_lavender"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
+EOF
+
+cat << 'EOF' > app/src/main/res/layout/dialog_agent_mode.xml
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/canvas_obsidian"
+    android:orientation="vertical">
+
+    <!-- Electric Azure Tactical HUD Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/elevated_card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
+
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:contentDescription="Agent Mode"
+            android:src="@drawable/ic_agent" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-black"
+                android:letterSpacing="0.08"
+                android:text="AGENT ACTIVE  •  ZERO-TRACE"
+                android:textColor="@color/electric_azure"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="Isolated Gecko session  •  Local device traces wiped on exit"
+                android:textColor="@color/muted_lavender"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/agentCopilotBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_agent_pill_active"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Co-Pilot"
+            android:textColor="@color/electric_azure"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/agentExitBtn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:contentDescription="Destroy Agent Session"
+            android:focusable="true"
+            android:padding="13dp"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <!-- Tactical URL / Intel Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/canvas_obsidian"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <EditText
+            android:id="@+id/agentUrlInput"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_exp_pill_inactive"
+            android:fontFamily="sans-serif-medium"
+            android:hint="Enter target URL or query"
+            android:imeOptions="actionGo"
+            android:inputType="textUri"
+            android:maxLines="1"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:textColor="@color/ice_white"
+            android:textColorHint="@color/muted_lavender"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/agentGoBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_agent_pill_active"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:text="Go"
+            android:textColor="@color/electric_azure"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/agentProgressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:max="100"
+        android:progressBackgroundTint="#00000000"
+        android:progressTint="@color/ultraviolet_glow"
+        android:visibility="gone" />
+
+    <!-- Isolated GeckoView Viewport -->
+    <FrameLayout
+        android:id="@+id/agentGeckoContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/canvas_obsidian" />
+
+    <!-- Collapsible Agent Co-Pilot Drawer -->
+    <ScrollView
+        android:id="@+id/agentCopilotDrawer"
+        android:layout_width="match_parent"
+        android:layout_height="290dp"
+        android:background="@color/elevated_card"
+        android:overScrollMode="never"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginBottom="12dp"
+                android:background="@color/rim_border" />
+
+            <!-- Co-Pilot Action Buttons -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/agentReadAloudBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_agent_pill_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="Read Intel Aloud"
+                        android:src="@drawable/ic_speaker" />
+
+                    <TextView
+                        android:id="@+id/agentReadAloudLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Read Aloud"
+                        android:textColor="@color/ice_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/agentInspectLinksBtn"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_exp_pill_inactive"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="horizontal"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp">
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:contentDescription="Inspect Links"
+                        android:src="@drawable/ic_link" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="Clean Links"
+                        android:textColor="@color/ice_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Extracted Links Container -->
+            <LinearLayout
+                android:id="@+id/agentLinksContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <!-- Optional In-Memory AI Q&A (RAM-only key) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="IN-MEMORY AI Q&amp;A (KEY NEVER SAVED TO DISK)"
+                android:textColor="@color/muted_lavender"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/agentApiKeyInput"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_exp_pill_inactive"
+                android:fontFamily="sans-serif-medium"
+                android:hint="Optional Gemini API Key (RAM only)"
+                android:inputType="textPassword"
+                android:maxLines="1"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="@color/ice_white"
+                android:textColorHint="@color/muted_lavender"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/agentQuestionInput"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_exp_pill_inactive"
+                    android:fontFamily="sans-serif-medium"
+                    android:hint="Ask about active page intel..."
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:textColor="@color/ice_white"
+                    android:textColorHint="@color/muted_lavender"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/agentAskBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_agent_pill_active"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="Ask"
+                    android:textColor="@color/electric_azure"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/agentAnswerText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:lineSpacingMultiplier="1.25"
+                android:text="Tap Read Aloud, Clean Links, or Ask to analyze the active isolated page."
+                android:textColor="@color/muted_lavender"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
+EOF
+
 cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
@@ -3627,6 +4483,23 @@ cat << 'EOF' > app/src/main/assets/shield/background.js
             } catch (e) {}
           });
         });
+      } else if (msg.type === "agent_extract") {
+        browser.tabs.query({ active: true }).then(function (tabs) {
+          tabs.forEach(function (t) {
+            try {
+              browser.tabs.sendMessage(t.id, { type: "agent_extract" }).then(function (resp) {
+                if (resp && nativePort) {
+                  nativePort.postMessage({
+                    type: "agent_intel",
+                    title: resp.title || "",
+                    text: resp.text || "",
+                    links: resp.links || []
+                  });
+                }
+              }).catch(function () {});
+            } catch (e) {}
+          });
+        });
       }
     });
   } catch (e) {}
@@ -3729,12 +4602,32 @@ cat << 'EOF' > app/src/main/assets/shield/pip_bridge.js
     } catch (e) {}
   }
 
+  function extractAgentIntel() {
+    var title = document.title || location.hostname || "";
+    var root = document.querySelector("article, main, [role='main']") || document.body;
+    var rawText = root ? (root.innerText || "") : "";
+    var cleanText = rawText.replace(/\s+/g, " ").trim().slice(0, 6000);
+    var anchors = document.querySelectorAll("a[href]");
+    var links = [];
+    var seen = {};
+    for (var i = 0; i < anchors.length && links.length < 40; i++) {
+      var href = anchors[i].href || "";
+      if ((href.indexOf("http://") === 0 || href.indexOf("https://") === 0) && !seen[href]) {
+        seen[href] = true;
+        links.push(href);
+      }
+    }
+    return { title: title, text: cleanText, links: links };
+  }
+
   try {
     browser.runtime.onMessage.addListener(function (msg) {
       if (msg && msg.type === "pip") {
         applyPipStyle(!!msg.active);
       } else if (msg && msg.type === "reader") {
         toggleReaderOverlay();
+      } else if (msg && msg.type === "agent_extract" && window === window.top) {
+        return Promise.resolve(extractAgentIntel());
       }
     });
   } catch (e) {}
@@ -3754,17 +4647,15 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
   function applyDirectVisibilityFallback(targetDoc, targetWin) {
     try {
       var lastTap = 0;
-      var lastVisEvent = 0;
-      targetWin.__kineticAllowPause = false;
+      targetWin.__kineticUserPaused = false;
       var markTap = function () {
         lastTap = Date.now();
-        targetWin.__kineticAllowPause = false;
+        targetWin.__kineticUserPaused = false;
       };
       targetWin.addEventListener("pointerdown", markTap, true);
       targetWin.addEventListener("touchstart", markTap, true);
       targetWin.addEventListener("click", markTap, true);
       var blockEv = function (e) {
-        lastVisEvent = Date.now();
         e.stopImmediatePropagation();
       };
       ["visibilitychange", "webkitvisibilitychange", "freeze", "pagehide", "blur"].forEach(function (ev) {
@@ -3777,8 +4668,7 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
         var origPause = mediaProto.pause;
         mediaProto.__kineticOrigPause = origPause;
         mediaProto.pause = function () {
-          var now = Date.now();
-          if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !targetWin.__kineticAllowPause) {
+          if ((Date.now() - lastTap) > 1200 && !targetWin.__kineticUserPaused) {
             return;
           }
           return origPause.apply(this, arguments);
@@ -3787,8 +4677,7 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
       targetDoc.addEventListener("pause", function (e) {
         var t = e.target;
         if (t && t.tagName === "VIDEO" && !t.ended) {
-          var now = Date.now();
-          if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !targetWin.__kineticAllowPause) {
+          if ((Date.now() - lastTap) > 1200 && !targetWin.__kineticUserPaused) {
             setTimeout(function () {
               try {
                 if (t.paused && !t.ended) {
@@ -3796,7 +4685,7 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
                   if (p && p.catch) p.catch(function () {});
                 }
               } catch (err) {}
-            }, 50);
+            }, 60);
           }
         }
       }, true);
@@ -3810,18 +4699,16 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
         if (window.__kineticYtMainWorld) return;
         window.__kineticYtMainWorld = true;
         var lastTap = 0;
-        var lastVisEvent = 0;
-        window.__kineticAllowPause = false;
+        window.__kineticUserPaused = false;
         function markTap() {
           lastTap = Date.now();
-          window.__kineticAllowPause = false;
+          window.__kineticUserPaused = false;
         }
         window.addEventListener("pointerdown", markTap, true);
         window.addEventListener("touchstart", markTap, true);
         window.addEventListener("click", markTap, true);
         try {
           var blockEv = function (e) {
-            lastVisEvent = Date.now();
             e.stopImmediatePropagation();
           };
           ["visibilitychange", "webkitvisibilitychange", "freeze", "pagehide", "blur"].forEach(function (ev) {
@@ -3833,8 +4720,7 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
             var origPause = HTMLMediaElement.prototype.pause;
             HTMLMediaElement.prototype.__kineticOrigPause = origPause;
             HTMLMediaElement.prototype.pause = function () {
-              var now = Date.now();
-              if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !window.__kineticAllowPause) {
+              if ((Date.now() - lastTap) > 1200 && !window.__kineticUserPaused) {
                 return;
               }
               return origPause.apply(this, arguments);
@@ -3843,8 +4729,7 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
           document.addEventListener("pause", function (e) {
             var t = e.target;
             if (t && t.tagName === "VIDEO" && !t.ended) {
-              var now = Date.now();
-              if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !window.__kineticAllowPause) {
+              if ((Date.now() - lastTap) > 1200 && !window.__kineticUserPaused) {
                 setTimeout(function () {
                   try {
                     if (t.paused && !t.ended) {
@@ -3852,7 +4737,7 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
                       if (p && p.catch) p.catch(function () {});
                     }
                   } catch (err) {}
-                }, 50);
+                }, 60);
               }
             }
           }, true);
@@ -4250,6 +5135,7 @@ object UrlSanitizer {
         "gclid",
         "msclkid",
         "mc_eid",
+        "igsh",
         "igshid"
     )
 
@@ -4615,6 +5501,9 @@ object GeckoEngineHolder {
     @Volatile
     var onExtensionBlocked: ((String?) -> Unit)? = null
 
+    @Volatile
+    var onAgentIntelReceived: ((String, String, List<String>) -> Unit)? = null
+
     val isInitialized: Boolean
         get() = runtime != null
 
@@ -4669,8 +5558,23 @@ object GeckoEngineHolder {
 
         val portDelegate = object : WebExtension.PortDelegate {
             override fun onPortMessage(message: Any, port: WebExtension.Port) {
-                val url = (message as? JSONObject)?.optString("url")
-                onExtensionBlocked?.invoke(url)
+                val json = message as? JSONObject ?: return
+                if (json.optString("type") == "agent_intel") {
+                    val title = json.optString("title", "")
+                    val text = json.optString("text", "")
+                    val arr = json.optJSONArray("links")
+                    val links = mutableListOf<String>()
+                    if (arr != null) {
+                        for (i in 0 until arr.length()) {
+                            val link = arr.optString(i, "")
+                            if (link.isNotBlank()) links.add(link)
+                        }
+                    }
+                    onAgentIntelReceived?.invoke(title, text, links)
+                } else {
+                    val url = json.optString("url")
+                    onExtensionBlocked?.invoke(url)
+                }
             }
 
             override fun onDisconnect(port: WebExtension.Port) {
@@ -4740,6 +5644,17 @@ object GeckoEngineHolder {
             shieldPort?.postMessage(
                 JSONObject().apply {
                     put("type", "reader")
+                }
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    fun requestAgentExtract() {
+        try {
+            shieldPort?.postMessage(
+                JSONObject().apply {
+                    put("type", "agent_extract")
                 }
             )
         } catch (_: Exception) {
@@ -5083,7 +5998,7 @@ class MediaPlaybackService : Service() {
 }
 EOF
 
-# MainActivity.kt — Complete v2.1.2 Ultraviolet + Safe Polymer YouTube Watch Page & PiP Restore
+# MainActivity.kt — Complete v2.2.0 Three Experiences (Normal, Reel Mode, Agent Mode)
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MainActivity.kt
 package com.kinetic.browser
 
@@ -5106,6 +6021,9 @@ import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.TextToSpeech
 import android.util.Rational
 import android.view.Gravity
 import android.view.KeyEvent
@@ -5162,7 +6080,11 @@ import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
 import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
 import java.net.InetAddress
+import java.net.URL
+import org.json.JSONArray
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -5225,6 +6147,15 @@ class MainActivity : AppCompatActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var isGeckoFullscreen: Boolean = false
+    private var activeReelDialog: Dialog? = null
+    private var activeAgentDialog: Dialog? = null
+    private var activeAgentTts: TextToSpeech? = null
+    private var activeAgentSession: GeckoSession? = null
+    private var activeAgentGeckoView: GeckoView? = null
+    private var inMemoryGeminiKey: String? = null
+    private var agentExtractedTitle: String = ""
+    private var agentExtractedText: String = ""
+    private var agentExtractedLinks: List<String> = emptyList()
     private var geckoScrollY: Int = 0
 
     private val isFullscreenVideo: Boolean
@@ -5313,6 +6244,13 @@ class MainActivity : AppCompatActivity() {
             webViews[tabManager.activeTab.id]?.let { wv ->
                 wv.onResume()
                 wv.resumeTimers()
+                wv.postDelayed({
+                    if (isMediaPlaying && !isFinishing) {
+                        wv.onResume()
+                        wv.resumeTimers()
+                        wv.evaluateJavascript(PRIMARY_MEDIA_PLAY_JS, null)
+                    }
+                }, 350L)
             }
         }
     }
@@ -5490,6 +6428,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         homeSearchGoBtn.setOnClickListener { submitHomeSearch() }
+        val expNormalHome = findViewById<View>(R.id.expNormalHome)
+        val expReelsHome = findViewById<View>(R.id.expReelsHome)
+        val expAgentHome = findViewById<View>(R.id.expAgentHome)
+        attachSpringPress(expNormalHome)
+        attachSpringPress(expReelsHome)
+        attachSpringPress(expAgentHome)
+        expNormalHome.setOnClickListener {
+            Toast.makeText(this, "Normal Mode active", Toast.LENGTH_SHORT).show()
+        }
+        expReelsHome.setOnClickListener { openReelModeDialog() }
+        expAgentHome.setOnClickListener { openAgentModeDialog() }
+
         homeSearchInput.setOnEditorActionListener { _, actionId, event ->
             if (isSubmitAction(actionId, event)) {
                 submitHomeSearch()
@@ -5985,7 +6935,7 @@ class MainActivity : AppCompatActivity() {
                 oldWv.onPause()
             } else {
                 oldWv.evaluateJavascript(
-                    "(function(){window.__kineticAllowPause=true;document.querySelectorAll('video,audio').forEach(function(m){m.pause();});})();",
+                    "(function(){window.__kineticUserPaused=true;document.querySelectorAll('video,audio').forEach(function(m){m.pause();});})();",
                     null
                 )
                 oldWv.onPause()
@@ -6111,7 +7061,20 @@ class MainActivity : AppCompatActivity() {
             viewportContainer.layoutParams = vpParams
 
             when (tab.engineType) {
-                EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.evaluateJavascript(PIP_ENTER_JS, null)
+                EngineType.TURBO_CHROMIUM -> webViews[tab.id]?.let { wv ->
+                    wv.evaluateJavascript(PIP_ENTER_JS, null)
+                    if (isMediaPlaying) {
+                        wv.onResume()
+                        wv.resumeTimers()
+                        wv.postDelayed({
+                            if (isMediaPlaying && !isFinishing) {
+                                wv.onResume()
+                                wv.resumeTimers()
+                                wv.evaluateJavascript(PRIMARY_MEDIA_PLAY_JS, null)
+                            }
+                        }, 350L)
+                    }
+                }
                 EngineType.SHIELD_GECKO -> GeckoEngineHolder.sendPipState(true)
             }
         } else {
@@ -7286,6 +8249,18 @@ class MainActivity : AppCompatActivity() {
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_menu_drawer, null)
         val tab = tabManager.activeTab
 
+        view.findViewById<View>(R.id.expNormalMenu).setOnClickListener {
+            dialog.dismiss()
+        }
+        view.findViewById<View>(R.id.expReelsMenu).setOnClickListener {
+            dialog.dismiss()
+            openReelModeDialog()
+        }
+        view.findViewById<View>(R.id.expAgentMenu).setOnClickListener {
+            dialog.dismiss()
+            openAgentModeDialog()
+        }
+
         view.findViewById<View>(R.id.menuBookmarks).setOnClickListener {
             dialog.dismiss()
             showBookmarksDialog()
@@ -7379,7 +8354,7 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
             dialog.dismiss()
-            Toast.makeText(this, "KINETIC v2.1.2 (Build 11) — Ultraviolet", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "KINETIC v2.2.0 (Build 12) — Three Experiences", Toast.LENGTH_SHORT).show()
         }
 
         dialog.setContentView(view)
@@ -7867,6 +8842,528 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun openReelModeDialog() {
+        activeReelDialog?.dismiss()
+        val dialog = Dialog(this, R.style.KineticFullScreenDialog)
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_reel_mode, null)
+        dialog.setContentView(view)
+        activeReelDialog = dialog
+
+        val timerPill = view.findViewById<TextView>(R.id.reelTimerPill)
+        val shareBtn = view.findViewById<View>(R.id.reelShareBtn)
+        val exitBtn = view.findViewById<View>(R.id.reelExitBtn)
+        val progressBar = view.findViewById<ProgressBar>(R.id.reelProgressBar)
+        val webContainer = view.findViewById<FrameLayout>(R.id.reelWebContainer)
+        val tabReels = view.findViewById<View>(R.id.reelTabReels)
+        val tabInbox = view.findViewById<View>(R.id.reelTabInbox)
+        val tabReelsLabel = view.findViewById<TextView>(R.id.reelTabReelsLabel)
+        val tabInboxLabel = view.findViewById<TextView>(R.id.reelTabInboxLabel)
+
+        attachSpringPress(shareBtn)
+        attachSpringPress(exitBtn)
+        attachSpringPress(tabReels)
+        attachSpringPress(tabInbox)
+
+        var currentReelUrl = "https://www.instagram.com/reels/"
+        val timerHandler = Handler(Looper.getMainLooper())
+        var elapsedSeconds = 0
+        val timerTick = object : Runnable {
+            override fun run() {
+                val mins = elapsedSeconds / 60
+                val secs = elapsedSeconds % 60
+                timerPill.text = String.format(Locale.US, "%02d:%02d", mins, secs)
+                elapsedSeconds++
+                timerHandler.postDelayed(this, 1000L)
+            }
+        }
+        timerHandler.post(timerTick)
+
+        val reelWebView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#06050C"))
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                useWideViewPort = true
+                loadWithOverviewMode = true
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                allowFileAccess = false
+                cacheMode = WebSettings.LOAD_DEFAULT
+                mediaPlaybackRequiresUserGesture = false
+            }
+            CookieManager.getInstance().setAcceptCookie(true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+            webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(v: WebView?, newProgress: Int) {
+                    progressBar.progress = newProgress
+                    progressBar.visibility = if (newProgress in 1..99) View.VISIBLE else View.GONE
+                }
+            }
+            webViewClient = object : WebViewClient() {
+                override fun onPageCommitVisible(v: WebView, url: String?) {
+                    super.onPageCommitVisible(v, url)
+                    if (!url.isNullOrBlank()) currentReelUrl = url
+                    v.evaluateJavascript(REELS_MODE_SKIN_JS, null)
+                }
+
+                override fun onPageFinished(v: WebView, url: String?) {
+                    super.onPageFinished(v, url)
+                    if (!url.isNullOrBlank()) currentReelUrl = url
+                    v.evaluateJavascript(REELS_MODE_SKIN_JS, null)
+                }
+            }
+        }
+
+        webContainer.addView(
+            reelWebView,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        fun setActiveReelTab(isReels: Boolean) {
+            tabReels.setBackgroundResource(
+                if (isReels) R.drawable.bg_exp_pill_active else R.drawable.bg_exp_pill_inactive
+            )
+            tabInbox.setBackgroundResource(
+                if (!isReels) R.drawable.bg_exp_pill_active else R.drawable.bg_exp_pill_inactive
+            )
+            tabReelsLabel.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (isReels) R.color.ice_white else R.color.muted_lavender
+                )
+            )
+            tabInboxLabel.setTextColor(
+                ContextCompat.getColor(
+                    this,
+                    if (!isReels) R.color.ice_white else R.color.muted_lavender
+                )
+            )
+        }
+
+        tabReels.setOnClickListener {
+            setActiveReelTab(true)
+            reelWebView.loadUrl("https://www.instagram.com/reels/")
+        }
+
+        tabInbox.setOnClickListener {
+            setActiveReelTab(false)
+            reelWebView.loadUrl("https://www.instagram.com/direct/inbox/")
+        }
+
+        shareBtn.setOnClickListener {
+            val cleanUrl = UrlSanitizer.sanitize(reelWebView.url ?: currentReelUrl, true)
+            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, cleanUrl)
+            }
+            startActivity(Intent.createChooser(shareIntent, "Share Clean Reel"))
+        }
+
+        exitBtn.setOnClickListener { dialog.dismiss() }
+
+        dialog.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+                if (reelWebView.canGoBack()) {
+                    reelWebView.goBack()
+                    true
+                } else {
+                    dialog.dismiss()
+                    true
+                }
+            } else {
+                false
+            }
+        }
+
+        dialog.setOnDismissListener {
+            timerHandler.removeCallbacksAndMessages(null)
+            try {
+                reelWebView.stopLoading()
+                reelWebView.onPause()
+                webContainer.removeView(reelWebView)
+                reelWebView.destroy()
+            } catch (_: Exception) {
+            }
+            if (activeReelDialog === dialog) activeReelDialog = null
+        }
+
+        reelWebView.loadUrl("https://www.instagram.com/reels/")
+        dialog.show()
+    }
+
+    private fun openAgentModeDialog() {
+        destroyAgentSession(showToast = false)
+        val dialog = Dialog(this, R.style.KineticFullScreenDialog)
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_agent_mode, null)
+        dialog.setContentView(view)
+        activeAgentDialog = dialog
+
+        val copilotBtn = view.findViewById<TextView>(R.id.agentCopilotBtn)
+        val exitBtn = view.findViewById<View>(R.id.agentExitBtn)
+        val urlInput = view.findViewById<EditText>(R.id.agentUrlInput)
+        val goBtn = view.findViewById<View>(R.id.agentGoBtn)
+        val progressBar = view.findViewById<ProgressBar>(R.id.agentProgressBar)
+        val geckoContainer = view.findViewById<FrameLayout>(R.id.agentGeckoContainer)
+        val copilotDrawer = view.findViewById<ScrollView>(R.id.agentCopilotDrawer)
+        val readAloudBtn = view.findViewById<View>(R.id.agentReadAloudBtn)
+        val readAloudLabel = view.findViewById<TextView>(R.id.agentReadAloudLabel)
+        val inspectLinksBtn = view.findViewById<View>(R.id.agentInspectLinksBtn)
+        val linksContainer = view.findViewById<LinearLayout>(R.id.agentLinksContainer)
+        val apiKeyInput = view.findViewById<EditText>(R.id.agentApiKeyInput)
+        val questionInput = view.findViewById<EditText>(R.id.agentQuestionInput)
+        val askBtn = view.findViewById<View>(R.id.agentAskBtn)
+        val answerText = view.findViewById<TextView>(R.id.agentAnswerText)
+
+        attachSpringPress(copilotBtn)
+        attachSpringPress(exitBtn)
+        attachSpringPress(goBtn)
+        attachSpringPress(readAloudBtn)
+        attachSpringPress(inspectLinksBtn)
+        attachSpringPress(askBtn)
+
+        var agentCanGoBack = false
+        var pendingAction: String? = null
+        var isSpeaking = false
+
+        val runtime = GeckoEngineHolder.getOrCreateRuntime(this, store.nightMode)
+        val sessionSettings = GeckoSessionSettings.Builder()
+            .usePrivateMode(true)
+            .useTrackingProtection(true)
+            .build()
+        val agentSession = GeckoSession(sessionSettings)
+        val agentGeckoView = GeckoView(this)
+        activeAgentSession = agentSession
+        activeAgentGeckoView = agentGeckoView
+
+        agentSession.progressDelegate = object : GeckoSession.ProgressDelegate {
+            override fun onProgressChange(session: GeckoSession, progress: Int) {
+                runOnUiThread {
+                    progressBar.progress = progress
+                    progressBar.visibility = if (progress in 1..99) View.VISIBLE else View.GONE
+                }
+            }
+        }
+        agentSession.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onLocationChange(
+                session: GeckoSession,
+                url: String?,
+                perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>,
+                hasUserGesture: Boolean
+            ) {
+                if (!url.isNullOrBlank()) {
+                    runOnUiThread {
+                        if (!urlInput.hasFocus()) urlInput.setText(url)
+                    }
+                }
+            }
+
+            override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
+                agentCanGoBack = canGoBack
+            }
+        }
+
+        agentSession.open(runtime)
+        agentGeckoView.setSession(agentSession)
+        geckoContainer.addView(
+            agentGeckoView,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        fun navigateAgent(raw: String) {
+            val target = UrlSanitizer.normalizeInput(raw, true, store.searchEngine)
+            if (target == UrlSanitizer.HOME_URL) return
+            urlInput.setText(target)
+            hideKeyboard(urlInput)
+            agentSession.loadUri(target)
+        }
+
+        fun speakExtractedIntel(title: String, text: String) {
+            val speechText = buildString {
+                if (title.isNotBlank()) append(title).append(". ")
+                append(text.take(3500))
+            }.trim()
+            if (speechText.isBlank()) {
+                answerText.text = "No readable text found on this page."
+                return
+            }
+            answerText.text = "Reading aloud: " + speechText.take(280) + if (speechText.length > 280) "..." else ""
+            if (activeAgentTts == null) {
+                activeAgentTts = TextToSpeech(this) { status ->
+                    if (status == TextToSpeech.SUCCESS) {
+                        activeAgentTts?.language = Locale.US
+                        activeAgentTts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, "kinetic_agent_tts")
+                        runOnUiThread {
+                            isSpeaking = true
+                            readAloudLabel.text = "Stop Audio"
+                        }
+                    }
+                }
+            } else {
+                activeAgentTts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, "kinetic_agent_tts")
+                isSpeaking = true
+                readAloudLabel.text = "Stop Audio"
+            }
+        }
+
+        fun renderSanitizedLinks(rawLinks: List<String>) {
+            linksContainer.removeAllViews()
+            val cleaned = rawLinks.map { UrlSanitizer.sanitize(it, true) }.distinct().take(15)
+            if (cleaned.isEmpty()) {
+                linksContainer.visibility = View.GONE
+                answerText.text = "No external HTTP/HTTPS links detected on this page."
+                return
+            }
+            linksContainer.visibility = View.VISIBLE
+            answerText.text = "Found ${cleaned.size} sanitized links (tracking parameters stripped)."
+            cleaned.forEach { cleanLink ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setBackgroundResource(R.drawable.bg_exp_pill_inactive)
+                    val pH = (12 * resources.displayMetrics.density).toInt()
+                    val pV = (8 * resources.displayMetrics.density).toInt()
+                    setPadding(pH, pV, pH, pV)
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        bottomMargin = (6 * resources.displayMetrics.density).toInt()
+                    }
+                }
+                val tv = TextView(this).apply {
+                    text = cleanLink
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+                    textSize = 12f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                }
+                val copyBtn = TextView(this).apply {
+                    text = "Copy"
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.electric_azure))
+                    textSize = 12f
+                    setPadding(16, 8, 16, 8)
+                    setOnClickListener {
+                        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        cm.setPrimaryClip(ClipData.newPlainText("Clean Link", cleanLink))
+                        Toast.makeText(this@MainActivity, "Clean link copied", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                val openBtn = TextView(this).apply {
+                    text = "Open"
+                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ultraviolet_glow))
+                    textSize = 12f
+                    setPadding(16, 8, 8, 8)
+                    setOnClickListener {
+                        copilotDrawer.visibility = View.GONE
+                        navigateAgent(cleanLink)
+                    }
+                }
+                row.addView(tv)
+                row.addView(copyBtn)
+                row.addView(openBtn)
+                linksContainer.addView(row)
+            }
+        }
+
+        fun runInMemoryAiQuery(question: String) {
+            val key = apiKeyInput.text?.toString()?.trim().orEmpty().also {
+                if (it.isNotBlank()) inMemoryGeminiKey = it
+            }.ifBlank { inMemoryGeminiKey.orEmpty() }
+            if (key.isBlank()) {
+                answerText.text = "Enter an optional Gemini API key above (kept in RAM only) to run AI Q&A."
+                return
+            }
+            if (agentExtractedText.isBlank()) {
+                answerText.text = "No page intel extracted yet. Load a page and tap Ask again."
+                return
+            }
+            answerText.text = "Analyzing extracted page intel..."
+            val promptText = "Page Title: $agentExtractedTitle\n\nPage Content:\n${agentExtractedText.take(4500)}\n\nQuestion: $question"
+            Thread {
+                try {
+                    val endpoint = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$key")
+                    val conn = (endpoint.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "POST"
+                        connectTimeout = 15000
+                        readTimeout = 20000
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    }
+                    val body = JSONObject().apply {
+                        put(
+                            "contents",
+                            JSONArray().put(
+                                JSONObject().put(
+                                    "parts",
+                                    JSONArray().put(JSONObject().put("text", promptText))
+                                )
+                            )
+                        )
+                    }.toString()
+                    conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+                    val code = conn.responseCode
+                    val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+                    val rawResp = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+                    conn.disconnect()
+                    val reply = if (code in 200..299) {
+                        val json = JSONObject(rawResp)
+                        json.optJSONArray("candidates")
+                            ?.optJSONObject(0)
+                            ?.optJSONObject("content")
+                            ?.optJSONArray("parts")
+                            ?.optJSONObject(0)
+                            ?.optString("text", "")
+                            ?.trim()
+                            ?.ifBlank { "No answer returned." }
+                            ?: "No answer returned."
+                    } else {
+                        "API error ($code). Verify your Gemini API key and network."
+                    }
+                    runOnUiThread {
+                        if (activeAgentDialog === dialog) {
+                            answerText.text = reply
+                        }
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        if (activeAgentDialog === dialog) {
+                            answerText.text = "Request failed: ${e.message ?: "network error"}"
+                        }
+                    }
+                }
+            }.apply { isDaemon = true; start() }
+        }
+
+        GeckoEngineHolder.onAgentIntelReceived = { title, text, links ->
+            runOnUiThread {
+                agentExtractedTitle = title
+                agentExtractedText = text
+                agentExtractedLinks = links
+                when (pendingAction) {
+                    "read" -> speakExtractedIntel(title, text)
+                    "links" -> renderSanitizedLinks(links)
+                    "ask" -> runInMemoryAiQuery(questionInput.text?.toString()?.trim().orEmpty())
+                }
+                pendingAction = null
+            }
+        }
+
+        copilotBtn.setOnClickListener {
+            copilotDrawer.visibility =
+                if (copilotDrawer.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+
+        readAloudBtn.setOnClickListener {
+            if (isSpeaking) {
+                activeAgentTts?.stop()
+                isSpeaking = false
+                readAloudLabel.text = "Read Aloud"
+                return@setOnClickListener
+            }
+            pendingAction = "read"
+            answerText.text = "Extracting page intel..."
+            GeckoEngineHolder.requestAgentExtract()
+        }
+
+        inspectLinksBtn.setOnClickListener {
+            pendingAction = "links"
+            answerText.text = "Scanning and sanitizing page links..."
+            GeckoEngineHolder.requestAgentExtract()
+        }
+
+        askBtn.setOnClickListener {
+            val q = questionInput.text?.toString()?.trim().orEmpty()
+            if (q.isBlank()) {
+                Toast.makeText(this, "Enter a question first", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            hideKeyboard(questionInput)
+            pendingAction = "ask"
+            answerText.text = "Extracting active page intel..."
+            GeckoEngineHolder.requestAgentExtract()
+        }
+
+        goBtn.setOnClickListener {
+            navigateAgent(urlInput.text?.toString().orEmpty())
+        }
+        urlInput.setOnEditorActionListener { _, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_GO ||
+                (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
+            ) {
+                navigateAgent(urlInput.text?.toString().orEmpty())
+                true
+            } else {
+                false
+            }
+        }
+
+        exitBtn.setOnClickListener { dialog.dismiss() }
+
+        dialog.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+                if (copilotDrawer.visibility == View.VISIBLE) {
+                    copilotDrawer.visibility = View.GONE
+                    true
+                } else if (agentCanGoBack) {
+                    agentSession.goBack()
+                    true
+                } else {
+                    dialog.dismiss()
+                    true
+                }
+            } else {
+                false
+            }
+        }
+
+        dialog.setOnDismissListener {
+            apiKeyInput.setText("")
+            questionInput.setText("")
+            destroyAgentSession(showToast = !isFinishing)
+        }
+
+        navigateAgent("https://duckduckgo.com/")
+        dialog.show()
+    }
+
+    private fun destroyAgentSession(showToast: Boolean) {
+        GeckoEngineHolder.onAgentIntelReceived = null
+        try {
+            activeAgentTts?.stop()
+            activeAgentTts?.shutdown()
+        } catch (_: Exception) {
+        }
+        activeAgentTts = null
+        try {
+            activeAgentGeckoView?.releaseSession()
+            activeAgentSession?.close()
+        } catch (_: Exception) {
+        }
+        activeAgentGeckoView = null
+        activeAgentSession = null
+        inMemoryGeminiKey = null
+        agentExtractedTitle = ""
+        agentExtractedText = ""
+        agentExtractedLinks = emptyList()
+        GeckoEngineHolder.clearStorageIfInitialized()
+        activeAgentDialog = null
+        if (showToast) {
+            Toast.makeText(
+                this,
+                "Agent session destroyed — all local traces wiped",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     private fun hideKeyboard(target: View) {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
         imm?.hideSoftInputFromWindow(target.windowToken, 0)
@@ -7875,7 +9372,11 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         // Prevent static Activity leaks on rotation / exit
+        activeReelDialog?.dismiss()
+        activeReelDialog = null
+        destroyAgentSession(showToast = false)
         GeckoEngineHolder.onExtensionBlocked = null
+        GeckoEngineHolder.onAgentIntelReceived = null
         MediaPlaybackService.onPlayCommand = null
         MediaPlaybackService.onPauseCommand = null
         MediaPlaybackService.onNextCommand = null
@@ -8046,7 +9547,7 @@ class MainActivity : AppCompatActivity() {
 
         private const val PRIMARY_MEDIA_PLAY_JS = """
             (function(){
-              window.__kineticAllowPause = false;
+              window.__kineticUserPaused = false;
               var m = window.__kineticPrimaryMedia;
               if (!m || !m.isConnected) {
                 var list = Array.prototype.slice.call(document.querySelectorAll('video,audio'));
@@ -8073,8 +9574,20 @@ class MainActivity : AppCompatActivity() {
                 if (m) window.__kineticPrimaryMedia = m;
               }
               if (m && !m.paused) {
-                window.__kineticAllowPause = true;
+                window.__kineticUserPaused = true;
                 m.pause();
+              }
+            })();
+        """
+
+        private const val REELS_MODE_SKIN_JS = """
+            (function() {
+              var id = 'kinetic-reels-skin-style';
+              if (!document.getElementById(id)) {
+                var s = document.createElement('style');
+                s.id = id;
+                s.textContent = "nav[role='navigation'], header, [data-testid='mobile-nav-bar'] { display: none !important; } body { background: #06050C !important; }";
+                (document.head || document.documentElement).appendChild(s);
               }
             })();
         """
@@ -8085,17 +9598,16 @@ class MainActivity : AppCompatActivity() {
               if (window.__kineticYtBgAudio) return;
               window.__kineticYtBgAudio = true;
               var lastTap = 0;
-              var lastVisEvent = 0;
-              window.__kineticAllowPause = false;
+              window.__kineticUserPaused = false;
               function markTap() {
                 lastTap = Date.now();
-                window.__kineticAllowPause = false;
+                window.__kineticUserPaused = false;
               }
               window.addEventListener('pointerdown', markTap, true);
               window.addEventListener('touchstart', markTap, true);
               window.addEventListener('click', markTap, true);
               try {
-                var blockEv = function(e) { lastVisEvent = Date.now(); e.stopImmediatePropagation(); };
+                var blockEv = function(e) { e.stopImmediatePropagation(); };
                 ['visibilitychange','webkitvisibilitychange','freeze','pagehide','blur'].forEach(function(ev) {
                   window.addEventListener(ev, blockEv, true);
                   document.addEventListener(ev, blockEv, true);
@@ -8105,8 +9617,7 @@ class MainActivity : AppCompatActivity() {
                   var origPause = HTMLMediaElement.prototype.pause;
                   HTMLMediaElement.prototype.__kineticOrigPause = origPause;
                   HTMLMediaElement.prototype.pause = function() {
-                    var now = Date.now();
-                    if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !window.__kineticAllowPause) {
+                    if ((Date.now() - lastTap) > 1200 && !window.__kineticUserPaused) {
                       return;
                     }
                     return origPause.apply(this, arguments);
@@ -8115,11 +9626,10 @@ class MainActivity : AppCompatActivity() {
                 document.addEventListener('pause', function(e) {
                   var t = e.target;
                   if (t && t.tagName === 'VIDEO' && !t.ended) {
-                    var now = Date.now();
-                    if ((now - lastVisEvent) < 1500 && (now - lastTap) > 650 && !window.__kineticAllowPause) {
+                    if ((Date.now() - lastTap) > 1200 && !window.__kineticUserPaused) {
                       setTimeout(function() {
                         try { if (t.paused && !t.ended) { var p = t.play(); if (p && p.catch) p.catch(function(){}); } } catch (err) {}
-                      }, 50);
+                      }, 60);
                     }
                   }
                 }, true);
@@ -8210,4 +9720,4 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-echo "KINETIC v2.1.2 (Build 11) Ultraviolet project generated successfully!"
+echo "KINETIC v2.2.0 (Build 12) Three Experiences project generated successfully!"
