@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v2.0.3 (com.kinetic.browser, Build 6) Ultraviolet project..."
+echo "Initializing KINETIC Browser v2.0.4 (com.kinetic.browser, Build 8) Ultraviolet project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
@@ -55,7 +55,7 @@ android.nonTransitiveRClass=true
 EOF
 
 # =============================================================================
-# 2. App Module Gradle Configuration (v2.0.3 / versionCode 6)
+# 2. App Module Gradle Configuration (v2.0.4 / versionCode 8)
 # =============================================================================
 cat << 'EOF' > app/build.gradle
 plugins {
@@ -71,8 +71,8 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 6
-        versionName "2.0.3"
+        versionCode 8
+        versionName "2.0.4"
 
         ndk {
             abiFilters "arm64-v8a"
@@ -283,7 +283,7 @@ cat << 'EOF' > app/src/main/res/values/themes.xml
         <item name="android:windowAnimationStyle">@style/KineticFullScreenDialogAnim</item>
     </style>
 
-    <style name="KineticAlertDialog" parent="ThemeOverlay.MaterialComponents.Dark.AlertDialog">
+    <style name="KineticAlertDialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
         <item name="android:windowBackground">@drawable/bg_card_ultraviolet</item>
         <item name="android:textColorPrimary">@color/ice_white</item>
         <item name="android:textColorSecondary">@color/muted_lavender</item>
@@ -1766,23 +1766,24 @@ cat << 'EOF' > app/src/main/res/layout/dialog_tab_switcher.xml
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
-    <HorizontalScrollView
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
+        android:paddingStart="14dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="16dp"
         android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/tabCarouselContainer"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:gravity="center_vertical"
-            android:orientation="horizontal" />
-    </HorizontalScrollView>
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
 
     <LinearLayout
         android:id="@+id/newTabPillBtn"
@@ -1937,25 +1938,24 @@ cat << 'EOF' > app/src/main/res/layout/item_tab_card.xml
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/tabCardRoot"
-    android:layout_width="236dp"
-    android:layout_height="330dp"
-    android:layout_marginEnd="16dp"
+    android:layout_width="match_parent"
+    android:layout_height="228dp"
     android:background="@drawable/bg_tab_card_inactive"
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="32dp"
+        android:layout_height="28dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageView
             android:id="@+id/tabCardEngineIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
             android:contentDescription="Engine"
             android:src="@drawable/ic_bolt" />
 
@@ -1963,21 +1963,24 @@ cat << 'EOF' > app/src/main/res/layout/item_tab_card.xml
             android:id="@+id/tabCardEngineLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
             android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
             android:text="TURBO"
             android:textColor="@color/muted_lavender"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/tabCardCloseBtn"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:clickable="true"
             android:contentDescription="Close tab"
             android:focusable="true"
-            android:padding="6dp"
+            android:padding="5dp"
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
@@ -1990,8 +1993,8 @@ cat << 'EOF' > app/src/main/res/layout/item_tab_card.xml
 
         <ImageView
             android:id="@+id/tabCardCenterIcon"
-            android:layout_width="68dp"
-            android:layout_height="68dp"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
             android:contentDescription="Tab Preview"
             android:src="@drawable/ic_kinetic_logo" />
 
@@ -1999,12 +2002,14 @@ cat << 'EOF' > app/src/main/res/layout/item_tab_card.xml
             android:id="@+id/tabCardCenterWordmark"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
             android:fontFamily="sans-serif-black"
-            android:letterSpacing="0.22"
+            android:letterSpacing="0.16"
+            android:maxLines="1"
             android:text="KINETIC"
             android:textColor="@color/ice_white"
-            android:textSize="15sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -2013,7 +2018,7 @@ cat << 'EOF' > app/src/main/res/layout/item_tab_card.xml
         android:layout_height="wrap_content"
         android:background="@color/canvas_obsidian"
         android:orientation="vertical"
-        android:padding="10dp">
+        android:padding="8dp">
 
         <TextView
             android:id="@+id/tabCardTitle"
@@ -2024,7 +2029,7 @@ cat << 'EOF' > app/src/main/res/layout/item_tab_card.xml
             android:maxLines="1"
             android:text="Home"
             android:textColor="@color/ice_white"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
@@ -2037,7 +2042,7 @@ cat << 'EOF' > app/src/main/res/layout/item_tab_card.xml
             android:maxLines="1"
             android:text="kinetic://home"
             android:textColor="@color/muted_lavender"
-            android:textSize="11sp" />
+            android:textSize="10sp" />
     </LinearLayout>
 </LinearLayout>
 EOF
@@ -2388,7 +2393,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Version 2.0.3  •  Build 6"
+                    android:text="Version 2.0.4  •  Build 8"
                     android:textColor="@color/muted_lavender"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -2810,7 +2815,7 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
@@ -3946,9 +3951,6 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.media.AudioAttributes
-import android.media.AudioFocusRequest
-import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -3965,8 +3967,6 @@ class MediaPlaybackService : Service() {
 
     private lateinit var mediaSession: MediaSessionCompat
     private var wakeLock: PowerManager.WakeLock? = null
-    private var audioManager: AudioManager? = null
-    private var audioFocusRequest: AudioFocusRequest? = null
     private var currentTitle: String = "KINETIC Media"
     private var currentSubtitle: String = "Background Playback"
     private var isPlaying: Boolean = false
@@ -3975,7 +3975,6 @@ class MediaPlaybackService : Service() {
     override fun onCreate() {
         super.onCreate()
         activeInstance = this
-        audioManager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         createNotificationChannel()
         initMediaSession()
     }
@@ -4007,43 +4006,6 @@ class MediaPlaybackService : Service() {
         }
     }
 
-    private fun requestAudioFocus() {
-        try {
-            val am = audioManager ?: return
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                if (audioFocusRequest == null) {
-                    val attrs = AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build()
-                    audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                        .setAudioAttributes(attrs)
-                        .setAcceptsDelayedFocusGain(true)
-                        .setOnAudioFocusChangeListener { focusChange ->
-                            if (focusChange == AudioManager.AUDIOFOCUS_LOSS ||
-                                focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
-                            ) {
-                                // Explicit pause only — never toggles a paused video into playing
-                                onPauseCommand?.invoke()
-                            }
-                        }
-                        .build()
-                }
-                audioFocusRequest?.let { am.requestAudioFocus(it) }
-            }
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun abandonAudioFocus() {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                audioFocusRequest?.let { audioManager?.abandonAudioFocusRequest(it) }
-            }
-        } catch (_: Exception) {
-        }
-    }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!isForegroundStarted) {
             promoteForeground()
@@ -4071,9 +4033,6 @@ class MediaPlaybackService : Service() {
         currentTitle = title.ifBlank { "KINETIC Media" }
         currentSubtitle = subtitle.ifBlank { "Background Playback" }
         isPlaying = playing
-        if (playing) {
-            requestAudioFocus()
-        }
         updateWakeLock(playing)
         updateSessionState()
         if (isForegroundStarted) {
@@ -4205,7 +4164,6 @@ class MediaPlaybackService : Service() {
             activeInstance = null
         }
         isForegroundStarted = false
-        abandonAudioFocus()
         updateWakeLock(false)
         try {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -4234,7 +4192,6 @@ class MediaPlaybackService : Service() {
             activeInstance = null
         }
         isForegroundStarted = false
-        abandonAudioFocus()
         updateWakeLock(false)
         try {
             mediaSession.isActive = false
@@ -4305,7 +4262,7 @@ class MediaPlaybackService : Service() {
 }
 EOF
 
-# MainActivity.kt — Complete v2.0.3 Ultraviolet + YouTube Stability, Animations & Reload Polish
+# MainActivity.kt — Complete v2.0.4 Ultraviolet + YouTube Focus Fix & Swipe Tab Navigation
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MainActivity.kt
 package com.kinetic.browser
 
@@ -4442,6 +4399,10 @@ class MainActivity : AppCompatActivity() {
     private val springOvershoot = OvershootInterpolator(2.0f)
     private val tabSlideInterpolator = FastOutSlowInInterpolator()
 
+    private var barSwipeActive: Boolean = false
+    private var barSwipeDownX: Float = 0f
+    private var barSwipeDownY: Float = 0f
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = KineticStore(this)
@@ -4482,6 +4443,53 @@ class MainActivity : AppCompatActivity() {
         if (isMediaPlaying) {
             webViews[tabManager.activeTab.id]?.resumeTimers()
         }
+    }
+
+    private fun isPointInsideView(view: View, rawX: Float, rawY: Float): Boolean {
+        if (view.visibility != View.VISIBLE) return false
+        val loc = IntArray(2)
+        view.getLocationOnScreen(loc)
+        return rawX >= loc[0] && rawX <= loc[0] + view.width &&
+            rawY >= loc[1] && rawY <= loc[1] + view.height
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                barSwipeDownX = ev.rawX
+                barSwipeDownY = ev.rawY
+                barSwipeActive = isPointInsideView(bottomDockContainer, ev.rawX, ev.rawY) ||
+                    isPointInsideView(topUrlBar, ev.rawX, ev.rawY)
+            }
+            MotionEvent.ACTION_UP -> {
+                if (barSwipeActive && tabManager.tabs.size > 1) {
+                    val dx = ev.rawX - barSwipeDownX
+                    val dy = ev.rawY - barSwipeDownY
+                    val threshold = 48f * resources.displayMetrics.density
+                    if (kotlin.math.abs(dx) >= threshold && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.4f) {
+                        barSwipeActive = false
+                        val nextIdx = if (dx < 0f) {
+                            (tabManager.activeIndex + 1).coerceAtMost(tabManager.tabs.lastIndex)
+                        } else {
+                            (tabManager.activeIndex - 1).coerceAtLeast(0)
+                        }
+                        if (nextIdx != tabManager.activeIndex) {
+                            tabManager.selectTab(nextIdx)
+                            renderActiveTab(animateDirection = if (dx < 0f) 1 else -1)
+                            val cancelEvent = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+                            super.dispatchTouchEvent(cancelEvent)
+                            cancelEvent.recycle()
+                            return true
+                        }
+                    }
+                }
+                barSwipeActive = false
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                barSwipeActive = false
+            }
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     // Compile Fix: Safe non-null Display extraction before reading display.mode
@@ -5936,123 +5944,150 @@ class MainActivity : AppCompatActivity() {
             } else {
                 "$mode (${matchingTabs.size}/${tabManager.tabs.size})"
             }
-            matchingTabs.forEach { (index, tab) ->
-                val card = LayoutInflater.from(this).inflate(R.layout.item_tab_card, carousel, false)
-                val cardRoot = card.findViewById<LinearLayout>(R.id.tabCardRoot)
-                val engineIcon = card.findViewById<ImageView>(R.id.tabCardEngineIcon)
-                val engineLabel = card.findViewById<TextView>(R.id.tabCardEngineLabel)
-                val closeBtn = card.findViewById<View>(R.id.tabCardCloseBtn)
-                val centerIcon = card.findViewById<ImageView>(R.id.tabCardCenterIcon)
-                val centerWordmark = card.findViewById<TextView>(R.id.tabCardCenterWordmark)
-                val title = card.findViewById<TextView>(R.id.tabCardTitle)
-                val url = card.findViewById<TextView>(R.id.tabCardUrl)
+            val dp = resources.displayMetrics.density
+            val gapPx = (10 * dp).toInt()
+            val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+            val dismissThreshold = 80f * dp
 
-                val isSelected = index == tabManager.activeIndex
-                cardRoot.setBackgroundResource(
-                    if (isSelected) R.drawable.bg_tab_card_active else R.drawable.bg_tab_card_inactive
-                )
-
-                val isTurbo = tab.engineType == EngineType.TURBO_CHROMIUM
-                engineIcon.setImageResource(
-                    when {
-                        tab.isPrivate -> R.drawable.ic_private_mask
-                        isTurbo -> R.drawable.ic_bolt
-                        else -> R.drawable.ic_shield
+            matchingTabs.chunked(2).forEachIndexed { rowIdx, rowItems ->
+                val row = LinearLayout(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        if (rowIdx > 0) topMargin = gapPx
                     }
-                )
-                engineLabel.text = when {
-                    tab.isPrivate -> "PRIVATE • SHIELD"
-                    isTurbo -> "TURBO"
-                    else -> "SHIELD"
+                    orientation = LinearLayout.HORIZONTAL
                 }
 
-                centerIcon.setImageResource(if (tab.isPrivate) R.drawable.ic_private_hat else R.drawable.ic_kinetic_logo)
-                centerWordmark.text = if (tab.isHome) "KINETIC" else UrlSanitizer.extractHost(tab.url).uppercase()
-                title.text = tab.title
-                url.text = if (tab.isHome) "kinetic://home" else tab.url
+                rowItems.forEachIndexed { colIdx, (index, tab) ->
+                    val card = LayoutInflater.from(this).inflate(R.layout.item_tab_card, row, false)
+                    card.layoutParams = LinearLayout.LayoutParams(0, (228 * dp).toInt(), 1f).apply {
+                        if (colIdx == 0) marginEnd = gapPx / 2 else marginStart = gapPx / 2
+                    }
+                    val cardRoot = card.findViewById<LinearLayout>(R.id.tabCardRoot)
+                    val engineIcon = card.findViewById<ImageView>(R.id.tabCardEngineIcon)
+                    val engineLabel = card.findViewById<TextView>(R.id.tabCardEngineLabel)
+                    val closeBtn = card.findViewById<View>(R.id.tabCardCloseBtn)
+                    val centerIcon = card.findViewById<ImageView>(R.id.tabCardCenterIcon)
+                    val centerWordmark = card.findViewById<TextView>(R.id.tabCardCenterWordmark)
+                    val title = card.findViewById<TextView>(R.id.tabCardTitle)
+                    val url = card.findViewById<TextView>(R.id.tabCardUrl)
 
-                val dismissCard = { directionY: Float ->
-                    val targetY = directionY * 140f * resources.displayMetrics.density
-                    card.animate()
-                        .translationY(targetY)
-                        .alpha(0f)
-                        .scaleX(0.90f)
-                        .scaleY(0.90f)
-                        .setDuration(180L)
-                        .withEndAction {
-                            destroyEnginesForTab(tab.id)
-                            tabManager.closeTab(tab.id)
-                            renderActiveTab(animateDirection = 0)
-                            populateCards()
+                    val isSelected = index == tabManager.activeIndex
+                    cardRoot.setBackgroundResource(
+                        if (isSelected) R.drawable.bg_tab_card_active else R.drawable.bg_tab_card_inactive
+                    )
+
+                    val isTurbo = tab.engineType == EngineType.TURBO_CHROMIUM
+                    engineIcon.setImageResource(
+                        when {
+                            tab.isPrivate -> R.drawable.ic_private_mask
+                            isTurbo -> R.drawable.ic_bolt
+                            else -> R.drawable.ic_shield
                         }
-                        .start()
-                }
+                    )
+                    engineLabel.text = when {
+                        tab.isPrivate -> "PRIVATE"
+                        isTurbo -> "TURBO"
+                        else -> "SHIELD"
+                    }
 
-                cardRoot.setOnClickListener {
-                    tabManager.selectTab(index)
-                    dialog.dismiss()
-                    renderActiveTab(animateDirection = 0)
-                }
+                    centerIcon.setImageResource(if (tab.isPrivate) R.drawable.ic_private_hat else R.drawable.ic_kinetic_logo)
+                    centerWordmark.text = if (tab.isHome) "KINETIC" else UrlSanitizer.extractHost(tab.url).uppercase()
+                    title.text = tab.title
+                    url.text = if (tab.isHome) "kinetic://home" else tab.url
 
-                val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
-                val dismissThreshold = 90f * resources.displayMetrics.density
-                var downX = 0f
-                var downY = 0f
-                var draggingVertical = false
-                cardRoot.setOnTouchListener { v, event ->
-                    when (event.actionMasked) {
-                        MotionEvent.ACTION_DOWN -> {
-                            downX = event.rawX
-                            downY = event.rawY
-                            draggingVertical = false
-                            false
-                        }
-                        MotionEvent.ACTION_MOVE -> {
-                            val dx = event.rawX - downX
-                            val dy = event.rawY - downY
-                            if (!draggingVertical && kotlin.math.abs(dy) > touchSlop &&
-                                kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.2f
-                            ) {
-                                draggingVertical = true
-                                v.parent?.requestDisallowInterceptTouchEvent(true)
+                    val dismissCard = { directionX: Float ->
+                        val targetX = directionX * 240f * dp
+                        card.animate()
+                            .translationX(targetX)
+                            .alpha(0f)
+                            .scaleX(0.90f)
+                            .scaleY(0.90f)
+                            .setDuration(180L)
+                            .withEndAction {
+                                destroyEnginesForTab(tab.id)
+                                tabManager.closeTab(tab.id)
+                                renderActiveTab(animateDirection = 0)
+                                populateCards()
                             }
-                            if (draggingVertical) {
-                                card.translationY = dy
-                                card.alpha = (1f - kotlin.math.abs(dy) / (dismissThreshold * 2.4f))
-                                    .coerceIn(0.25f, 1f)
-                                true
-                            } else {
+                            .start()
+                    }
+
+                    cardRoot.setOnClickListener {
+                        tabManager.selectTab(index)
+                        dialog.dismiss()
+                        renderActiveTab(animateDirection = 0)
+                    }
+
+                    var downX = 0f
+                    var downY = 0f
+                    var draggingHorizontal = false
+                    cardRoot.setOnTouchListener { v, event ->
+                        when (event.actionMasked) {
+                            MotionEvent.ACTION_DOWN -> {
+                                downX = event.rawX
+                                downY = event.rawY
+                                draggingHorizontal = false
                                 false
                             }
-                        }
-                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                            if (draggingVertical) {
-                                val dy = card.translationY
-                                draggingVertical = false
-                                if (kotlin.math.abs(dy) >= dismissThreshold) {
-                                    dismissCard(if (dy < 0f) -1f else 1f)
-                                } else {
-                                    card.animate()
-                                        .translationY(0f)
-                                        .alpha(1f)
-                                        .setDuration(160L)
-                                        .setInterpolator(springOvershoot)
-                                        .start()
+                            MotionEvent.ACTION_MOVE -> {
+                                val dx = event.rawX - downX
+                                val dy = event.rawY - downY
+                                if (!draggingHorizontal && kotlin.math.abs(dx) > touchSlop &&
+                                    kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.2f
+                                ) {
+                                    draggingHorizontal = true
+                                    v.parent?.requestDisallowInterceptTouchEvent(true)
                                 }
-                                true
-                            } else {
-                                false
+                                if (draggingHorizontal) {
+                                    card.translationX = dx
+                                    card.alpha = (1f - kotlin.math.abs(dx) / (dismissThreshold * 2.5f))
+                                        .coerceIn(0.25f, 1f)
+                                    true
+                                } else {
+                                    false
+                                }
                             }
+                            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                if (draggingHorizontal) {
+                                    val dx = card.translationX
+                                    draggingHorizontal = false
+                                    if (kotlin.math.abs(dx) >= dismissThreshold) {
+                                        dismissCard(if (dx < 0f) -1f else 1f)
+                                    } else {
+                                        card.animate()
+                                            .translationX(0f)
+                                            .alpha(1f)
+                                            .setDuration(160L)
+                                            .setInterpolator(springOvershoot)
+                                            .start()
+                                    }
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            else -> false
                         }
-                        else -> false
                     }
+
+                    closeBtn.setOnClickListener {
+                        dismissCard(if (colIdx == 0) -1f else 1f)
+                    }
+
+                    row.addView(card)
                 }
 
-                closeBtn.setOnClickListener {
-                    dismissCard(-1f)
+                if (rowItems.size == 1) {
+                    row.addView(View(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 1, 1f).apply {
+                            marginStart = gapPx / 2
+                        }
+                    })
                 }
-
-                carousel.addView(card)
+                carousel.addView(row)
             }
         }
 
@@ -6142,7 +6177,7 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
             dialog.dismiss()
-            Toast.makeText(this, "KINETIC v2.0.3 (Build 6) — Ultraviolet", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "KINETIC v2.0.4 (Build 8) — Ultraviolet", Toast.LENGTH_SHORT).show()
         }
 
         dialog.setContentView(view)
@@ -6445,22 +6480,47 @@ class MainActivity : AppCompatActivity() {
                   }
                 } catch (e) {}
               }
-              document.addEventListener('play', function(e) {
-                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) notify(true);
+              function isActiveAudibleMedia(el) {
+                return el && (el.tagName === 'VIDEO' || el.tagName === 'AUDIO') &&
+                  !el.muted && (el.readyState >= 2 || el.currentTime > 0);
+              }
+              function handleActivePlay(e) {
+                var t = e.target;
+                if (isActiveAudibleMedia(t)) {
+                  window.__kineticPrimaryMedia = t;
+                  notify(true);
+                }
+              }
+              function handleInactive(e) {
+                var t = e.target;
+                if (!t || (t.tagName !== 'VIDEO' && t.tagName !== 'AUDIO')) return;
+                if (window.__kineticPrimaryMedia && window.__kineticPrimaryMedia !== t) return;
+                notify(false);
+              }
+              document.addEventListener('play', handleActivePlay, true);
+              document.addEventListener('playing', handleActivePlay, true);
+              document.addEventListener('volumechange', function(e) {
+                var t = e.target;
+                if (t && !t.paused && isActiveAudibleMedia(t)) {
+                  window.__kineticPrimaryMedia = t;
+                  notify(true);
+                }
               }, true);
-              document.addEventListener('pause', function(e) {
-                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) notify(false);
-              }, true);
-              document.addEventListener('ended', function(e) {
-                if (e.target && (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO')) notify(false);
-              }, true);
+              document.addEventListener('pause', handleInactive, true);
+              document.addEventListener('ended', handleInactive, true);
             })();
         """
 
         private const val PRIMARY_MEDIA_PLAY_JS = """
             (function(){
-              var list = Array.prototype.slice.call(document.querySelectorAll('video,audio'));
-              var m = list.find(function(el){ return el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0); }) || list[0];
+              var m = window.__kineticPrimaryMedia;
+              if (!m || !m.isConnected) {
+                var list = Array.prototype.slice.call(document.querySelectorAll('video,audio'));
+                m = list.find(function(el){ return !el.muted && (el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0)); })
+                  || list.find(function(el){ return el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0); })
+                  || list[0];
+                if (m) window.__kineticPrimaryMedia = m;
+              }
               if (m && m.paused) {
                 var p = m.play();
                 if (p && p.catch) p.catch(function(){});
@@ -6470,10 +6530,14 @@ class MainActivity : AppCompatActivity() {
 
         private const val PRIMARY_MEDIA_PAUSE_JS = """
             (function(){
-              var list = Array.prototype.slice.call(document.querySelectorAll('video,audio'));
-              var m = list.find(function(el){ return !el.paused && (el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0)); })
-                || list.find(function(el){ return el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0); })
-                || list[0];
+              var m = window.__kineticPrimaryMedia;
+              if (!m || !m.isConnected) {
+                var list = Array.prototype.slice.call(document.querySelectorAll('video,audio'));
+                m = list.find(function(el){ return !el.paused && (el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0)); })
+                  || list.find(function(el){ return el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0); })
+                  || list[0];
+                if (m) window.__kineticPrimaryMedia = m;
+              }
               if (m && !m.paused) m.pause();
             })();
         """
@@ -6588,4 +6652,4 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-echo "KINETIC v2.0.3 (Build 6) Ultraviolet project generated successfully!"
+echo "KINETIC v2.0.4 (Build 8) Ultraviolet project generated successfully!"
