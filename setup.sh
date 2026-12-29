@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v2.3.0 (com.kinetic.browser, Build 13) Glass-Obsidian project..."
+echo "Initializing KINETIC Browser v2.4.0 (com.kinetic.browser, Build 14) Glass-Obsidian project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
@@ -71,8 +71,8 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 13
-        versionName "2.3.0"
+        versionCode 14
+        versionName "2.4.0"
 
         ndk {
             abiFilters "arm64-v8a"
@@ -129,6 +129,8 @@ dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
     implementation 'androidx.media:media:1.7.0'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    implementation 'androidx.interpolator:interpolator:1.0.0'
     implementation 'org.mozilla.geckoview:geckoview-arm64-v8a:133.0.20241209150345'
 }
 EOF
@@ -1907,6 +1909,106 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                     android:background="@color/canvas_obsidian" />
             </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+            <!-- Branded Inline Error & SSL Interstitial Overlay -->
+            <LinearLayout
+                android:id="@+id/browserErrorOverlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/canvas_obsidian"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/errorIcon"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="Page Error"
+                    android:src="@drawable/ic_shield" />
+
+                <TextView
+                    android:id="@+id/errorTitleText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:fontFamily="sans-serif-black"
+                    android:gravity="center"
+                    android:text="Connection Interrupted"
+                    android:textColor="@color/ice_white"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/errorDetailText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="sans-serif"
+                    android:gravity="center"
+                    android:lineSpacingExtra="4dp"
+                    android:text="Unable to load this page securely."
+                    android:textColor="@color/muted_lavender"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/errorRetryBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_exp_pill_active"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="Retry"
+                        android:textColor="@color/ice_white"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/errorSwitchEngineBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_agent_pill_active"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="Switch Engine"
+                        android:textColor="@color/electric_azure"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/errorSslProceedBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="Proceed Once (Unsafe SSL)"
+                    android:textColor="@color/neon_magenta"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
             <!-- Ultraviolet Home Screen (kinetic://home) -->
             <ScrollView
                 android:id="@+id/homeScreen"
@@ -2266,7 +2368,7 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                                     android:layout_marginStart="6dp"
                                     android:fontFamily="sans-serif"
                                     android:letterSpacing="0.06"
-                                    android:text="DATA SAVED"
+                                    android:text="ACTIVE ENGINE"
                                     android:textColor="@color/muted_lavender"
                                     android:textSize="11sp"
                                     android:textStyle="bold" />
@@ -2278,9 +2380,9 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="8dp"
                                 android:fontFamily="sans-serif-black"
-                                android:text="0 KB"
+                                android:text="Turbo"
                                 android:textColor="@color/electric_azure"
-                                android:textSize="26sp"
+                                android:textSize="22sp"
                                 android:textStyle="bold" />
 
                             <TextView
@@ -2291,7 +2393,7 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                                 android:ellipsize="end"
                                 android:fontFamily="sans-serif"
                                 android:maxLines="1"
-                                android:text="Turbo Chromium"
+                                android:text="Strict ETP + AdBlock"
                                 android:textColor="@color/muted_lavender"
                                 android:textSize="11sp" />
                         </LinearLayout>
@@ -3286,6 +3388,33 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/menuBurnSession"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="Burn Session"
+                android:src="@drawable/ic_trash" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-medium"
+                android:text="Burn Session"
+                android:textColor="@color/neon_magenta"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/menuAboutCard"
             android:layout_width="match_parent"
             android:layout_height="68dp"
@@ -3324,7 +3453,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Version 2.3.0  •  Build 13"
+                    android:text="Version 2.4.0  •  Build 14"
                     android:textColor="@color/muted_lavender"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -3617,9 +3746,12 @@ cat << 'EOF' > app/src/main/res/layout/dialog_settings.xml
                 android:textStyle="bold" />
 
             <LinearLayout
+                android:id="@+id/settingThemeRow"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:background="@drawable/bg_card_ultraviolet"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
@@ -3642,10 +3774,11 @@ cat << 'EOF' > app/src/main/res/layout/dialog_settings.xml
                     android:textSize="14sp" />
 
                 <TextView
+                    android:id="@+id/settingThemeValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Ultraviolet"
+                    android:text="Ultraviolet Obsidian"
                     android:textColor="@color/ultraviolet_glow"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -4127,18 +4260,54 @@ cat << 'EOF' > app/src/main/res/layout/dialog_reel_mode.xml
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/reelTimerPill"
+            android:id="@+id/reelZenBtn"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_exp_pill_active"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_exp_pill_inactive"
+            android:clickable="true"
+            android:focusable="true"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:text="00:00"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="Zen"
             android:textColor="@color/ice_white"
-            android:textSize="12sp"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/reelSpeedBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_exp_pill_active"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="1.0x"
+            android:textColor="@color/ice_white"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/reelMuteBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_exp_pill_inactive"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="Sound"
+            android:textColor="@color/electric_azure"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <ImageView
@@ -4698,7 +4867,6 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
     android:background="@drawable/bg_bottom_sheet"
     android:orientation="vertical">
 
-    <!-- Drag Handle -->
     <View
         android:layout_width="40dp"
         android:layout_height="4dp"
@@ -4722,7 +4890,6 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
             android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
-            <!-- Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -4756,13 +4923,13 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
                     android:paddingTop="4dp"
                     android:paddingEnd="10dp"
                     android:paddingBottom="4dp"
-                    android:text="RAM ONLY"
+                    android:text="OFFLINE + AI"
                     android:textColor="@color/electric_azure"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Quick Intel Actions Card -->
+            <!-- Keyless Local Intelligence Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -4777,7 +4944,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
                     android:layout_marginBottom="12dp"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
-                    android:text="PAGE ACTIONS"
+                    android:text="KEYLESS LOCAL INTEL (NO API KEY NEEDED)"
                     android:textColor="@color/muted_lavender"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -4787,12 +4954,65 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
+                    <TextView
+                        android:id="@+id/agentLocalTldrBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_agent_pill_active"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="Local TL;DR"
+                        android:textColor="@color/electric_azure"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/agentInspectLinksBtn"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_exp_pill_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp">
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:contentDescription="Clean Link Vault"
+                            android:src="@drawable/ic_link" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="Clean Links"
+                            android:textColor="@color/ice_white"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
                     <LinearLayout
                         android:id="@+id/agentReadAloudBtn"
                         android:layout_width="0dp"
                         android:layout_height="48dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_agent_pill_active"
+                        android:background="@drawable/bg_exp_pill_inactive"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
@@ -4818,36 +5038,20 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <LinearLayout
-                        android:id="@+id/agentInspectLinksBtn"
-                        android:layout_width="0dp"
+                    <TextView
+                        android:id="@+id/agentTtsSpeedBtn"
+                        android:layout_width="76dp"
                         android:layout_height="48dp"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_exp_pill_inactive"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_exp_pill_active"
                         android:clickable="true"
                         android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
                         android:gravity="center"
-                        android:orientation="horizontal"
-                        android:paddingStart="10dp"
-                        android:paddingEnd="10dp">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:contentDescription="Inspect Links"
-                            android:src="@drawable/ic_link" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:text="Clean Links"
-                            android:textColor="@color/ice_white"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                        android:text="1.0x"
+                        android:textColor="@color/ice_white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -4862,7 +5066,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
                 android:padding="16dp"
                 android:visibility="gone" />
 
-            <!-- Optional In-Memory AI Q&A Card -->
+            <!-- Optional In-Memory Gemini AI Q&A Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -4876,10 +5080,74 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.06"
-                    android:text="IN-MEMORY AI Q&amp;A  •  KEY NEVER SAVED"
+                    android:text="GEMINI 2.5 FLASH Q&amp;A  •  RAM-ONLY KEY"
                     android:textColor="@color/muted_lavender"
                     android:textSize="11sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:fontFamily="sans-serif"
+                    android:text="Page text is sent to Google only when running AI Q&amp;A. Key is sent via header and never saved."
+                    android:textColor="@color/muted_lavender"
+                    android:textSize="11sp" />
+
+                <!-- 1-Tap AI Prompt Chips -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/agentChipSummarize"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_exp_pill_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="Summarize"
+                        android:textColor="@color/ice_white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/agentChipKeyClaims"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_exp_pill_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="Key Claims"
+                        android:textColor="@color/ice_white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/agentChipExplainSimply"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_exp_pill_inactive"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:fontFamily="sans-serif-medium"
+                        android:gravity="center"
+                        android:text="Explain Simply"
+                        android:textColor="@color/ice_white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <EditText
                     android:id="@+id/agentApiKeyInput"
@@ -4901,7 +5169,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
                     android:id="@+id/agentQuestionInput"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="10dp"
                     android:background="@drawable/bg_search_pill"
                     android:fontFamily="sans-serif-medium"
                     android:hint="Ask a question about this page..."
@@ -4956,7 +5224,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_agent_copilot_sheet.xml
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif"
                     android:lineSpacingExtra="4dp"
-                    android:text="Load a page or choose a mission to inspect links, read aloud, or run AI Q&amp;A."
+                    android:text="Load a page to run offline Local TL;DR, Clean Links, TTS Audio, or Gemini Q&amp;A."
                     android:textColor="@color/ice_white"
                     android:textIsSelectable="true"
                     android:textSize="14sp" />
@@ -4970,7 +5238,7 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
@@ -5592,7 +5860,8 @@ import org.json.JSONObject
 data class SavedEntry(
     val title: String,
     val url: String,
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    val downloadId: Long = -1L
 )
 
 class KineticStore(context: Context) {
@@ -5635,6 +5904,10 @@ class KineticStore(context: Context) {
         get() = prefs.getBoolean("pref_auto_pip", true)
         set(value) = prefs.edit().putBoolean("pref_auto_pip", value).apply()
 
+    var themeId: String
+        get() = prefs.getString("pref_theme_id", "ultraviolet") ?: "ultraviolet"
+        set(value) = prefs.edit().putString("pref_theme_id", value).apply()
+
     fun getBookmarks(): List<SavedEntry> = readList("data_bookmarks")
 
     fun addBookmark(title: String, url: String) {
@@ -5670,9 +5943,9 @@ class KineticStore(context: Context) {
 
     fun getDownloads(): List<SavedEntry> = readList("data_downloads")
 
-    fun addDownload(fileName: String, url: String) {
+    fun addDownload(fileName: String, url: String, downloadId: Long = -1L) {
         val current = getDownloads().toMutableList()
-        current.add(0, SavedEntry(fileName, url))
+        current.add(0, SavedEntry(fileName, url, System.currentTimeMillis(), downloadId))
         writeList("data_downloads", current.take(60))
     }
 
@@ -5705,7 +5978,8 @@ class KineticStore(context: Context) {
                 SavedEntry(
                     title = obj.optString("title"),
                     url = obj.optString("url"),
-                    timestamp = obj.optLong("ts", 0L)
+                    timestamp = obj.optLong("ts", 0L),
+                    downloadId = obj.optLong("dlId", -1L)
                 )
             }
         } catch (_: Exception) {
@@ -5721,10 +5995,117 @@ class KineticStore(context: Context) {
                     put("title", item.title)
                     put("url", item.url)
                     put("ts", item.timestamp)
+                    if (item.downloadId > 0L) put("dlId", item.downloadId)
                 }
             )
         }
         prefs.edit().putString(key, arr.toString()).apply()
+    }
+}
+EOF
+
+# KineticThemeManager.kt — Live 3-Theme Palette Engine (Ultraviolet Obsidian, AMOLED Stealth, Electric Volt)
+cat << 'EOF' > app/src/main/java/com/kinetic/browser/KineticThemeManager.kt
+package com.kinetic.browser
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+
+data class KineticTheme(
+    val id: String,
+    val label: String,
+    val canvasColor: Int,
+    val elevatedColor: Int,
+    val cardColor: Int,
+    val accentColor: Int,
+    val secondaryColor: Int,
+    val rimColor: Int
+)
+
+object KineticThemeManager {
+
+    val themes: List<KineticTheme> = listOf(
+        KineticTheme(
+            id = "ultraviolet",
+            label = "Ultraviolet Obsidian",
+            canvasColor = Color.parseColor("#06050C"),
+            elevatedColor = Color.parseColor("#110D1D"),
+            cardColor = Color.parseColor("#141022"),
+            accentColor = Color.parseColor("#9D4EDD"),
+            secondaryColor = Color.parseColor("#00D2FF"),
+            rimColor = Color.parseColor("#2E1F47")
+        ),
+        KineticTheme(
+            id = "amoled",
+            label = "AMOLED Stealth",
+            canvasColor = Color.parseColor("#000000"),
+            elevatedColor = Color.parseColor("#0D0D10"),
+            cardColor = Color.parseColor("#121216"),
+            accentColor = Color.parseColor("#E2E8F0"),
+            secondaryColor = Color.parseColor("#38BDF8"),
+            rimColor = Color.parseColor("#26262E")
+        ),
+        KineticTheme(
+            id = "volt",
+            label = "Electric Volt",
+            canvasColor = Color.parseColor("#070A09"),
+            elevatedColor = Color.parseColor("#101715"),
+            cardColor = Color.parseColor("#131D1A"),
+            accentColor = Color.parseColor("#C6FF00"),
+            secondaryColor = Color.parseColor("#00E5FF"),
+            rimColor = Color.parseColor("#22362E")
+        )
+    )
+
+    fun resolve(themeId: String): KineticTheme =
+        themes.firstOrNull { it.id == themeId } ?: themes.first()
+
+    fun makeRoundedDrawable(
+        context: Context,
+        fillColor: Int,
+        strokeColor: Int,
+        radiusDp: Float,
+        strokeDp: Float = 1f
+    ): GradientDrawable {
+        val dp = context.resources.displayMetrics.density
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusDp * dp
+            setColor(fillColor)
+            setStroke((strokeDp * dp).toInt().coerceAtLeast(1), strokeColor)
+        }
+    }
+
+    fun makeTopRoundedDrawable(
+        context: Context,
+        fillColor: Int,
+        strokeColor: Int,
+        topRadiusDp: Float = 26f,
+        strokeDp: Float = 1f
+    ): GradientDrawable {
+        val dp = context.resources.displayMetrics.density
+        val r = topRadiusDp * dp
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
+            setColor(fillColor)
+            setStroke((strokeDp * dp).toInt().coerceAtLeast(1), strokeColor)
+        }
+    }
+
+    fun makeCircleDrawable(
+        context: Context,
+        fillColor: Int,
+        strokeColor: Int,
+        strokeDp: Float = 1.4f
+    ): GradientDrawable {
+        val dp = context.resources.displayMetrics.density
+        return GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(fillColor)
+            setStroke((strokeDp * dp).toInt().coerceAtLeast(1), strokeColor)
+        }
     }
 }
 EOF
@@ -6224,7 +6605,9 @@ object GeckoEngineHolder {
                 { extension ->
                     extension?.setMessageDelegate(messageDelegate, "kinetic_shield")
                 },
-                { _ -> }
+                { _ ->
+                    extensionInstalled = false
+                }
             )
     }
 
@@ -6359,16 +6742,22 @@ class MediaPlaybackService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (!isForegroundStarted) {
-            promoteForeground()
-        }
         when (intent?.action) {
             ACTION_UPDATE -> {
                 val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() }
                     ?: "KINETIC Media"
                 val subtitle = intent.getStringExtra(EXTRA_SUBTITLE)?.takeIf { it.isNotBlank() }
                     ?: "Background Playback"
-                val playing = intent.getBooleanExtra(EXTRA_IS_PLAYING, true)
+                val playing = intent.getBooleanExtra(EXTRA_IS_PLAYING, false)
+                if (!playing && !isForegroundStarted) {
+                    currentTitle = title
+                    currentSubtitle = subtitle
+                    isPlaying = false
+                    updateWakeLock(false)
+                    updateSessionState()
+                    stopSelf(startId)
+                    return START_NOT_STICKY
+                }
                 applyStateInPlace(title, subtitle, playing)
             }
             ACTION_PLAY_PAUSE -> {
@@ -6377,6 +6766,11 @@ class MediaPlaybackService : Service() {
             ACTION_PREV -> onPrevCommand?.invoke()
             ACTION_NEXT -> onNextCommand?.invoke()
             ACTION_STOP -> stopPlaybackService()
+            else -> {
+                if (!isForegroundStarted && !isPlaying) {
+                    stopSelf(startId)
+                }
+            }
         }
         return START_NOT_STICKY
     }
@@ -6632,8 +7026,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.net.http.SslError
@@ -6645,6 +7045,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.util.Rational
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -6659,6 +7060,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.SslErrorHandler
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -6674,7 +7076,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import android.text.Editable
@@ -6684,9 +7085,13 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.dynamicanimation.animation.DynamicAnimation
+import androidx.dynamicanimation.animation.SpringAnimation
+import androidx.dynamicanimation.animation.SpringForce
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import org.mozilla.geckoview.AllowOrDeny
@@ -6762,7 +7167,16 @@ class MainActivity : AppCompatActivity() {
     private var isMediaPlaying: Boolean = false
     @Volatile
     private var activeVideoIsPortrait: Boolean = false
-    private var activeGeckoMediaSession: MediaSession? = null
+    private val geckoMediaSessions = mutableMapOf<String, MediaSession>()
+    private var lastFindQuery: String = ""
+    private var activeTheme: KineticTheme = KineticThemeManager.themes.first()
+    private lateinit var browserErrorOverlay: LinearLayout
+    private lateinit var errorTitleText: TextView
+    private lateinit var errorDetailText: TextView
+    private lateinit var errorRetryBtn: TextView
+    private lateinit var errorSwitchEngineBtn: TextView
+    private lateinit var errorSslProceedBtn: TextView
+    private var pendingSslHandler: SslErrorHandler? = null
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var isGeckoFullscreen: Boolean = false
@@ -6820,6 +7234,7 @@ class MainActivity : AppCompatActivity() {
 
         bindViews()
         setupHomeControls()
+        applyActiveTheme()
         setupTopUrlBar()
         setupFindBar()
         setupBottomDock()
@@ -7015,6 +7430,153 @@ class MainActivity : AppCompatActivity() {
         dockTabsBtn = findViewById(R.id.dockTabsBtn)
         tabCounterBtn = findViewById(R.id.tabCounterBtn)
         dockMenuBtn = findViewById(R.id.dockMenuBtn)
+
+        browserErrorOverlay = findViewById(R.id.browserErrorOverlay)
+        errorTitleText = findViewById(R.id.errorTitleText)
+        errorDetailText = findViewById(R.id.errorDetailText)
+        errorRetryBtn = findViewById(R.id.errorRetryBtn)
+        errorSwitchEngineBtn = findViewById(R.id.errorSwitchEngineBtn)
+        errorSslProceedBtn = findViewById(R.id.errorSslProceedBtn)
+
+        attachSpringFeedback(errorRetryBtn)
+        attachSpringFeedback(errorSwitchEngineBtn)
+        attachSpringFeedback(errorSslProceedBtn)
+
+        errorRetryBtn.setOnClickListener {
+            pendingSslHandler?.cancel()
+            pendingSslHandler = null
+            hideBrowserErrorOverlay()
+            reloadActiveTab()
+        }
+        errorSwitchEngineBtn.setOnClickListener {
+            pendingSslHandler?.cancel()
+            pendingSslHandler = null
+            hideBrowserErrorOverlay()
+            val target = if (tabManager.activeTab.engineType == EngineType.TURBO_CHROMIUM) {
+                EngineType.SHIELD_GECKO
+            } else {
+                EngineType.TURBO_CHROMIUM
+            }
+            switchActiveTabEngine(target)
+        }
+        errorSslProceedBtn.setOnClickListener {
+            val handler = pendingSslHandler
+            pendingSslHandler = null
+            hideBrowserErrorOverlay()
+            handler?.proceed()
+        }
+    }
+
+    private fun showBrowserErrorOverlay(
+        title: String,
+        detail: String,
+        sslHandler: SslErrorHandler? = null
+    ) {
+        pendingSslHandler?.cancel()
+        pendingSslHandler = sslHandler
+        errorTitleText.text = title
+        errorDetailText.text = detail
+        errorSslProceedBtn.visibility = if (sslHandler != null) View.VISIBLE else View.GONE
+        browserErrorOverlay.visibility = View.VISIBLE
+    }
+
+    private fun hideBrowserErrorOverlay() {
+        if (::browserErrorOverlay.isInitialized && browserErrorOverlay.visibility != View.GONE) {
+            browserErrorOverlay.visibility = View.GONE
+        }
+    }
+
+    private fun applyThemeToDialogRoot(root: View, isBottomSheet: Boolean = false) {
+        val theme = activeTheme
+        if (isBottomSheet) {
+            root.background = KineticThemeManager.makeTopRoundedDrawable(
+                this, theme.elevatedColor, theme.rimColor, 26f, 1f
+            )
+        } else {
+            root.setBackgroundColor(theme.canvasColor)
+        }
+    }
+
+    private fun applyActiveTheme() {
+        val theme = KineticThemeManager.resolve(store.themeId)
+        activeTheme = theme
+        window.statusBarColor = theme.canvasColor
+        window.navigationBarColor = theme.elevatedColor
+        viewportContainer.setBackgroundColor(theme.canvasColor)
+        engineHost.setBackgroundColor(theme.canvasColor)
+        topUrlBar.setBackgroundColor(theme.canvasColor)
+        if (theme.id == "ultraviolet") {
+            homeScreen.setBackgroundResource(R.drawable.bg_aurora_waves)
+        } else {
+            homeScreen.setBackgroundColor(theme.canvasColor)
+        }
+        if (::browserErrorOverlay.isInitialized) {
+            browserErrorOverlay.setBackgroundColor(theme.canvasColor)
+        }
+        pageProgressBar.progressTintList = ColorStateList.valueOf(theme.accentColor)
+
+        findViewById<View>(R.id.bottomDockBar)?.background =
+            KineticThemeManager.makeTopRoundedDrawable(this, theme.elevatedColor, theme.rimColor, 26f, 1f)
+        dockCenterKBtn.background =
+            KineticThemeManager.makeCircleDrawable(this, theme.cardColor, theme.accentColor, 1.8f)
+
+        urlShieldBadge.background =
+            KineticThemeManager.makeRoundedDrawable(this, theme.cardColor, theme.rimColor, 14f, 1f)
+        (urlInput.parent as? View)?.background = KineticThemeManager.makeRoundedDrawable(
+            this,
+            if (urlInput.hasFocus()) theme.elevatedColor else theme.cardColor,
+            if (urlInput.hasFocus()) theme.accentColor else theme.rimColor,
+            24f,
+            if (urlInput.hasFocus()) 1.5f else 1f
+        )
+
+        if (::homeSearchPillContainer.isInitialized) {
+            homeSearchPillContainer.background = KineticThemeManager.makeRoundedDrawable(
+                this,
+                if (homeSearchInput.hasFocus()) theme.elevatedColor else theme.cardColor,
+                if (homeSearchInput.hasFocus()) theme.accentColor else theme.rimColor,
+                27f,
+                if (homeSearchInput.hasFocus()) 1.5f else 1f
+            )
+        }
+        if (::homeSearchGoBtn.isInitialized) {
+            homeSearchGoBtn.background = KineticThemeManager.makeCircleDrawable(
+                this, theme.accentColor, theme.secondaryColor, 1.2f
+            )
+        }
+        findViewById<View>(R.id.telemetryBlockedCard)?.background =
+            KineticThemeManager.makeRoundedDrawable(this, theme.cardColor, theme.rimColor, 20f, 1f)
+        findViewById<View>(R.id.telemetryEngineCard)?.background =
+            KineticThemeManager.makeRoundedDrawable(this, theme.cardColor, theme.rimColor, 20f, 1f)
+        findViewById<View>(R.id.privacyBannerCard)?.background =
+            KineticThemeManager.makeRoundedDrawable(this, theme.cardColor, theme.rimColor, 20f, 1f)
+        if (::telemetryDataSaved.isInitialized) {
+            telemetryDataSaved.setTextColor(theme.secondaryColor)
+        }
+        if (::homeExpCapsule.isInitialized) {
+            homeExpCapsule.background = KineticThemeManager.makeRoundedDrawable(
+                this, theme.elevatedColor, theme.rimColor, 26f, 1f
+            )
+            expSlidingIndicator.background = KineticThemeManager.makeRoundedDrawable(
+                this, theme.cardColor, theme.accentColor, 22f, 1.5f
+            )
+        }
+    }
+
+    private fun formatDomainHighlightedUrl(rawUrl: String): CharSequence {
+        if (rawUrl.isBlank()) return ""
+        val host = UrlSanitizer.extractHost(rawUrl)
+        if (host.isBlank()) return rawUrl
+        val hostStart = rawUrl.indexOf(host, ignoreCase = true)
+        if (hostStart < 0) return rawUrl
+        val hostEnd = (hostStart + host.length).coerceAtMost(rawUrl.length)
+        val muted = ContextCompat.getColor(this, R.color.muted_lavender)
+        val bright = ContextCompat.getColor(this, R.color.ice_white)
+        return SpannableString(rawUrl).apply {
+            setSpan(ForegroundColorSpan(muted), 0, rawUrl.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(ForegroundColorSpan(bright), hostStart, hostEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(StyleSpan(Typeface.BOLD), hostStart, hostEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -7022,11 +7584,28 @@ class MainActivity : AppCompatActivity() {
         view.setOnTouchListener { v, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    v.animate().scaleX(0.93f).scaleY(0.93f).setDuration(70L).start()
+                    SpringAnimation(v, DynamicAnimation.SCALE_X, 0.93f).apply {
+                        spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+                        spring.dampingRatio = SpringForce.DAMPING_RATIO_NO_BOUNCY
+                        start()
+                    }
+                    SpringAnimation(v, DynamicAnimation.SCALE_Y, 0.93f).apply {
+                        spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+                        spring.dampingRatio = SpringForce.DAMPING_RATIO_NO_BOUNCY
+                        start()
+                    }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(150L)
-                        .setInterpolator(springOvershoot).start()
+                    SpringAnimation(v, DynamicAnimation.SCALE_X, 1f).apply {
+                        spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+                        spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                        start()
+                    }
+                    SpringAnimation(v, DynamicAnimation.SCALE_Y, 1f).apply {
+                        spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+                        spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                        start()
+                    }
                 }
             }
             false
@@ -7169,15 +7748,40 @@ class MainActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams((56 * dp).toInt(), (56 * dp).toInt())
                     setBackgroundResource(R.drawable.bg_speed_dial)
                 }
-                val icon = ImageView(this).apply {
-                    layoutParams = FrameLayout.LayoutParams(
-                        (26 * dp).toInt(),
-                        (26 * dp).toInt(),
-                        Gravity.CENTER
-                    )
-                    setImageResource(dial.iconRes)
+                if (dial.isCustom) {
+                    val letter = dial.label.trim().firstOrNull()?.uppercaseChar()?.toString()
+                        ?: UrlSanitizer.extractHost(dial.url.orEmpty()).firstOrNull()?.uppercaseChar()?.toString()
+                        ?: "K"
+                    val monogram = TextView(this).apply {
+                        layoutParams = FrameLayout.LayoutParams(
+                            (34 * dp).toInt(),
+                            (34 * dp).toInt(),
+                            Gravity.CENTER
+                        )
+                        gravity = Gravity.CENTER
+                        text = letter
+                        textSize = 16f
+                        typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+                        setTextColor(activeTheme.secondaryColor)
+                        background = KineticThemeManager.makeCircleDrawable(
+                            this@MainActivity,
+                            activeTheme.elevatedColor,
+                            activeTheme.accentColor,
+                            1.4f
+                        )
+                    }
+                    iconBox.addView(monogram)
+                } else {
+                    val icon = ImageView(this).apply {
+                        layoutParams = FrameLayout.LayoutParams(
+                            (26 * dp).toInt(),
+                            (26 * dp).toInt(),
+                            Gravity.CENTER
+                        )
+                        setImageResource(dial.iconRes)
+                    }
+                    iconBox.addView(icon)
                 }
-                iconBox.addView(icon)
 
                 val lbl = TextView(this).apply {
                     layoutParams = LinearLayout.LayoutParams(
@@ -7203,15 +7807,16 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (dial.isCustom && dial.url != null) {
                     col.setOnLongClickListener {
-                        AlertDialog.Builder(this, R.style.KineticAlertDialog)
-                            .setTitle("Remove Shortcut")
-                            .setMessage("Remove ${dial.label} from Speed-Dial?")
-                            .setPositiveButton("Remove") { _, _ ->
-                                store.removeCustomShortcut(dial.url)
-                                renderSpeedDialShortcuts()
-                            }
-                            .setNegativeButton("Cancel", null)
-                            .show()
+                        it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        showKineticConfirmSheet(
+                            title = "Remove Shortcut",
+                            message = "Remove ${dial.label} from Speed-Dial?",
+                            confirmLabel = "Remove",
+                            isDestructive = true
+                        ) {
+                            store.removeCustomShortcut(dial.url)
+                            renderSpeedDialShortcuts()
+                        }
                         true
                     }
                 }
@@ -7229,28 +7834,80 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showAddShortcutDialog() {
-        val layout = LinearLayout(this).apply {
+        val sheet = BottomSheetDialog(this, R.style.KineticBottomSheetDialog)
+        val dp = resources.displayMetrics.density
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 24, 48, 8)
+            setPadding((20 * dp).toInt(), (16 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
         }
-        val nameInput = EditText(this).apply { hint = "Shortcut Name (e.g. GitHub)" }
-        val urlField = EditText(this).apply { hint = "URL (e.g. github.com)" }
-        layout.addView(nameInput)
-        layout.addView(urlField)
-
-        AlertDialog.Builder(this, R.style.KineticAlertDialog)
-            .setTitle("Add Speed-Dial Shortcut")
-            .setView(layout)
-            .setPositiveButton("Add") { _, _ ->
-                val rawUrl = urlField.text.toString().trim()
-                if (rawUrl.isNotEmpty()) {
-                    val normalized = UrlSanitizer.normalizeInput(rawUrl, store.httpsFirst, store.searchEngine)
-                    store.addCustomShortcut(nameInput.text.toString().trim(), normalized)
-                    renderSpeedDialShortcuts()
-                }
+        val titleTv = TextView(this).apply {
+            text = "Add Speed-Dial Shortcut"
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+        }
+        val nameInput = EditText(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (48 * dp).toInt()
+            ).apply { topMargin = (14 * dp).toInt() }
+            hint = "Shortcut Name (e.g. GitHub)"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted_lavender))
+            background = KineticThemeManager.makeRoundedDrawable(
+                this@MainActivity, activeTheme.cardColor, activeTheme.rimColor, 24f, 1f
+            )
+            setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
+            isSingleLine = true
+        }
+        val urlField = EditText(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (48 * dp).toInt()
+            ).apply { topMargin = (10 * dp).toInt() }
+            hint = "URL (e.g. github.com)"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted_lavender))
+            background = KineticThemeManager.makeRoundedDrawable(
+                this@MainActivity, activeTheme.cardColor, activeTheme.rimColor, 24f, 1f
+            )
+            setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
+            isSingleLine = true
+        }
+        val addBtn = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                (48 * dp).toInt()
+            ).apply { topMargin = (16 * dp).toInt() }
+            gravity = Gravity.CENTER
+            text = "Add Shortcut"
+            textSize = 14f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(activeTheme.secondaryColor)
+            background = KineticThemeManager.makeRoundedDrawable(
+                this@MainActivity, activeTheme.cardColor, activeTheme.accentColor, 24f, 1.5f
+            )
+            isClickable = true
+            isFocusable = true
+        }
+        attachSpringFeedback(addBtn)
+        addBtn.setOnClickListener {
+            val rawUrl = urlField.text.toString().trim()
+            if (rawUrl.isNotEmpty()) {
+                val normalized = UrlSanitizer.normalizeInput(rawUrl, store.httpsFirst, store.searchEngine)
+                store.addCustomShortcut(nameInput.text.toString().trim(), normalized)
+                renderSpeedDialShortcuts()
+                sheet.dismiss()
+            } else {
+                Toast.makeText(this, "Enter a URL first", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+        root.addView(titleTv)
+        root.addView(nameInput)
+        root.addView(urlField)
+        root.addView(addBtn)
+        sheet.setContentView(root)
+        sheet.show()
     }
 
     private fun setupTopUrlBar() {
@@ -7269,20 +7926,33 @@ class MainActivity : AppCompatActivity() {
 
         urlInput.setOnFocusChangeListener { _, hasFocus ->
             (urlInput.parent as? View)?.let { pill ->
-                pill.setBackgroundResource(
-                    if (hasFocus) R.drawable.bg_search_pill_focused else R.drawable.bg_search_pill
-                )
-                pill.animate()
-                    .scaleX(if (hasFocus) 1.012f else 1f)
-                    .scaleY(if (hasFocus) 1.012f else 1f)
-                    .setDuration(180L)
-                    .setInterpolator(FastOutSlowInInterpolator())
-                    .start()
+                pill.background = if (hasFocus) {
+                    KineticThemeManager.makeRoundedDrawable(
+                        this, activeTheme.elevatedColor, activeTheme.accentColor, 24f, 1.5f
+                    )
+                } else {
+                    KineticThemeManager.makeRoundedDrawable(
+                        this, activeTheme.cardColor, activeTheme.rimColor, 24f, 1f
+                    )
+                }
+                SpringAnimation(pill, DynamicAnimation.SCALE_X, if (hasFocus) 1.012f else 1f).apply {
+                    spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+                    spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                    start()
+                }
+                SpringAnimation(pill, DynamicAnimation.SCALE_Y, if (hasFocus) 1.012f else 1f).apply {
+                    spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+                    spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                    start()
+                }
             }
-            urlQuickActionsBar.visibility = if (hasFocus && !isFullscreenVideo && !isInPictureInPictureMode) {
-                View.VISIBLE
-            } else {
-                View.GONE
+            val tab = tabManager.activeTab
+            urlQuickActionsBar.visibility = if (hasFocus && !tab.isHome) View.VISIBLE else View.GONE
+            if (hasFocus) {
+                if (!tab.isHome) urlInput.setText(tab.url)
+                urlInput.post { urlInput.selectAll() }
+            } else if (!tab.isHome) {
+                urlInput.setText(formatDomainHighlightedUrl(tab.url))
             }
         }
 
@@ -7377,23 +8047,31 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun runFindInPage(query: String, forward: Boolean) {
-        if (query.isBlank()) return
+        val trimmed = query.trim()
+        if (trimmed.isBlank()) return
         val tab = tabManager.activeTab
         when (tab.engineType) {
             EngineType.TURBO_CHROMIUM -> {
                 webViews[tab.id]?.let { wv ->
-                    wv.findAllAsync(query)
-                    wv.findNext(forward)
+                    if (trimmed == lastFindQuery) {
+                        wv.findNext(forward)
+                    } else {
+                        lastFindQuery = trimmed
+                        wv.findAllAsync(trimmed)
+                        wv.findNext(forward)
+                    }
                 }
             }
             EngineType.SHIELD_GECKO -> {
+                lastFindQuery = trimmed
                 val flags = if (forward) 0 else GeckoSession.FINDER_FIND_BACKWARDS
-                geckoSessions[tab.id]?.finder?.find(query, flags)
+                geckoSessions[tab.id]?.finder?.find(trimmed, flags)
             }
         }
     }
 
     private fun closeFindBar() {
+        lastFindQuery = ""
         findInPageBar.visibility = View.GONE
         hideKeyboard(findInput)
         val tab = tabManager.activeTab
@@ -7412,6 +8090,7 @@ class MainActivity : AppCompatActivity() {
         dockForwardBtn.setOnClickListener { navigateForwardActiveTab() }
 
         dockCenterKBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             val tab = tabManager.activeTab
             if (!tab.isHome) {
                 tab.url = UrlSanitizer.HOME_URL
@@ -7424,6 +8103,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         dockCenterKBtn.setOnLongClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             confirmBurnSession()
             true
         }
@@ -7531,7 +8211,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 val tab = tabManager.activeTab
                 when (tab.engineType) {
-                    EngineType.SHIELD_GECKO -> activeGeckoMediaSession?.play()
+                    EngineType.SHIELD_GECKO -> geckoMediaSessions[tab.id]?.play()
                     EngineType.TURBO_CHROMIUM -> {
                         webViews[tab.id]?.let { wv ->
                             wv.resumeTimers()
@@ -7546,7 +8226,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 val tab = tabManager.activeTab
                 when (tab.engineType) {
-                    EngineType.SHIELD_GECKO -> activeGeckoMediaSession?.pause()
+                    EngineType.SHIELD_GECKO -> geckoMediaSessions[tab.id]?.pause()
                     EngineType.TURBO_CHROMIUM -> {
                         webViews[tab.id]?.evaluateJavascript(PRIMARY_MEDIA_PAUSE_JS, null)
                     }
@@ -7558,7 +8238,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 val tab = tabManager.activeTab
                 when (tab.engineType) {
-                    EngineType.SHIELD_GECKO -> activeGeckoMediaSession?.nextTrack()
+                    EngineType.SHIELD_GECKO -> geckoMediaSessions[tab.id]?.nextTrack()
                     EngineType.TURBO_CHROMIUM -> {
                         webViews[tab.id]?.evaluateJavascript(
                             "(function(){var b=document.querySelector('.ytp-next-button');if(b){b.click();return;}var m=document.querySelector('video,audio');if(m){m.currentTime=Math.min(m.duration||0,m.currentTime+15);}})();",
@@ -7573,7 +8253,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 val tab = tabManager.activeTab
                 when (tab.engineType) {
-                    EngineType.SHIELD_GECKO -> activeGeckoMediaSession?.previousTrack()
+                    EngineType.SHIELD_GECKO -> geckoMediaSessions[tab.id]?.previousTrack()
                     EngineType.TURBO_CHROMIUM -> {
                         webViews[tab.id]?.evaluateJavascript(
                             "(function(){var m=document.querySelector('video,audio');if(m){m.currentTime=Math.max(0,m.currentTime-15);}})();",
@@ -7612,7 +8292,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun stopMediaPlaybackState() {
         isMediaPlaying = false
-        activeGeckoMediaSession = null
         MediaPlaybackService.stop(this)
     }
 
@@ -7629,9 +8308,7 @@ class MainActivity : AppCompatActivity() {
                 oldWv.onPause()
             }
         }
-        if (geckoSessions.containsKey(previousTabId)) {
-            activeGeckoMediaSession?.pause()
-        }
+        geckoMediaSessions[previousTabId]?.pause()
         stopMediaPlaybackState()
     }
 
@@ -7832,9 +8509,9 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
-            dm?.enqueue(request)
+            val enqueuedId = dm?.enqueue(request) ?: -1L
             if (!dl.isPrivate) {
-                store.addDownload(fileName, dl.url)
+                store.addDownload(fileName, dl.url, enqueuedId)
             }
             Toast.makeText(this, "Downloading $fileName", Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
@@ -7902,8 +8579,21 @@ class MainActivity : AppCompatActivity() {
             EngineType.SHIELD_GECKO -> {
                 destroyWebViewForTab(tab.id)
                 val gv = getOrCreateGeckoView(tab)
-                attachEngineView(gv)
-                geckoSessions[tab.id]?.loadUri(resolved)
+                if (gv != null) {
+                    attachEngineView(gv)
+                    geckoSessions[tab.id]?.loadUri(resolved)
+                } else if (tab.isPrivate) {
+                    showBrowserErrorOverlay(
+                        title = "Private Engine Unavailable",
+                        detail = "Isolated Gecko engine could not start on this device."
+                    )
+                } else {
+                    tab.engineType = EngineType.TURBO_CHROMIUM
+                    val wv = getOrCreateWebView(tab)
+                    attachEngineView(wv)
+                    wv.onResume()
+                    wv.loadUrl(resolved)
+                }
             }
         }
         updateChromeForActiveTab()
@@ -7942,9 +8632,17 @@ class MainActivity : AppCompatActivity() {
             EngineType.SHIELD_GECKO -> {
                 destroyWebViewForTab(tab.id)
                 val gv = getOrCreateGeckoView(tab)
-                attachEngineView(gv)
-                geckoSessions[tab.id]?.loadUri(currentUrl)
-                Toast.makeText(this, "Switched to Shield Gecko", Toast.LENGTH_SHORT).show()
+                if (gv != null) {
+                    attachEngineView(gv)
+                    geckoSessions[tab.id]?.loadUri(currentUrl)
+                    Toast.makeText(this, "Switched to Shield Gecko", Toast.LENGTH_SHORT).show()
+                } else {
+                    tab.engineType = EngineType.TURBO_CHROMIUM
+                    val wv = getOrCreateWebView(tab)
+                    attachEngineView(wv)
+                    wv.onResume()
+                    wv.loadUrl(currentUrl)
+                }
             }
         }
         updateChromeForActiveTab()
@@ -8016,6 +8714,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderActiveTab(animateDirection: Int) {
         val tab = tabManager.activeTab
+        if (previousRenderedTabId != tab.id) {
+            lastFindQuery = ""
+        }
         pauseInactiveTabMedia(previousRenderedTabId, tab.id)
         previousRenderedTabId = tab.id
 
@@ -8031,6 +8732,7 @@ class MainActivity : AppCompatActivity() {
             engineHost.removeAllViews()
             swipeRefreshLayout.isRefreshing = false
             swipeRefreshLayout.visibility = View.GONE
+            hideBrowserErrorOverlay()
             homeScreen.visibility = View.VISIBLE
             animateViewportTransition(homeScreen, animateDirection)
             playHomeEntranceChoreography()
@@ -8051,9 +8753,22 @@ class MainActivity : AppCompatActivity() {
                 EngineType.SHIELD_GECKO -> {
                     val existing = geckoViews[tab.id]
                     val gv = existing ?: getOrCreateGeckoView(tab)
-                    attachEngineView(gv)
-                    if (existing == null) {
-                        geckoSessions[tab.id]?.loadUri(UrlSanitizer.sanitize(tab.url, store.httpsFirst))
+                    if (gv != null) {
+                        attachEngineView(gv)
+                        if (existing == null) {
+                            geckoSessions[tab.id]?.loadUri(UrlSanitizer.sanitize(tab.url, store.httpsFirst))
+                        }
+                    } else if (tab.isPrivate) {
+                        showBrowserErrorOverlay(
+                            title = "Private Engine Unavailable",
+                            detail = "Isolated Gecko engine could not start on this device."
+                        )
+                    } else {
+                        tab.engineType = EngineType.TURBO_CHROMIUM
+                        val wv = getOrCreateWebView(tab)
+                        attachEngineView(wv)
+                        wv.onResume()
+                        wv.loadUrl(UrlSanitizer.sanitize(tab.url, store.httpsFirst))
                     }
                 }
             }
@@ -8156,6 +8871,14 @@ class MainActivity : AppCompatActivity() {
             }
 
             applyWebViewNightMode(settings, store.nightMode)
+            if (store.fingerprintProtection &&
+                WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+            ) {
+                try {
+                    WebViewCompat.addDocumentStartJavaScript(this, FINGERPRINT_SHIELD_JS, setOf("*"))
+                } catch (_: Exception) {
+                }
+            }
             addJavascriptInterface(KineticMediaBridge(tab.id), "KineticMedia")
 
             setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
@@ -8220,18 +8943,40 @@ class MainActivity : AppCompatActivity() {
                     return super.shouldInterceptRequest(view, request)
                 }
 
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError
+                ) {
+                    super.onReceivedError(view, request, error)
+                    if (request.isForMainFrame && tabManager.activeTab.id == tab.id) {
+                        swipeRefreshLayout.isRefreshing = false
+                        val desc = error.description?.toString()?.takeIf { it.isNotBlank() }
+                            ?: "Unable to reach ${UrlSanitizer.extractHost(request.url?.toString().orEmpty())}"
+                        showBrowserErrorOverlay(
+                            title = "Page Could Not Load",
+                            detail = desc,
+                            sslHandler = null
+                        )
+                    }
+                }
+
                 override fun onReceivedSslError(
                     view: WebView,
                     handler: SslErrorHandler,
                     error: SslError
                 ) {
                     if (store.strictSsl) {
-                        handler.cancel()
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Blocked insecure SSL certificate",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        if (tabManager.activeTab.id == tab.id) {
+                            swipeRefreshLayout.isRefreshing = false
+                            showBrowserErrorOverlay(
+                                title = "Insecure SSL Certificate Blocked",
+                                detail = "Strict SSL Shield blocked ${UrlSanitizer.extractHost(error.url ?: tab.url)} because its security certificate could not be verified.",
+                                sslHandler = handler
+                            )
+                        } else {
+                            handler.cancel()
+                        }
                     } else {
                         handler.proceed()
                     }
@@ -8239,6 +8984,9 @@ class MainActivity : AppCompatActivity() {
 
                 override fun onPageCommitVisible(view: WebView, url: String?) {
                     super.onPageCommitVisible(view, url)
+                    if (tabManager.activeTab.id == tab.id) {
+                        hideBrowserErrorOverlay()
+                    }
                     if (store.fingerprintProtection) {
                         view.evaluateJavascript(FINGERPRINT_SHIELD_JS, null)
                     }
@@ -8347,10 +9095,19 @@ class MainActivity : AppCompatActivity() {
         return webView
     }
 
-    private fun getOrCreateGeckoView(tab: BrowserTab): GeckoView {
+    private fun getOrCreateGeckoView(tab: BrowserTab): GeckoView? {
         geckoViews[tab.id]?.let { return it }
 
-        val runtime = GeckoEngineHolder.getOrCreateRuntime(this, store.nightMode)
+        val runtime = runCatching {
+            GeckoEngineHolder.getOrCreateRuntime(this, store.nightMode)
+        }.getOrElse {
+            Toast.makeText(
+                this,
+                "Shield Gecko unavailable — switched to Turbo Chromium",
+                Toast.LENGTH_SHORT
+            ).show()
+            return null
+        }
         GeckoEngineHolder.syncExtensionConfig(store.blockAdsAndTrackers, store.youtubeAdSkipEnabled)
 
         val sessionSettingsBuilder = GeckoSessionSettings.Builder()
@@ -8417,13 +9174,19 @@ class MainActivity : AppCompatActivity() {
                 uri: String?,
                 error: WebRequestError
             ): GeckoResult<String>? {
-                if (error.category == WebRequestError.ERROR_CATEGORY_SECURITY) {
-                    runOnUiThread {
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Blocked insecure SSL certificate",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                runOnUiThread {
+                    if (tabManager.activeTab.id == tab.id) {
+                        swipeRefreshLayout.isRefreshing = false
+                        val isSec = error.category == WebRequestError.ERROR_CATEGORY_SECURITY
+                        showBrowserErrorOverlay(
+                            title = if (isSec) "Insecure SSL Certificate Blocked" else "Page Could Not Load",
+                            detail = if (isSec) {
+                                "Shield Gecko blocked ${UrlSanitizer.extractHost(uri.orEmpty())} due to an untrusted security certificate."
+                            } else {
+                                "Shield Gecko could not load ${UrlSanitizer.extractHost(uri.orEmpty())} (code ${error.code})."
+                            },
+                            sslHandler = null
+                        )
                     }
                 }
                 return null
@@ -8435,6 +9198,7 @@ class MainActivity : AppCompatActivity() {
                 tab.isLoading = true
                 tab.progress = 15
                 if (tabManager.activeTab.id == tab.id) {
+                    hideBrowserErrorOverlay()
                     updateProgressBar(tab)
                 }
             }
@@ -8528,12 +9292,15 @@ class MainActivity : AppCompatActivity() {
 
         session.mediaSessionDelegate = object : MediaSession.Delegate {
             override fun onActivated(session: GeckoSession, mediaSession: MediaSession) {
-                activeGeckoMediaSession = mediaSession
+                geckoMediaSessions[tab.id] = mediaSession
             }
 
             override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
-                if (activeGeckoMediaSession === mediaSession) {
-                    stopMediaPlaybackState()
+                if (geckoMediaSessions[tab.id] === mediaSession) {
+                    geckoMediaSessions.remove(tab.id)
+                    if (tabManager.activeTab.id == tab.id) {
+                        stopMediaPlaybackState()
+                    }
                 }
             }
 
@@ -8542,7 +9309,8 @@ class MainActivity : AppCompatActivity() {
                 mediaSession: MediaSession,
                 meta: MediaSession.Metadata
             ) {
-                activeGeckoMediaSession = mediaSession
+                geckoMediaSessions[tab.id] = mediaSession
+                if (tabManager.activeTab.id != tab.id) return
                 val title = meta.title?.takeIf { it.isNotBlank() } ?: tab.title
                 val artist = meta.artist?.takeIf { it.isNotBlank() } ?: "KINETIC Shield"
                 currentMediaTitle = title
@@ -8553,18 +9321,25 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onPlay(session: GeckoSession, mediaSession: MediaSession) {
-                activeGeckoMediaSession = mediaSession
-                onMediaPlaybackUpdated(true, currentMediaTitle.ifBlank { tab.title }, currentMediaSubtitle)
+                geckoMediaSessions[tab.id] = mediaSession
+                if (tabManager.activeTab.id == tab.id) {
+                    onMediaPlaybackUpdated(true, currentMediaTitle.ifBlank { tab.title }, currentMediaSubtitle)
+                }
             }
 
             override fun onPause(session: GeckoSession, mediaSession: MediaSession) {
-                activeGeckoMediaSession = mediaSession
-                onMediaPlaybackUpdated(false, currentMediaTitle.ifBlank { tab.title }, currentMediaSubtitle)
+                geckoMediaSessions[tab.id] = mediaSession
+                if (tabManager.activeTab.id == tab.id) {
+                    onMediaPlaybackUpdated(false, currentMediaTitle.ifBlank { tab.title }, currentMediaSubtitle)
+                }
             }
 
             override fun onStop(session: GeckoSession, mediaSession: MediaSession) {
-                if (activeGeckoMediaSession === mediaSession) {
-                    stopMediaPlaybackState()
+                if (geckoMediaSessions[tab.id] === mediaSession) {
+                    geckoMediaSessions.remove(tab.id)
+                    if (tabManager.activeTab.id == tab.id) {
+                        stopMediaPlaybackState()
+                    }
                 }
             }
         }
@@ -8601,19 +9376,15 @@ class MainActivity : AppCompatActivity() {
                     audio?.firstOrNull() as GeckoSession.PermissionDelegate.MediaSource?
 
                 runOnUiThread {
-                    AlertDialog.Builder(this@MainActivity, R.style.KineticAlertDialog)
-                        .setTitle("Media Permission")
-                        .setMessage("Allow $uri to access camera or microphone?")
-                        .setPositiveButton("Allow") { _, _ ->
-                            callback.grant(videoSource, audioSource)
-                        }
-                        .setNegativeButton("Deny") { _, _ ->
-                            callback.reject()
-                        }
-                        .setOnCancelListener {
-                            callback.reject()
-                        }
-                        .show()
+                    showKineticConfirmSheet(
+                        title = "Media Permission",
+                        message = "Allow $uri to access camera or microphone?",
+                        confirmLabel = "Allow",
+                        isDestructive = false,
+                        onCancel = { callback.reject() }
+                    ) {
+                        callback.grant(videoSource, audioSource)
+                    }
                 }
             }
         }
@@ -8646,12 +9417,16 @@ class MainActivity : AppCompatActivity() {
             (gv.parent as? ViewGroup)?.removeView(gv)
             gv.releaseSession()
         }
+        geckoMediaSessions.remove(tabId)
         geckoSessions.remove(tabId)?.let { session ->
             session.close()
         }
     }
 
     private fun destroyEnginesForTab(tabId: String) {
+        if (tabManager.activeTab.id == tabId) {
+            lastFindQuery = ""
+        }
         destroyWebViewForTab(tabId)
         destroyGeckoForTab(tabId)
     }
@@ -8666,7 +9441,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (!urlInput.hasFocus()) {
-            urlInput.setText(if (tab.isHome) "" else tab.url)
+            urlInput.setText(if (tab.isHome) "" else formatDomainHighlightedUrl(tab.url))
         }
 
         lockIcon.setImageResource(if (tab.isPrivate) R.drawable.ic_private_mask else R.drawable.ic_lock)
@@ -8701,12 +9476,10 @@ class MainActivity : AppCompatActivity() {
             } else {
                 telemetryBlockedCount.text = totalBlocked.toString()
             }
-            telemetryShieldStatus.text = if (store.blockAdsAndTrackers) "Kinetic Shield active" else "Shield paused"
-            val savedKb = totalBlocked * 42
-            telemetryDataSaved.text = if (savedKb >= 1024) {
-                String.format(Locale.US, "%.1f MB", savedKb / 1024.0)
-            } else {
-                "$savedKb KB"
+            telemetryShieldStatus.text = if (store.blockAdsAndTrackers) "Strict ETP + AdBlock" else "Shield paused"
+            telemetryDataSaved.text = when (tab.engineType) {
+                EngineType.TURBO_CHROMIUM -> "Turbo"
+                EngineType.SHIELD_GECKO -> "Shield"
             }
             telemetryEngineStatus.text = when (tab.engineType) {
                 EngineType.TURBO_CHROMIUM -> "Turbo Chromium"
@@ -8721,17 +9494,26 @@ class MainActivity : AppCompatActivity() {
         targetIndex: Int,
         onComplete: (() -> Unit)?
     ) {
+        capsule.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         val innerW = capsule.width - capsule.paddingStart - capsule.paddingEnd
         val segW = if (innerW > 0) innerW / 3f else indicator.width.toFloat()
-        indicator.setBackgroundResource(
-            if (targetIndex == 2) R.drawable.bg_segmented_thumb_azure else R.drawable.bg_segmented_thumb
+        val targetStroke = if (targetIndex == 2) activeTheme.secondaryColor else activeTheme.accentColor
+        indicator.background = KineticThemeManager.makeRoundedDrawable(
+            this, activeTheme.cardColor, targetStroke, 22f, 1.5f
         )
-        indicator.animate()
-            .translationX(segW * targetIndex)
-            .setDuration(220L)
-            .setInterpolator(FastOutSlowInInterpolator())
-            .withEndAction { onComplete?.invoke() }
-            .start()
+        val targetX = segW * targetIndex
+        var completed = false
+        val spring = SpringAnimation(indicator, DynamicAnimation.TRANSLATION_X, targetX).apply {
+            spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+            spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+            addEndListener { _, canceled, _, _ ->
+                if (!canceled && !completed) {
+                    completed = true
+                    onComplete?.invoke()
+                }
+            }
+        }
+        spring.start()
     }
 
     private fun playHomeEntranceChoreography() {
@@ -9000,14 +9782,16 @@ class MainActivity : AppCompatActivity() {
                                     val dx = card.translationX
                                     draggingHorizontal = false
                                     if (kotlin.math.abs(dx) >= dismissThreshold) {
+                                        card.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                         dismissCard(if (dx < 0f) -1f else 1f)
                                     } else {
-                                        card.animate()
-                                            .translationX(0f)
-                                            .alpha(1f)
-                                            .setDuration(160L)
-                                            .setInterpolator(springOvershoot)
-                                            .start()
+                                        card.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                        SpringAnimation(card, DynamicAnimation.TRANSLATION_X, 0f).apply {
+                                            spring.stiffness = SpringForce.STIFFNESS_MEDIUM
+                                            spring.dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCE
+                                            start()
+                                        }
+                                        card.animate().alpha(1f).setDuration(140L).start()
                                     }
                                     true
                                 } else {
@@ -9056,6 +9840,7 @@ class MainActivity : AppCompatActivity() {
             populateCards()
         }
 
+        applyThemeToDialogRoot(root, isBottomSheet = false)
         populateCards()
         dialog.setContentView(root)
         dialog.show()
@@ -9185,11 +9970,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
+        view.findViewById<View>(R.id.menuBurnSession).setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
             dialog.dismiss()
-            Toast.makeText(this, "KINETIC v2.3.0 (Build 13) — Glass-Obsidian", Toast.LENGTH_SHORT).show()
+            confirmBurnSession()
         }
 
+        view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
+            dialog.dismiss()
+            Toast.makeText(this, "KINETIC v2.4.0 (Build 14) — ${activeTheme.label}", Toast.LENGTH_SHORT).show()
+        }
+
+        applyThemeToDialogRoot(view, isBottomSheet = true)
+        view.findViewById<View>(R.id.menuAboutCard)?.background =
+            KineticThemeManager.makeRoundedDrawable(this, activeTheme.cardColor, activeTheme.rimColor, 18f, 1f)
         dialog.setContentView(view)
         dialog.show()
     }
@@ -9312,6 +10106,7 @@ class MainActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
+        applyThemeToDialogRoot(root, isBottomSheet = false)
         renderList("")
         dialog.setContentView(root)
         dialog.show()
@@ -9329,11 +10124,19 @@ class MainActivity : AppCompatActivity() {
                 if (!tab.isHome) {
                     store.addBookmark(tab.title, tab.url)
                     Toast.makeText(this, "Bookmarked ${tab.title}", Toast.LENGTH_SHORT).show()
+                    refresh()
                 } else {
-                    store.clearBookmarks()
-                    Toast.makeText(this, "Bookmarks cleared", Toast.LENGTH_SHORT).show()
+                    showKineticConfirmSheet(
+                        title = "Clear All Bookmarks?",
+                        message = "This will permanently remove all saved bookmarks.",
+                        confirmLabel = "Clear All",
+                        isDestructive = true
+                    ) {
+                        store.clearBookmarks()
+                        Toast.makeText(this, "Bookmarks cleared", Toast.LENGTH_SHORT).show()
+                        refresh()
+                    }
                 }
-                refresh()
             },
             onItemClick = { navigateActiveTab(it.url) },
             onItemDelete = { store.removeBookmark(it.url) }
@@ -9347,9 +10150,16 @@ class MainActivity : AppCompatActivity() {
             emptyMessage = "No browsing history yet.",
             loadItems = { store.getHistory() },
             onActionClick = { refresh ->
-                store.clearHistory()
-                Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show()
-                refresh()
+                showKineticConfirmSheet(
+                    title = "Clear Browsing History?",
+                    message = "This will permanently delete your saved browsing history.",
+                    confirmLabel = "Clear All",
+                    isDestructive = true
+                ) {
+                    store.clearHistory()
+                    Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show()
+                    refresh()
+                }
             },
             onItemClick = { navigateActiveTab(it.url) },
             onItemDelete = { store.removeHistory(it.url) }
@@ -9369,12 +10179,32 @@ class MainActivity : AppCompatActivity() {
                 }
             },
             onItemClick = { entry ->
-                try {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(entry.url)))
+                val opened = try {
+                    if (entry.downloadId > 0L) {
+                        val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
+                        val fileUri = dm?.getUriForDownloadedFile(entry.downloadId)
+                        if (fileUri != null) {
+                            val mime = dm.getMimeTypeForDownloadedFile(entry.downloadId) ?: "*/*"
+                            val intent = Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(fileUri, mime)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(intent)
+                            true
+                        } else {
+                            false
+                        }
+                    } else {
+                        false
+                    }
                 } catch (_: Exception) {
+                    false
+                }
+                if (!opened) {
                     try {
                         startActivity(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
                     } catch (_: Exception) {
+                        Toast.makeText(this, "Open Android Downloads app to view file", Toast.LENGTH_SHORT).show()
                     }
                 }
             },
@@ -9450,24 +10280,207 @@ class MainActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    private fun showKineticConfirmSheet(
+        title: String,
+        message: String,
+        confirmLabel: String,
+        isDestructive: Boolean = false,
+        onCancel: (() -> Unit)? = null,
+        onConfirm: () -> Unit
+    ) {
+        val sheet = BottomSheetDialog(this, R.style.KineticBottomSheetDialog)
+        val dp = resources.displayMetrics.density
+        var acted = false
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((20 * dp).toInt(), (18 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
+        }
+        val titleTv = TextView(this).apply {
+            text = title
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+        }
+        val msgTv = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (10 * dp).toInt() }
+            text = message
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.muted_lavender))
+        }
+        val btnRow = LinearLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = (18 * dp).toInt() }
+            orientation = LinearLayout.HORIZONTAL
+        }
+        val cancelBtn = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f)
+            gravity = Gravity.CENTER
+            text = "Cancel"
+            textSize = 14f
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+            background = KineticThemeManager.makeRoundedDrawable(
+                this@MainActivity, activeTheme.cardColor, activeTheme.rimColor, 24f, 1f
+            )
+            isClickable = true
+            isFocusable = true
+        }
+        val confirmStroke = if (isDestructive) ContextCompat.getColor(this, R.color.neon_magenta) else activeTheme.accentColor
+        val confirmBtn = TextView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f).apply {
+                marginStart = (10 * dp).toInt()
+            }
+            gravity = Gravity.CENTER
+            text = confirmLabel
+            textSize = 14f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(if (isDestructive) ContextCompat.getColor(this@MainActivity, R.color.neon_magenta) else activeTheme.secondaryColor)
+            background = KineticThemeManager.makeRoundedDrawable(
+                this@MainActivity, activeTheme.cardColor, confirmStroke, 24f, 1.5f
+            )
+            isClickable = true
+            isFocusable = true
+        }
+        attachSpringFeedback(cancelBtn)
+        attachSpringFeedback(confirmBtn)
+        cancelBtn.setOnClickListener {
+            acted = true
+            sheet.dismiss()
+            onCancel?.invoke()
+        }
+        confirmBtn.setOnClickListener {
+            acted = true
+            sheet.dismiss()
+            onConfirm()
+        }
+        sheet.setOnDismissListener {
+            if (!acted) onCancel?.invoke()
+        }
+        btnRow.addView(cancelBtn)
+        btnRow.addView(confirmBtn)
+        root.addView(titleTv)
+        root.addView(msgTv)
+        root.addView(btnRow)
+        sheet.setContentView(root)
+        sheet.show()
+    }
+
+    private fun showKineticSingleChoiceSheet(
+        title: String,
+        options: Array<String>,
+        selectedIndex: Int,
+        onSelected: (Int) -> Unit
+    ) {
+        val sheet = BottomSheetDialog(this, R.style.KineticBottomSheetDialog)
+        val dp = resources.displayMetrics.density
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((20 * dp).toInt(), (18 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
+        }
+        val titleTv = TextView(this).apply {
+            text = title
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+            setPadding(0, 0, 0, (12 * dp).toInt())
+        }
+        root.addView(titleTv)
+        options.forEachIndexed { idx, label ->
+            val isSel = idx == selectedIndex
+            val row = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    (50 * dp).toInt()
+                ).apply { bottomMargin = (8 * dp).toInt() }
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding((16 * dp).toInt(), 0, (16 * dp).toInt(), 0)
+                text = if (isSel) "$label  •  Active" else label
+                textSize = 14f
+                typeface = Typeface.create("sans-serif-medium", if (isSel) Typeface.BOLD else Typeface.NORMAL)
+                setTextColor(if (isSel) activeTheme.secondaryColor else ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+                background = KineticThemeManager.makeRoundedDrawable(
+                    this@MainActivity,
+                    activeTheme.cardColor,
+                    if (isSel) activeTheme.accentColor else activeTheme.rimColor,
+                    18f,
+                    if (isSel) 1.5f else 1f
+                )
+                isClickable = true
+                isFocusable = true
+            }
+            attachSpringFeedback(row)
+            row.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                sheet.dismiss()
+                onSelected(idx)
+            }
+            root.addView(row)
+        }
+        sheet.setContentView(root)
+        sheet.show()
+    }
+
     private fun showExtensionsDialog() {
-        val labels = arrayOf("YouTube 0ms Ad-Skipper", "Tracker Shield (AdBlock)")
-        val checked = booleanArrayOf(store.youtubeAdSkipEnabled, store.blockAdsAndTrackers)
-        AlertDialog.Builder(this, R.style.KineticAlertDialog)
-            .setTitle("KINETIC Extensions")
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
-                if (which == 0) {
-                    store.youtubeAdSkipEnabled = isChecked
-                } else {
-                    store.blockAdsAndTrackers = isChecked
-                }
-                GeckoEngineHolder.syncExtensionConfig(
-                    store.blockAdsAndTrackers,
-                    store.youtubeAdSkipEnabled
+        val sheet = BottomSheetDialog(this, R.style.KineticBottomSheetDialog)
+        val dp = resources.displayMetrics.density
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((20 * dp).toInt(), (18 * dp).toInt(), (20 * dp).toInt(), (24 * dp).toInt())
+        }
+        val titleTv = TextView(this).apply {
+            text = "KINETIC Extensions"
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+            setPadding(0, 0, 0, (12 * dp).toInt())
+        }
+        root.addView(titleTv)
+
+        fun addToggleRow(label: String, initial: Boolean, onToggle: (Boolean) -> Unit) {
+            val row = LinearLayout(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    (54 * dp).toInt()
+                ).apply { bottomMargin = (10 * dp).toInt() }
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding((16 * dp).toInt(), 0, (14 * dp).toInt(), 0)
+                background = KineticThemeManager.makeRoundedDrawable(
+                    this@MainActivity, activeTheme.cardColor, activeTheme.rimColor, 18f, 1f
                 )
             }
-            .setPositiveButton("Done", null)
-            .show()
+            val tv = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                text = label
+                textSize = 14f
+                typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ice_white))
+            }
+            val sw = SwitchCompat(this).apply {
+                isChecked = initial
+                setOnCheckedChangeListener { _, checked -> onToggle(checked) }
+            }
+            row.addView(tv)
+            row.addView(sw)
+            root.addView(row)
+        }
+
+        addToggleRow("YouTube 0ms Ad-Skipper", store.youtubeAdSkipEnabled) { checked ->
+            store.youtubeAdSkipEnabled = checked
+            GeckoEngineHolder.syncExtensionConfig(store.blockAdsAndTrackers, store.youtubeAdSkipEnabled)
+        }
+        addToggleRow("Tracker Shield (AdBlock)", store.blockAdsAndTrackers) { checked ->
+            store.blockAdsAndTrackers = checked
+            GeckoEngineHolder.syncExtensionConfig(store.blockAdsAndTrackers, store.youtubeAdSkipEnabled)
+        }
+
+        sheet.setContentView(root)
+        sheet.show()
     }
 
     private fun showSettingsScreen() {
@@ -9503,6 +10516,25 @@ class MainActivity : AppCompatActivity() {
             store.fingerprintProtection = isChecked
         }
 
+        val themeValueTv = root.findViewById<TextView>(R.id.settingThemeValue)
+        val themeLabels = KineticThemeManager.themes.map { it.label }.toTypedArray()
+        val updateThemeLabel = {
+            val resolved = KineticThemeManager.resolve(store.themeId)
+            themeValueTv.text = resolved.label
+            themeValueTv.setTextColor(resolved.accentColor)
+        }
+        updateThemeLabel()
+        root.findViewById<View>(R.id.settingThemeRow).setOnClickListener {
+            val curIdx = KineticThemeManager.themes.indexOfFirst { it.id == store.themeId }.coerceAtLeast(0)
+            showKineticSingleChoiceSheet("Choose KINETIC Theme", themeLabels, curIdx) { which ->
+                store.themeId = KineticThemeManager.themes[which].id
+                applyActiveTheme()
+                updateThemeLabel()
+                renderSpeedDialShortcuts()
+                Toast.makeText(this, "Theme: ${KineticThemeManager.themes[which].label}", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         val searchKeys = arrayOf("google", "brave", "duckduckgo", "startpage")
         val searchLabels = arrayOf("Google", "Brave Search", "DuckDuckGo", "Startpage")
         val searchValueTv = root.findViewById<TextView>(R.id.settingSearchEngineValue)
@@ -9513,15 +10545,10 @@ class MainActivity : AppCompatActivity() {
         updateSearchLabel()
         root.findViewById<View>(R.id.settingSearchEngineRow).setOnClickListener {
             val currentIdx = searchKeys.indexOf(store.searchEngine).coerceAtLeast(0)
-            AlertDialog.Builder(this, R.style.KineticAlertDialog)
-                .setTitle("Search Engine")
-                .setSingleChoiceItems(searchLabels, currentIdx) { dlg, which ->
-                    store.searchEngine = searchKeys[which]
-                    updateSearchLabel()
-                    dlg.dismiss()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+            showKineticSingleChoiceSheet("Search Engine", searchLabels, currentIdx) { which ->
+                store.searchEngine = searchKeys[which]
+                updateSearchLabel()
+            }
         }
 
         val engineValueTv = root.findViewById<TextView>(R.id.settingDefaultEngineValue)
@@ -9532,15 +10559,10 @@ class MainActivity : AppCompatActivity() {
         root.findViewById<View>(R.id.settingDefaultEngineRow).setOnClickListener {
             val opts = arrayOf("Turbo Chromium", "Shield Gecko")
             val cur = if (store.defaultEngine == "shield") 1 else 0
-            AlertDialog.Builder(this, R.style.KineticAlertDialog)
-                .setTitle("Default Engine for New Tabs")
-                .setSingleChoiceItems(opts, cur) { dlg, which ->
-                    store.defaultEngine = if (which == 1) "shield" else "turbo"
-                    updateEngineLabel()
-                    dlg.dismiss()
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
+            showKineticSingleChoiceSheet("Default Engine for New Tabs", opts, cur) { which ->
+                store.defaultEngine = if (which == 1) "shield" else "turbo"
+                updateEngineLabel()
+            }
         }
 
         val swAutoPip = root.findViewById<SwitchCompat>(R.id.switchAutoPip)
@@ -9562,20 +10584,37 @@ class MainActivity : AppCompatActivity() {
         }
 
         root.findViewById<View>(R.id.settingClearCookiesRow).setOnClickListener {
-            try {
-                CookieManager.getInstance().removeAllCookies(null)
-                CookieManager.getInstance().flush()
-                GeckoEngineHolder.clearCookiesIfInitialized()
-                Toast.makeText(this, "Cookies cleared", Toast.LENGTH_SHORT).show()
-            } catch (_: Exception) {
+            showKineticConfirmSheet(
+                title = "Clear All Cookies?",
+                message = "This will sign you out of websites across Turbo Chromium and Shield Gecko.",
+                confirmLabel = "Clear Cookies",
+                isDestructive = true
+            ) {
+                try {
+                    CookieManager.getInstance().removeAllCookies(null)
+                    CookieManager.getInstance().flush()
+                    GeckoEngineHolder.clearCookiesIfInitialized()
+                    Toast.makeText(this, "Cookies cleared", Toast.LENGTH_SHORT).show()
+                } catch (_: Exception) {
+                }
             }
         }
 
         root.findViewById<View>(R.id.settingClearHistoryRow).setOnClickListener {
-            store.clearHistory()
-            Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show()
+            showKineticConfirmSheet(
+                title = "Clear Browsing History?",
+                message = "This will permanently delete all saved browsing history.",
+                confirmLabel = "Clear History",
+                isDestructive = true
+            ) {
+                store.clearHistory()
+                Toast.makeText(this, "History cleared", Toast.LENGTH_SHORT).show()
+            }
         }
 
+        applyThemeToDialogRoot(root, isBottomSheet = false)
+        root.findViewById<View>(R.id.settingThemeRow)?.background =
+            KineticThemeManager.makeRoundedDrawable(this, activeTheme.cardColor, activeTheme.rimColor, 18f, 1f)
         dialog.setContentView(root)
         dialog.show()
         val settingsScroll = (root as? ViewGroup)?.getChildAt(1) as? ScrollView
@@ -9608,15 +10647,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmBurnSession(onConfirmed: (() -> Unit)? = null) {
-        AlertDialog.Builder(this, R.style.KineticAlertDialog)
-            .setTitle("Burn Session?")
-            .setMessage("Burn Session? This will close all tabs and wipe all cookies, cache, and storage.")
-            .setPositiveButton("Burn") { _, _ ->
-                onConfirmed?.invoke()
-                executeBurnWipe()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        showKineticConfirmSheet(
+            title = "Burn Session?",
+            message = "This will close all tabs and wipe all cookies, cache, and storage across both engines.",
+            confirmLabel = "Burn Now",
+            isDestructive = true
+        ) {
+            onConfirmed?.invoke()
+            executeBurnWipe()
+        }
     }
 
     private fun executeBurnWipe() {
@@ -9668,16 +10707,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkPreviousCrashLog() {
         val crashLog = KineticApplication.consumeCrashLog(this) ?: return
-        AlertDialog.Builder(this, R.style.KineticAlertDialog)
-            .setTitle("KINETIC Recovered From Crash")
-            .setMessage(crashLog.take(2500))
-            .setPositiveButton("Copy Log") { _, _ ->
-                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                clipboard?.setPrimaryClip(ClipData.newPlainText("KINETIC Crash Log", crashLog))
-                Toast.makeText(this, "Crash log copied", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Dismiss", null)
-            .show()
+        showKineticConfirmSheet(
+            title = "KINETIC Recovered From Crash",
+            message = crashLog.take(1200),
+            confirmLabel = "Copy Log",
+            isDestructive = false
+        ) {
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            clipboard?.setPrimaryClip(ClipData.newPlainText("KINETIC Crash Log", crashLog))
+            Toast.makeText(this, "Crash log copied", Toast.LENGTH_SHORT).show()
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -9688,7 +10727,9 @@ class MainActivity : AppCompatActivity() {
         dialog.setContentView(view)
         activeReelDialog = dialog
 
-        val timerPill = view.findViewById<TextView>(R.id.reelTimerPill)
+        val zenBtn = view.findViewById<TextView>(R.id.reelZenBtn)
+        val speedBtn = view.findViewById<TextView>(R.id.reelSpeedBtn)
+        val muteBtn = view.findViewById<TextView>(R.id.reelMuteBtn)
         val shareBtn = view.findViewById<View>(R.id.reelShareBtn)
         val exitBtn = view.findViewById<View>(R.id.reelExitBtn)
         val progressBar = view.findViewById<ProgressBar>(R.id.reelProgressBar)
@@ -9698,27 +10739,37 @@ class MainActivity : AppCompatActivity() {
         val tabReelsLabel = view.findViewById<TextView>(R.id.reelTabReelsLabel)
         val tabInboxLabel = view.findViewById<TextView>(R.id.reelTabInboxLabel)
 
+        attachSpringFeedback(zenBtn)
+        attachSpringFeedback(speedBtn)
+        attachSpringFeedback(muteBtn)
         attachSpringFeedback(shareBtn)
         attachSpringFeedback(exitBtn)
         attachSpringFeedback(tabReels)
         attachSpringFeedback(tabInbox)
 
         var currentReelUrl = "https://www.instagram.com/reels/"
-        val timerHandler = Handler(Looper.getMainLooper())
-        var elapsedSeconds = 0
-        val timerTick = object : Runnable {
-            override fun run() {
-                val mins = elapsedSeconds / 60
-                val secs = elapsedSeconds % 60
-                timerPill.text = String.format(Locale.US, "%02d:%02d", mins, secs)
-                elapsedSeconds++
-                timerHandler.postDelayed(this, 1000L)
-            }
-        }
-        timerHandler.post(timerTick)
+        var zenEnabled = false
+        val speedSteps = floatArrayOf(1.0f, 1.25f, 1.5f, 2.0f)
+        var speedIdx = 0
+        var isMuted = false
 
-        val reelWebView = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#06050C"))
+        lateinit var reelWebView: WebView
+
+        fun applyReelPlaybackState() {
+            val rate = speedSteps[speedIdx]
+            val js = "(function(){" +
+                "window.__kineticReelRate=$rate;window.__kineticReelMuted=$isMuted;window.__kineticReelZen=$zenEnabled;" +
+                "document.querySelectorAll('video').forEach(function(v){v.playbackRate=$rate;v.muted=$isMuted;});" +
+                "var zs=document.getElementById('kinetic-reel-zen-css');" +
+                "if($zenEnabled){if(!zs){zs=document.createElement('style');zs.id='kinetic-reel-zen-css';" +
+                "zs.textContent='section main div[role=\"button\"] span,article ul,footer,header,div[role=\"complementary\"]{opacity:0.08!important;transition:opacity .2s!important;}';" +
+                "document.head&&document.head.appendChild(zs);}}else if(zs){zs.remove();}" +
+                "})();"
+            reelWebView.evaluateJavascript(js, null)
+        }
+
+        reelWebView = WebView(this).apply {
+            setBackgroundColor(activeTheme.canvasColor)
             setLayerType(View.LAYER_TYPE_HARDWARE, null)
             settings.apply {
                 javaScriptEnabled = true
@@ -9731,7 +10782,7 @@ class MainActivity : AppCompatActivity() {
                 mediaPlaybackRequiresUserGesture = false
             }
             CookieManager.getInstance().setAcceptCookie(true)
-            CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+            CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(v: WebView?, newProgress: Int) {
                     progressBar.progress = newProgress
@@ -9739,16 +10790,29 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    v: WebView,
+                    request: WebResourceRequest
+                ): WebResourceResponse? {
+                    val reqUrl = request.url?.toString()
+                    if (store.blockAdsAndTrackers && !request.isForMainFrame && AdBlockList.isBlocked(reqUrl)) {
+                        return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
+                    }
+                    return super.shouldInterceptRequest(v, request)
+                }
+
                 override fun onPageCommitVisible(v: WebView, url: String?) {
                     super.onPageCommitVisible(v, url)
                     if (!url.isNullOrBlank()) currentReelUrl = url
                     v.evaluateJavascript(REELS_MODE_SKIN_JS, null)
+                    applyReelPlaybackState()
                 }
 
                 override fun onPageFinished(v: WebView, url: String?) {
                     super.onPageFinished(v, url)
                     if (!url.isNullOrBlank()) currentReelUrl = url
                     v.evaluateJavascript(REELS_MODE_SKIN_JS, null)
+                    applyReelPlaybackState()
                 }
             }
         }
@@ -9760,6 +10824,36 @@ class MainActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
+
+        zenBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            zenEnabled = !zenEnabled
+            zenBtn.setBackgroundResource(
+                if (zenEnabled) R.drawable.bg_agent_pill_active else R.drawable.bg_exp_pill_inactive
+            )
+            zenBtn.setTextColor(
+                if (zenEnabled) activeTheme.secondaryColor else ContextCompat.getColor(this, R.color.ice_white)
+            )
+            applyReelPlaybackState()
+        }
+
+        speedBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            speedIdx = (speedIdx + 1) % speedSteps.size
+            val rate = speedSteps[speedIdx]
+            speedBtn.text = if (rate == 1.0f) "1.0x" else if (rate == 2.0f) "2.0x" else "${rate}x"
+            applyReelPlaybackState()
+        }
+
+        muteBtn.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            isMuted = !isMuted
+            muteBtn.text = if (isMuted) "Muted" else "Sound"
+            muteBtn.setTextColor(
+                if (isMuted) ContextCompat.getColor(this, R.color.neon_magenta) else activeTheme.secondaryColor
+            )
+            applyReelPlaybackState()
+        }
 
         fun setActiveReelTab(isReels: Boolean) {
             tabReels.setBackgroundResource(
@@ -9783,11 +10877,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         tabReels.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             setActiveReelTab(true)
             reelWebView.loadUrl("https://www.instagram.com/reels/")
         }
 
         tabInbox.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             setActiveReelTab(false)
             reelWebView.loadUrl("https://www.instagram.com/direct/inbox/")
         }
@@ -9818,7 +10914,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         dialog.setOnDismissListener {
-            timerHandler.removeCallbacksAndMessages(null)
             try {
                 reelWebView.stopLoading()
                 reelWebView.onPause()
@@ -9837,8 +10932,57 @@ class MainActivity : AppCompatActivity() {
         (view as? ViewGroup)?.let { playContainerStagger(it, staggerMs = 40L, liftDp = 20f) }
     }
 
+    private fun buildLocalExtractiveTldr(title: String, rawText: String): String {
+        val cleaned = rawText.replace(Regex("\\s+"), " ").trim()
+        if (cleaned.isBlank()) return "No readable article text found on this page."
+        val words = cleaned.split(" ").filter { it.isNotBlank() }
+        val wordCount = words.size
+        val readMins = ((wordCount + 199) / 200).coerceAtLeast(1)
+        val sentences = cleaned.split(Regex("(?<=[.!?])\\s+"))
+            .map { it.trim() }
+            .filter { it.length in 35..320 }
+        val topSentences = if (sentences.size <= 4) {
+            sentences
+        } else {
+            sentences.mapIndexed { idx, s ->
+                val bonus = if (idx < 3) 20 else 0
+                val score = s.length.coerceAtMost(180) + bonus
+                Triple(idx, score, s)
+            }.sortedByDescending { it.second }
+                .take(4)
+                .sortedBy { it.first }
+                .map { it.third }
+        }
+        return buildString {
+            if (title.isNotBlank()) append(title).append("\n")
+            append("$wordCount words  •  ~$readMins min read\n\n")
+            if (topSentences.isEmpty()) {
+                append(cleaned.take(420))
+            } else {
+                topSentences.forEachIndexed { i, s ->
+                    append("${i + 1}. $s")
+                    if (i < topSentences.lastIndex) append("\n\n")
+                }
+            }
+        }
+    }
+
     private fun openAgentModeDialog() {
         destroyAgentSession(showToast = false)
+        val runtime = runCatching {
+            GeckoEngineHolder.getOrCreateRuntime(this, store.nightMode)
+        }.getOrElse {
+            Toast.makeText(
+                this,
+                "Agent Mode unavailable (GeckoView init failed) — staying in Turbo Chromium",
+                Toast.LENGTH_SHORT
+            ).show()
+            if (::homeExpCapsule.isInitialized) {
+                slideExperienceCapsule(homeExpCapsule, expSlidingIndicator, 0, null)
+            }
+            return
+        }
+
         val dialog = Dialog(this, R.style.KineticFullScreenDialog)
         val view = LayoutInflater.from(this).inflate(R.layout.dialog_agent_mode, null)
         dialog.setContentView(view)
@@ -9866,8 +11010,12 @@ class MainActivity : AppCompatActivity() {
         attachSpringFeedback(missionStartpage)
 
         urlInput.setOnFocusChangeListener { v, hasFocus ->
-            v.setBackgroundResource(
-                if (hasFocus) R.drawable.bg_search_pill_focused else R.drawable.bg_search_pill
+            v.background = KineticThemeManager.makeRoundedDrawable(
+                this,
+                if (hasFocus) activeTheme.elevatedColor else activeTheme.cardColor,
+                if (hasFocus) activeTheme.accentColor else activeTheme.rimColor,
+                24f,
+                if (hasFocus) 1.5f else 1f
             )
         }
 
@@ -9875,15 +11023,36 @@ class MainActivity : AppCompatActivity() {
         var pendingAction: String? = null
         var pendingQuestion: String = ""
         var isSpeaking = false
-        var lastAnswerText = "Load a page or choose a mission to inspect links, read aloud, or run AI Q&A."
+        val ttsSpeedSteps = floatArrayOf(1.0f, 1.5f, 2.0f)
+        var ttsSpeedIdx = 0
+        var lastAnswerText = "Load a page to run offline Local TL;DR, Clean Links, TTS Audio, or Gemini Q&A."
         var activeCopilotSheet: BottomSheetDialog? = null
         var sheetAnswerText: TextView? = null
         var sheetReadAloudLabel: TextView? = null
+        var sheetTtsSpeedBtn: TextView? = null
         var sheetLinksContainer: LinearLayout? = null
         var sheetQuestionInput: EditText? = null
         var sheetApiKeyInput: EditText? = null
 
-        val runtime = GeckoEngineHolder.getOrCreateRuntime(this, store.nightMode)
+        val extractTimeoutHandler = Handler(Looper.getMainLooper())
+        val extractTimeoutRunnable = Runnable {
+            if (pendingAction != null) {
+                pendingAction = null
+                if (agentExtractedText.isNotBlank()) {
+                    sheetAnswerText?.text = "Extraction timed out; using cached page text."
+                } else {
+                    lastAnswerText = "Extraction timed out (6s). Wait for the page to finish loading and try again."
+                    sheetAnswerText?.text = lastAnswerText
+                }
+            }
+        }
+
+        fun requestExtractWithTimeout() {
+            extractTimeoutHandler.removeCallbacks(extractTimeoutRunnable)
+            extractTimeoutHandler.postDelayed(extractTimeoutRunnable, 6000L)
+            GeckoEngineHolder.requestAgentExtract()
+        }
+
         val sessionSettings = GeckoSessionSettings.Builder()
             .usePrivateMode(true)
             .useTrackingProtection(true)
@@ -9899,12 +11068,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         fun showAgentBrowserSurface() {
-            if (homeHub.visibility == View.VISIBLE) {
-                homeHub.visibility = View.GONE
-            }
-            if (geckoContainer.visibility != View.VISIBLE) {
-                geckoContainer.visibility = View.VISIBLE
-            }
+            if (homeHub.visibility == View.VISIBLE) homeHub.visibility = View.GONE
+            if (geckoContainer.visibility != View.VISIBLE) geckoContainer.visibility = View.VISIBLE
         }
 
         fun showAgentHomeHub() {
@@ -9929,7 +11094,7 @@ class MainActivity : AppCompatActivity() {
                     progressBar.progress = progress
                     progressBar.visibility = if (progress in 1..99) View.VISIBLE else View.GONE
                     if (progress == 100 && pendingAction != null) {
-                        GeckoEngineHolder.requestAgentExtract()
+                        requestExtractWithTimeout()
                     }
                 }
             }
@@ -9972,11 +11137,13 @@ class MainActivity : AppCompatActivity() {
                 updateAnswerOutput("No readable text found on this page.")
                 return
             }
-            updateAnswerOutput("Reading aloud: " + speechText.take(280) + if (speechText.length > 280) "..." else "")
+            val speed = ttsSpeedSteps[ttsSpeedIdx]
+            updateAnswerOutput("Reading aloud (${speed}x): " + speechText.take(260) + if (speechText.length > 260) "..." else "")
             if (activeAgentTts == null) {
                 activeAgentTts = TextToSpeech(this) { status ->
                     if (status == TextToSpeech.SUCCESS) {
                         activeAgentTts?.language = Locale.US
+                        activeAgentTts?.setSpeechRate(speed)
                         activeAgentTts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, "kinetic_agent_tts")
                         runOnUiThread {
                             isSpeaking = true
@@ -9985,6 +11152,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             } else {
+                activeAgentTts?.setSpeechRate(speed)
                 activeAgentTts?.speak(speechText, TextToSpeech.QUEUE_FLUSH, null, "kinetic_agent_tts")
                 isSpeaking = true
                 sheetReadAloudLabel?.text = "Stop Audio"
@@ -10012,9 +11180,7 @@ class MainActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        bottomMargin = (8 * dp).toInt()
-                    }
+                    ).apply { bottomMargin = (8 * dp).toInt() }
                 }
                 val tv = TextView(this).apply {
                     text = cleanLink
@@ -10026,7 +11192,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 val copyBtn = TextView(this).apply {
                     text = "Copy"
-                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.electric_azure))
+                    setTextColor(activeTheme.secondaryColor)
                     textSize = 12f
                     setPadding((12 * dp).toInt(), (8 * dp).toInt(), (12 * dp).toInt(), (8 * dp).toInt())
                     setOnClickListener {
@@ -10037,7 +11203,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 val openBtn = TextView(this).apply {
                     text = "Open"
-                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.ultraviolet_glow))
+                    setTextColor(activeTheme.accentColor)
                     textSize = 12f
                     setPadding((12 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt(), (8 * dp).toInt())
                     setOnClickListener {
@@ -10057,24 +11223,25 @@ class MainActivity : AppCompatActivity() {
                 if (it.isNotBlank()) inMemoryGeminiKey = it
             }.ifBlank { inMemoryGeminiKey.orEmpty() }
             if (key.isBlank()) {
-                updateAnswerOutput("Enter an optional Gemini API key above (kept in RAM only) to run AI Q&A.")
+                updateAnswerOutput("No Gemini API key entered. Use Local TL;DR above for instant offline summaries, or paste an optional RAM-only key.")
                 return
             }
             if (agentExtractedText.isBlank()) {
                 updateAnswerOutput("No page intel extracted yet. Load a page and tap Ask Agent again.")
                 return
             }
-            updateAnswerOutput("Analyzing extracted page intel...")
+            updateAnswerOutput("Analyzing page with Gemini 2.5 Flash...")
             val promptText = "Page Title: $agentExtractedTitle\n\nPage Content:\n${agentExtractedText.take(4500)}\n\nQuestion: $question"
             Thread {
                 try {
-                    val endpoint = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$key")
+                    val endpoint = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
                     val conn = (endpoint.openConnection() as HttpURLConnection).apply {
                         requestMethod = "POST"
                         connectTimeout = 15000
                         readTimeout = 20000
                         doOutput = true
                         setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                        setRequestProperty("x-goog-api-key", key)
                     }
                     val body = JSONObject().apply {
                         put(
@@ -10129,10 +11296,15 @@ class MainActivity : AppCompatActivity() {
             activeCopilotSheet = sheet
 
             val copilotRoot = sheetView.findViewById<LinearLayout>(R.id.agentCopilotRoot)
+            val localTldrBtn = sheetView.findViewById<View>(R.id.agentLocalTldrBtn)
             val readAloudBtn = sheetView.findViewById<View>(R.id.agentReadAloudBtn)
             val readAloudLabel = sheetView.findViewById<TextView>(R.id.agentReadAloudLabel)
+            val ttsSpeedBtn = sheetView.findViewById<TextView>(R.id.agentTtsSpeedBtn)
             val inspectLinksBtn = sheetView.findViewById<View>(R.id.agentInspectLinksBtn)
             val linksContainer = sheetView.findViewById<LinearLayout>(R.id.agentLinksContainer)
+            val chipSummarize = sheetView.findViewById<View>(R.id.agentChipSummarize)
+            val chipKeyClaims = sheetView.findViewById<View>(R.id.agentChipKeyClaims)
+            val chipExplainSimply = sheetView.findViewById<View>(R.id.agentChipExplainSimply)
             val apiKeyInput = sheetView.findViewById<EditText>(R.id.agentApiKeyInput)
             val questionInput = sheetView.findViewById<EditText>(R.id.agentQuestionInput)
             val askBtn = sheetView.findViewById<View>(R.id.agentAskBtn)
@@ -10140,24 +11312,57 @@ class MainActivity : AppCompatActivity() {
 
             sheetAnswerText = answerText
             sheetReadAloudLabel = readAloudLabel
+            sheetTtsSpeedBtn = ttsSpeedBtn
             sheetLinksContainer = linksContainer
             sheetQuestionInput = questionInput
             sheetApiKeyInput = apiKeyInput
 
+            attachSpringFeedback(localTldrBtn)
             attachSpringFeedback(readAloudBtn)
+            attachSpringFeedback(ttsSpeedBtn)
             attachSpringFeedback(inspectLinksBtn)
+            attachSpringFeedback(chipSummarize)
+            attachSpringFeedback(chipKeyClaims)
+            attachSpringFeedback(chipExplainSimply)
             attachSpringFeedback(askBtn)
 
             readAloudLabel.text = if (isSpeaking) "Stop Audio" else "Read Aloud"
+            ttsSpeedBtn.text = "${ttsSpeedSteps[ttsSpeedIdx]}x"
             answerText.text = lastAnswerText
-            if (!inMemoryGeminiKey.isNullOrBlank()) {
-                apiKeyInput.setText(inMemoryGeminiKey)
+            if (!inMemoryGeminiKey.isNullOrBlank()) apiKeyInput.setText(inMemoryGeminiKey)
+            if (!prefillQuestion.isNullOrBlank()) questionInput.setText(prefillQuestion)
+            if (agentExtractedLinks.isNotEmpty()) renderSanitizedLinks(agentExtractedLinks)
+
+            fun triggerAiChip(prompt: String) {
+                if (geckoContainer.visibility != View.VISIBLE) {
+                    updateAnswerOutput("Open a webpage first before running Co-Pilot intel.")
+                    return
+                }
+                questionInput.setText(prompt)
+                hideKeyboard(questionInput)
+                pendingQuestion = prompt
+                pendingAction = "ask"
+                updateAnswerOutput("Extracting active page intel...")
+                requestExtractWithTimeout()
             }
-            if (!prefillQuestion.isNullOrBlank()) {
-                questionInput.setText(prefillQuestion)
+
+            localTldrBtn.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                if (geckoContainer.visibility != View.VISIBLE) {
+                    updateAnswerOutput("Open a webpage first to generate an offline Local TL;DR.")
+                    return@setOnClickListener
+                }
+                pendingAction = "tldr"
+                updateAnswerOutput("Building offline Local TL;DR...")
+                requestExtractWithTimeout()
             }
-            if (agentExtractedLinks.isNotEmpty()) {
-                renderSanitizedLinks(agentExtractedLinks)
+
+            ttsSpeedBtn.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                ttsSpeedIdx = (ttsSpeedIdx + 1) % ttsSpeedSteps.size
+                val rate = ttsSpeedSteps[ttsSpeedIdx]
+                ttsSpeedBtn.text = "${rate}x"
+                activeAgentTts?.setSpeechRate(rate)
             }
 
             readAloudBtn.setOnClickListener {
@@ -10173,7 +11378,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 pendingAction = "read"
                 updateAnswerOutput("Extracting page intel...")
-                GeckoEngineHolder.requestAgentExtract()
+                requestExtractWithTimeout()
             }
 
             inspectLinksBtn.setOnClickListener {
@@ -10183,8 +11388,12 @@ class MainActivity : AppCompatActivity() {
                 }
                 pendingAction = "links"
                 updateAnswerOutput("Scanning and sanitizing page links...")
-                GeckoEngineHolder.requestAgentExtract()
+                requestExtractWithTimeout()
             }
+
+            chipSummarize.setOnClickListener { triggerAiChip("Summarize the key points of this page concisely.") }
+            chipKeyClaims.setOnClickListener { triggerAiChip("List the main claims, facts, and numbers on this page.") }
+            chipExplainSimply.setOnClickListener { triggerAiChip("Explain this page simply in plain language.") }
 
             askBtn.setOnClickListener {
                 val q = questionInput.text?.toString()?.trim().orEmpty()
@@ -10192,15 +11401,7 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "Enter a question first", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
-                if (geckoContainer.visibility != View.VISIBLE) {
-                    updateAnswerOutput("Open a webpage first before asking Agent Co-Pilot.")
-                    return@setOnClickListener
-                }
-                hideKeyboard(questionInput)
-                pendingQuestion = q
-                pendingAction = "ask"
-                updateAnswerOutput("Extracting active page intel...")
-                GeckoEngineHolder.requestAgentExtract()
+                triggerAiChip(q)
             }
 
             sheet.setOnDismissListener {
@@ -10210,6 +11411,7 @@ class MainActivity : AppCompatActivity() {
                     activeCopilotSheet = null
                     sheetAnswerText = null
                     sheetReadAloudLabel = null
+                    sheetTtsSpeedBtn = null
                     sheetLinksContainer = null
                     sheetQuestionInput = null
                     sheetApiKeyInput = null
@@ -10222,10 +11424,12 @@ class MainActivity : AppCompatActivity() {
 
         GeckoEngineHolder.onAgentIntelReceived = { title, text, links ->
             runOnUiThread {
+                extractTimeoutHandler.removeCallbacks(extractTimeoutRunnable)
                 agentExtractedTitle = title
                 agentExtractedText = text
                 agentExtractedLinks = links
                 when (pendingAction) {
+                    "tldr" -> updateAnswerOutput(buildLocalExtractiveTldr(title, text))
                     "read" -> speakExtractedIntel(title, text)
                     "links" -> renderSanitizedLinks(links)
                     "ask" -> runInMemoryAiQuery(pendingQuestion.ifBlank {
@@ -10236,26 +11440,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        copilotBtn.setOnClickListener {
-            openCopilotSheet()
-        }
-
-        missionBrave.setOnClickListener {
-            navigateAgent("https://search.brave.com/")
-        }
-
+        copilotBtn.setOnClickListener { openCopilotSheet() }
+        missionBrave.setOnClickListener { navigateAgent("https://search.brave.com/") }
         missionSummarize.setOnClickListener {
             val activeTab = tabManager.activeTab
             if (!activeTab.isHome && activeTab.url.startsWith("http")) {
+                pendingAction = "tldr"
+                updateAnswerOutput("Loading active tab for offline Local TL;DR...")
                 navigateAgent(activeTab.url)
-                updateAnswerOutput("Loaded active tab in isolated Agent Gecko. Tap Read Aloud or Ask Agent below.")
-                openCopilotSheet(prefillQuestion = "Summarize the key takeaways from this page.")
+                openCopilotSheet()
             } else {
                 Toast.makeText(this, "Open a webpage first or search above", Toast.LENGTH_SHORT).show()
                 urlInput.requestFocus()
             }
         }
-
         missionCleanLinks.setOnClickListener {
             val activeTab = tabManager.activeTab
             if (!activeTab.isHome && activeTab.url.startsWith("http")) {
@@ -10268,14 +11466,8 @@ class MainActivity : AppCompatActivity() {
                 urlInput.requestFocus()
             }
         }
-
-        missionStartpage.setOnClickListener {
-            navigateAgent("https://www.startpage.com/")
-        }
-
-        goBtn.setOnClickListener {
-            navigateAgent(urlInput.text?.toString().orEmpty())
-        }
+        missionStartpage.setOnClickListener { navigateAgent("https://www.startpage.com/") }
+        goBtn.setOnClickListener { navigateAgent(urlInput.text?.toString().orEmpty()) }
         urlInput.setOnEditorActionListener { _, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_GO ||
                 (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
@@ -10307,6 +11499,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         dialog.setOnDismissListener {
+            extractTimeoutHandler.removeCallbacksAndMessages(null)
             activeCopilotSheet?.dismiss()
             activeCopilotSheet = null
             inMemoryGeminiKey = null
@@ -10336,7 +11529,6 @@ class MainActivity : AppCompatActivity() {
         agentExtractedTitle = ""
         agentExtractedText = ""
         agentExtractedLinks = emptyList()
-        GeckoEngineHolder.clearCacheIfInitialized()
         activeAgentDialog = null
         if (::homeExpCapsule.isInitialized) {
             slideExperienceCapsule(homeExpCapsule, expSlidingIndicator, 0, null)
@@ -10344,7 +11536,7 @@ class MainActivity : AppCompatActivity() {
         if (showToast) {
             Toast.makeText(
                 this,
-                "Agent session destroyed — all local traces wiped",
+                "Agent session closed — isolated RAM session destroyed",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -10708,4 +11900,4 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-echo "KINETIC v2.3.0 (Build 13) Glass-Obsidian project generated successfully!"
+echo "KINETIC v2.4.0 (Build 14) Glass-Obsidian project generated successfully!"
