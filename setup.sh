@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "Initializing KINETIC Browser v2.0.2 (com.kinetic.browser, Build 5) Ultraviolet project..."
+echo "Initializing KINETIC Browser v2.0.3 (com.kinetic.browser, Build 6) Ultraviolet project..."
 
 # Create directory tree
 mkdir -p app/src/main/java/com/kinetic/browser
 mkdir -p app/src/main/res/layout
 mkdir -p app/src/main/res/values
 mkdir -p app/src/main/res/drawable
+mkdir -p app/src/main/res/anim
 mkdir -p app/src/main/res/mipmap-anydpi-v26
 mkdir -p app/src/main/assets/shield
 
@@ -54,7 +55,7 @@ android.nonTransitiveRClass=true
 EOF
 
 # =============================================================================
-# 2. App Module Gradle Configuration (v2.0.2 / versionCode 5)
+# 2. App Module Gradle Configuration (v2.0.3 / versionCode 6)
 # =============================================================================
 cat << 'EOF' > app/build.gradle
 plugins {
@@ -70,8 +71,8 @@ android {
         applicationId "com.kinetic.browser"
         minSdk 26
         targetSdk 34
-        versionCode 5
-        versionName "2.0.2"
+        versionCode 6
+        versionName "2.0.3"
 
         ndk {
             abiFilters "arm64-v8a"
@@ -166,7 +167,7 @@ cat << 'EOF' > app/src/main/AndroidManifest.xml
 
         <activity
             android:name=".MainActivity"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|fontScale|locale|density|layoutDirection"
             android:exported="true"
             android:launchMode="singleTask"
             android:supportsPictureInPicture="true"
@@ -246,8 +247,18 @@ cat << 'EOF' > app/src/main/res/values/themes.xml
         <item name="colorSurface">@color/elevated_card</item>
         <item name="colorOnSurface">@color/ice_white</item>
         <item name="android:statusBarColor">@color/canvas_obsidian</item>
-        <item name="android:navigationBarColor">@color/canvas_obsidian</item>
+        <item name="android:navigationBarColor">@color/elevated_card</item>
         <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="KineticFullScreenDialogAnim" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/dialog_fade_slide_in</item>
+        <item name="android:windowExitAnimation">@anim/dialog_fade_slide_out</item>
+    </style>
+
+    <style name="KineticBottomSheetAnim" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/sheet_slide_up</item>
+        <item name="android:windowExitAnimation">@anim/sheet_slide_down</item>
     </style>
 
     <style name="KineticBottomSheetDialog" parent="Theme.MaterialComponents.BottomSheetDialog">
@@ -255,6 +266,7 @@ cat << 'EOF' > app/src/main/res/values/themes.xml
         <item name="android:windowIsFloating">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@color/elevated_card</item>
+        <item name="android:windowAnimationStyle">@style/KineticBottomSheetAnim</item>
         <item name="bottomSheetStyle">@style/KineticBottomSheetStyle</item>
     </style>
 
@@ -266,10 +278,94 @@ cat << 'EOF' > app/src/main/res/values/themes.xml
         <item name="colorControlActivated">@color/ultraviolet_glow</item>
         <item name="android:windowBackground">@color/canvas_obsidian</item>
         <item name="android:statusBarColor">@color/canvas_obsidian</item>
-        <item name="android:navigationBarColor">@color/canvas_obsidian</item>
+        <item name="android:navigationBarColor">@color/elevated_card</item>
         <item name="android:windowIsFloating">false</item>
+        <item name="android:windowAnimationStyle">@style/KineticFullScreenDialogAnim</item>
+    </style>
+
+    <style name="KineticAlertDialog" parent="ThemeOverlay.MaterialComponents.Dark.AlertDialog">
+        <item name="android:windowBackground">@drawable/bg_card_ultraviolet</item>
+        <item name="android:textColorPrimary">@color/ice_white</item>
+        <item name="android:textColorSecondary">@color/muted_lavender</item>
+        <item name="colorPrimary">@color/ultraviolet_glow</item>
+        <item name="colorAccent">@color/ultraviolet_glow</item>
+        <item name="colorControlActivated">@color/ultraviolet_glow</item>
+        <item name="buttonBarPositiveButtonStyle">@style/KineticAlertButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/KineticAlertButtonMuted</item>
+        <item name="buttonBarNeutralButtonStyle">@style/KineticAlertButtonMuted</item>
+    </style>
+
+    <style name="KineticAlertButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/ultraviolet_glow</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="KineticAlertButtonMuted" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/muted_lavender</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 </resources>
+EOF
+
+cat << 'EOF' > app/src/main/res/anim/dialog_fade_slide_in.xml
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic">
+    <translate
+        android:duration="200"
+        android:fromYDelta="6%"
+        android:toYDelta="0%" />
+    <alpha
+        android:duration="200"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+</set>
+EOF
+
+cat << 'EOF' > app/src/main/res/anim/dialog_fade_slide_out.xml
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/accelerate_cubic">
+    <translate
+        android:duration="160"
+        android:fromYDelta="0%"
+        android:toYDelta="6%" />
+    <alpha
+        android:duration="160"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0" />
+</set>
+EOF
+
+cat << 'EOF' > app/src/main/res/anim/sheet_slide_up.xml
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic">
+    <translate
+        android:duration="220"
+        android:fromYDelta="100%"
+        android:toYDelta="0%" />
+    <alpha
+        android:duration="180"
+        android:fromAlpha="0.6"
+        android:toAlpha="1.0" />
+</set>
+EOF
+
+cat << 'EOF' > app/src/main/res/anim/sheet_slide_down.xml
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/accelerate_cubic">
+    <translate
+        android:duration="180"
+        android:fromYDelta="0%"
+        android:toYDelta="100%" />
+    <alpha
+        android:duration="160"
+        android:fromAlpha="1.0"
+        android:toAlpha="0.4" />
+</set>
 EOF
 
 # =============================================================================
@@ -641,6 +737,19 @@ cat << 'EOF' > app/src/main/res/drawable/ic_close.xml
     <path
         android:fillColor="#F5F3FF"
         android:pathData="M18.3,5.71 L12,12 L5.7,5.71 L4.29,7.12 L10.59,13.41 L4.29,19.71 L5.7,21.12 L12,14.83 L18.3,21.12 L19.71,19.71 L13.41,13.41 L19.71,7.12 Z" />
+</vector>
+EOF
+
+cat << 'EOF' > app/src/main/res/drawable/ic_refresh.xml
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#F5F3FF"
+        android:pathData="M17.65,6.35 C16.2,4.9 14.21,4 12,4 C7.58,4 4.01,7.58 4.01,12 C4.01,16.42 7.58,20 12,20 C15.73,20 18.84,17.45 19.73,14 H17.65 C16.83,16.33 14.61,18 12,18 C8.69,18 6,15.31 6,12 C6,8.69 8.69,6 12,6 C13.66,6 15.14,6.69 16.22,7.78 L13,11 H20 V4 L17.65,6.35 Z" />
 </vector>
 EOF
 
@@ -1198,10 +1307,21 @@ cat << 'EOF' > app/src/main/res/layout/activity_main.xml
                 </LinearLayout>
 
                 <ImageView
-                    android:id="@+id/urlOverflowBtn"
+                    android:id="@+id/urlReloadBtn"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:layout_marginStart="4dp"
+                    android:clickable="true"
+                    android:contentDescription="Reload or Stop"
+                    android:focusable="true"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_refresh" />
+
+                <ImageView
+                    android:id="@+id/urlOverflowBtn"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="2dp"
                     android:clickable="true"
                     android:contentDescription="Menu"
                     android:focusable="true"
@@ -2268,7 +2388,7 @@ cat << 'EOF' > app/src/main/res/layout/dialog_menu_drawer.xml
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Version 2.0.2  •  Build 5"
+                    android:text="Version 2.0.3  •  Build 6"
                     android:textColor="@color/muted_lavender"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -2690,7 +2810,7 @@ cat << 'EOF' > app/src/main/assets/shield/manifest.json
 {
   "manifest_version": 2,
   "name": "KINETIC Shield",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Zero-telemetry tracker blocker, main-world YouTube 0ms ad-skipper, screen-off playback unlocker, and edge-to-edge PiP bridge.",
   "browser_specific_settings": {
     "gecko": {
@@ -3014,7 +3134,7 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
   }
 
   var wasMutedBeforeAd = null;
-  var sweepScheduled = false;
+  var sweepTimer = null;
 
   function bindVideoListeners() {
     var videos = document.querySelectorAll("video");
@@ -3028,12 +3148,33 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
     }
   }
 
+  function hasActiveAdOverlay() {
+    return !!(
+      document.querySelector(".ytp-ad-player-overlay") ||
+      document.querySelector(".ytp-ad-preview-container") ||
+      document.querySelector(".ytp-ad-skip-button") ||
+      document.querySelector(".ytp-ad-skip-button-modern") ||
+      document.querySelector(".ytp-skip-ad-button")
+    );
+  }
+
   function sweepAds() {
-    sweepScheduled = false;
+    sweepTimer = null;
     try {
       syncCosmeticCss();
       if (!adSkipEnabled) return;
       bindVideoListeners();
+
+      var adOverlayPresent = hasActiveAdOverlay();
+      var video = document.querySelector("video.html5-main-video") || document.querySelector("video");
+
+      if (!adOverlayPresent) {
+        if (video && wasMutedBeforeAd !== null) {
+          video.muted = wasMutedBeforeAd;
+          wasMutedBeforeAd = null;
+        }
+        return;
+      }
 
       var skipSelectors = [
         ".ytp-ad-skip-button",
@@ -3049,36 +3190,22 @@ cat << 'EOF' > app/src/main/assets/shield/youtube_shield.js
       }
 
       var player = document.querySelector(".html5-video-player");
-      var video = document.querySelector("video.html5-main-video") || document.querySelector("video");
-      if (player && video) {
-        var isAdShowing =
-          player.classList.contains("ad-showing") ||
-          player.classList.contains("ad-interrupting");
-
-        if (isAdShowing) {
-          if (wasMutedBeforeAd === null) {
-            wasMutedBeforeAd = video.muted;
-          }
-          video.muted = true;
-          if (isFinite(video.duration) && video.duration > 0) {
-            video.currentTime = video.duration;
-          }
-        } else if (wasMutedBeforeAd !== null) {
-          video.muted = wasMutedBeforeAd;
-          wasMutedBeforeAd = null;
+      if (player && video &&
+          (player.classList.contains("ad-showing") || player.classList.contains("ad-interrupting"))) {
+        if (wasMutedBeforeAd === null) {
+          wasMutedBeforeAd = video.muted;
+        }
+        video.muted = true;
+        if (isFinite(video.duration) && video.duration > 0) {
+          video.currentTime = video.duration;
         }
       }
     } catch (e) {}
   }
 
   function scheduleSweep() {
-    if (sweepScheduled) return;
-    sweepScheduled = true;
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(sweepAds);
-    } else {
-      setTimeout(sweepAds, 16);
-    }
+    if (sweepTimer !== null) return;
+    sweepTimer = setTimeout(sweepAds, 250);
   }
 
   try {
@@ -3264,7 +3391,7 @@ class KineticStore(context: Context) {
     fun addCustomShortcut(title: String, url: String) {
         val current = getCustomShortcuts().filterNot { it.url == url }.toMutableList()
         current.add(SavedEntry(title.ifBlank { UrlSanitizer.extractHost(url) }, url))
-        writeList("data_shortcuts", current.take(12))
+        writeList("data_shortcuts", current.takeLast(12))
     }
 
     fun removeCustomShortcut(url: String) {
@@ -3679,7 +3806,7 @@ object GeckoEngineHolder {
     private var cachedYoutubeAdSkip: Boolean = true
 
     @Volatile
-    var onExtensionBlocked: (() -> Unit)? = null
+    var onExtensionBlocked: ((String?) -> Unit)? = null
 
     val isInitialized: Boolean
         get() = runtime != null
@@ -3735,7 +3862,8 @@ object GeckoEngineHolder {
 
         val portDelegate = object : WebExtension.PortDelegate {
             override fun onPortMessage(message: Any, port: WebExtension.Port) {
-                onExtensionBlocked?.invoke()
+                val url = (message as? JSONObject)?.optString("url")
+                onExtensionBlocked?.invoke(url)
             }
 
             override fun onDisconnect(port: WebExtension.Port) {
@@ -3757,7 +3885,8 @@ object GeckoEngineHolder {
                 message: Any,
                 sender: WebExtension.MessageSender
             ): GeckoResult<Any>? {
-                onExtensionBlocked?.invoke()
+                val url = (message as? JSONObject)?.optString("url")
+                onExtensionBlocked?.invoke(url)
                 return null
             }
         }
@@ -3823,6 +3952,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.util.Log
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
@@ -4064,7 +4194,9 @@ class MediaPlaybackService : Service() {
                 startForeground(NOTIFICATION_ID, notification)
             }
             isForegroundStarted = true
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.e("KineticMediaService", "startForeground failed", e)
+            stopPlaybackService()
         }
     }
 
@@ -4173,7 +4305,7 @@ class MediaPlaybackService : Service() {
 }
 EOF
 
-# MainActivity.kt — Complete v2.0.2 Ultraviolet + Production Security, Media & UX Fixes
+# MainActivity.kt — Complete v2.0.3 Ultraviolet + YouTube Stability, Animations & Reload Polish
 cat << 'EOF' > app/src/main/java/com/kinetic/browser/MainActivity.kt
 package com.kinetic.browser
 
@@ -4201,6 +4333,7 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
 import android.view.inputmethod.EditorInfo
@@ -4260,6 +4393,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var urlShieldBadge: LinearLayout
     private lateinit var urlEngineIcon: ImageView
     private lateinit var urlBlockedCount: TextView
+    private lateinit var urlReloadBtn: ImageView
     private lateinit var urlOverflowBtn: ImageView
 
     private lateinit var findInPageBar: LinearLayout
@@ -4303,6 +4437,7 @@ class MainActivity : AppCompatActivity() {
     private var currentMediaSubtitle: String = "Background Playback"
     private var requestedNotifPermission: Boolean = false
     private var pendingDownload: PendingDownload? = null
+    private val recentGeckoBlocks = mutableMapOf<String, Pair<String, Long>>()
 
     private val springOvershoot = OvershootInterpolator(2.0f)
     private val tabSlideInterpolator = FastOutSlowInInterpolator()
@@ -4311,6 +4446,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         store = KineticStore(this)
         enableHighestRefreshRate()
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.elevated_card)
         setContentView(R.layout.activity_main)
 
         bindViews()
@@ -4321,6 +4457,7 @@ class MainActivity : AppCompatActivity() {
         setupBackNavigation()
         setupExtensionBlockCallback()
         setupMediaServiceCommands()
+        requestNotificationPermissionIfNeeded()
 
         handleIncomingIntent(intent)
         renderActiveTab(animateDirection = 0)
@@ -4380,6 +4517,7 @@ class MainActivity : AppCompatActivity() {
         urlShieldBadge = findViewById(R.id.urlShieldBadge)
         urlEngineIcon = findViewById(R.id.urlEngineIcon)
         urlBlockedCount = findViewById(R.id.urlBlockedCount)
+        urlReloadBtn = findViewById(R.id.urlReloadBtn)
         urlOverflowBtn = findViewById(R.id.urlOverflowBtn)
 
         findInPageBar = findViewById(R.id.findInPageBar)
@@ -4533,7 +4671,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 if (dial.isCustom && dial.url != null) {
                     col.setOnLongClickListener {
-                        AlertDialog.Builder(this)
+                        AlertDialog.Builder(this, R.style.KineticAlertDialog)
                             .setTitle("Remove Shortcut")
                             .setMessage("Remove ${dial.label} from Speed-Dial?")
                             .setPositiveButton("Remove") { _, _ ->
@@ -4568,7 +4706,7 @@ class MainActivity : AppCompatActivity() {
         layout.addView(nameInput)
         layout.addView(urlField)
 
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.KineticAlertDialog)
             .setTitle("Add Speed-Dial Shortcut")
             .setView(layout)
             .setPositiveButton("Add") { _, _ ->
@@ -4585,9 +4723,27 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupTopUrlBar() {
         attachSpringFeedback(urlShieldBadge)
+        attachSpringFeedback(urlReloadBtn)
         attachSpringFeedback(urlOverflowBtn)
 
         urlShieldBadge.setOnClickListener { showSettingsScreen() }
+        urlReloadBtn.setOnClickListener {
+            urlReloadBtn.animate().rotationBy(360f).setDuration(320L).start()
+            val tab = tabManager.activeTab
+            if (tab.isHome) return@setOnClickListener
+            when (tab.engineType) {
+                EngineType.TURBO_CHROMIUM -> {
+                    webViews[tab.id]?.let { wv ->
+                        if (tab.isLoading) wv.stopLoading() else wv.reload()
+                    }
+                }
+                EngineType.SHIELD_GECKO -> {
+                    geckoSessions[tab.id]?.let { session ->
+                        if (tab.isLoading) session.stop() else session.reload()
+                    }
+                }
+            }
+        }
         urlOverflowBtn.setOnClickListener { showMenuDrawer() }
 
         urlInput.setOnEditorActionListener { _, actionId, event ->
@@ -4740,13 +4896,24 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    private fun recordGeckoBlockDedup(tabId: String, uri: String?) {
+        val now = System.currentTimeMillis()
+        val keyUri = uri.orEmpty()
+        val prev = recentGeckoBlocks[tabId]
+        if (prev != null && (now - prev.second) < 500L && (keyUri.isEmpty() || prev.first == keyUri)) {
+            return
+        }
+        recentGeckoBlocks[tabId] = keyUri to now
+        tabManager.incrementBlocked(tabId)
+        updateBlockedCounters()
+    }
+
     private fun setupExtensionBlockCallback() {
-        GeckoEngineHolder.onExtensionBlocked = {
+        GeckoEngineHolder.onExtensionBlocked = { blockedUrl ->
             runOnUiThread {
                 val active = tabManager.activeTab
                 if (active.engineType == EngineType.SHIELD_GECKO) {
-                    tabManager.incrementBlocked(active.id)
-                    updateBlockedCounters()
+                    recordGeckoBlockDedup(active.id, blockedUrl)
                 }
             }
         }
@@ -4761,10 +4928,7 @@ class MainActivity : AppCompatActivity() {
                     EngineType.TURBO_CHROMIUM -> {
                         webViews[tab.id]?.let { wv ->
                             wv.resumeTimers()
-                            wv.evaluateJavascript(
-                                "(function(){var list=Array.prototype.slice.call(document.querySelectorAll('video,audio'));var m=list.find(function(el){return el.readyState>=2||(isFinite(el.duration)&&el.duration>0);})||list[0];if(m&&m.paused){var p=m.play();if(p&&p.catch)p.catch(function(){});}})();",
-                                null
-                            )
+                            wv.evaluateJavascript(PRIMARY_MEDIA_PLAY_JS, null)
                         }
                     }
                 }
@@ -4777,10 +4941,7 @@ class MainActivity : AppCompatActivity() {
                 when (tab.engineType) {
                     EngineType.SHIELD_GECKO -> activeGeckoMediaSession?.pause()
                     EngineType.TURBO_CHROMIUM -> {
-                        webViews[tab.id]?.evaluateJavascript(
-                            "(function(){document.querySelectorAll('video,audio').forEach(function(m){if(!m.paused)m.pause();});})();",
-                            null
-                        )
+                        webViews[tab.id]?.evaluateJavascript(PRIMARY_MEDIA_PAUSE_JS, null)
                     }
                 }
             }
@@ -4839,9 +5000,6 @@ class MainActivity : AppCompatActivity() {
             currentMediaTitle = title
         }
         currentMediaSubtitle = subtitle
-        if (playing) {
-            requestNotificationPermissionIfNeeded()
-        }
         MediaPlaybackService.update(this, currentMediaTitle, currentMediaSubtitle, playing)
     }
 
@@ -5117,8 +5275,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun animateViewportTransition(targetView: View, direction: Int) {
-        val shiftPx = direction * 40f * resources.displayMetrics.density
         targetView.animate().cancel()
+        if (direction == 2) {
+            val liftPx = 36f * resources.displayMetrics.density
+            targetView.translationX = 0f
+            targetView.translationY = liftPx
+            targetView.scaleX = 0.90f
+            targetView.scaleY = 0.90f
+            targetView.alpha = 0f
+            targetView.animate()
+                .translationY(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setDuration(240L)
+                .setInterpolator(OvershootInterpolator(1.08f))
+                .start()
+            return
+        }
+        val shiftPx = direction * 40f * resources.displayMetrics.density
+        targetView.translationY = 0f
+        targetView.scaleX = 1f
+        targetView.scaleY = 1f
         targetView.translationX = shiftPx
         targetView.alpha = 0.5f
         targetView.animate()
@@ -5509,8 +5687,7 @@ class MainActivity : AppCompatActivity() {
                 event: ContentBlocking.BlockEvent
             ) {
                 runOnUiThread {
-                    tabManager.incrementBlocked(tab.id)
-                    updateBlockedCounters()
+                    recordGeckoBlockDedup(tab.id, event.uri)
                 }
             }
         }
@@ -5590,7 +5767,7 @@ class MainActivity : AppCompatActivity() {
                     audio?.firstOrNull() as GeckoSession.PermissionDelegate.MediaSource?
 
                 runOnUiThread {
-                    AlertDialog.Builder(this@MainActivity)
+                    AlertDialog.Builder(this@MainActivity, R.style.KineticAlertDialog)
                         .setTitle("Media Permission")
                         .setMessage("Allow $uri to access camera or microphone?")
                         .setPositiveButton("Allow") { _, _ ->
@@ -5678,9 +5855,11 @@ class MainActivity : AppCompatActivity() {
         if (tab.isLoading && tab.progress in 1..99) {
             pageProgressBar.visibility = View.VISIBLE
             pageProgressBar.progress = tab.progress
+            urlReloadBtn.setImageResource(R.drawable.ic_close)
         } else {
             pageProgressBar.visibility = View.GONE
             pageProgressBar.progress = 0
+            urlReloadBtn.setImageResource(R.drawable.ic_refresh)
         }
     }
 
@@ -5716,7 +5895,7 @@ class MainActivity : AppCompatActivity() {
                 isPrivate = false
             )
             dialog.dismiss()
-            renderActiveTab(animateDirection = 1)
+            renderActiveTab(animateDirection = 2)
         }
 
         actionPrivate.setOnClickListener {
@@ -5792,17 +5971,85 @@ class MainActivity : AppCompatActivity() {
                 title.text = tab.title
                 url.text = if (tab.isHome) "kinetic://home" else tab.url
 
+                val dismissCard = { directionY: Float ->
+                    val targetY = directionY * 140f * resources.displayMetrics.density
+                    card.animate()
+                        .translationY(targetY)
+                        .alpha(0f)
+                        .scaleX(0.90f)
+                        .scaleY(0.90f)
+                        .setDuration(180L)
+                        .withEndAction {
+                            destroyEnginesForTab(tab.id)
+                            tabManager.closeTab(tab.id)
+                            renderActiveTab(animateDirection = 0)
+                            populateCards()
+                        }
+                        .start()
+                }
+
                 cardRoot.setOnClickListener {
                     tabManager.selectTab(index)
                     dialog.dismiss()
                     renderActiveTab(animateDirection = 0)
                 }
 
+                val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+                val dismissThreshold = 90f * resources.displayMetrics.density
+                var downX = 0f
+                var downY = 0f
+                var draggingVertical = false
+                cardRoot.setOnTouchListener { v, event ->
+                    when (event.actionMasked) {
+                        MotionEvent.ACTION_DOWN -> {
+                            downX = event.rawX
+                            downY = event.rawY
+                            draggingVertical = false
+                            false
+                        }
+                        MotionEvent.ACTION_MOVE -> {
+                            val dx = event.rawX - downX
+                            val dy = event.rawY - downY
+                            if (!draggingVertical && kotlin.math.abs(dy) > touchSlop &&
+                                kotlin.math.abs(dy) > kotlin.math.abs(dx) * 1.2f
+                            ) {
+                                draggingVertical = true
+                                v.parent?.requestDisallowInterceptTouchEvent(true)
+                            }
+                            if (draggingVertical) {
+                                card.translationY = dy
+                                card.alpha = (1f - kotlin.math.abs(dy) / (dismissThreshold * 2.4f))
+                                    .coerceIn(0.25f, 1f)
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                            if (draggingVertical) {
+                                val dy = card.translationY
+                                draggingVertical = false
+                                if (kotlin.math.abs(dy) >= dismissThreshold) {
+                                    dismissCard(if (dy < 0f) -1f else 1f)
+                                } else {
+                                    card.animate()
+                                        .translationY(0f)
+                                        .alpha(1f)
+                                        .setDuration(160L)
+                                        .setInterpolator(springOvershoot)
+                                        .start()
+                                }
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                        else -> false
+                    }
+                }
+
                 closeBtn.setOnClickListener {
-                    destroyEnginesForTab(tab.id)
-                    tabManager.closeTab(tab.id)
-                    renderActiveTab(animateDirection = 0)
-                    populateCards()
+                    dismissCard(-1f)
                 }
 
                 carousel.addView(card)
@@ -5895,7 +6142,7 @@ class MainActivity : AppCompatActivity() {
 
         view.findViewById<View>(R.id.menuAboutCard).setOnClickListener {
             dialog.dismiss()
-            Toast.makeText(this, "KINETIC v2.0.2 (Build 5) — Ultraviolet", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "KINETIC v2.0.3 (Build 6) — Ultraviolet", Toast.LENGTH_SHORT).show()
         }
 
         dialog.setContentView(view)
@@ -5907,7 +6154,7 @@ class MainActivity : AppCompatActivity() {
         val bookmarks = store.getBookmarks()
         val items = bookmarks.map { "${it.title}\n${it.url}" }.toTypedArray()
 
-        val builder = AlertDialog.Builder(this).setTitle("Bookmarks")
+        val builder = AlertDialog.Builder(this, R.style.KineticAlertDialog).setTitle("Bookmarks")
         if (!tab.isHome) {
             builder.setPositiveButton("Bookmark Current") { _, _ ->
                 store.addBookmark(tab.title, tab.url)
@@ -5928,7 +6175,7 @@ class MainActivity : AppCompatActivity() {
         val history = store.getHistory()
         val items = history.map { "${it.title}\n${it.url}" }.toTypedArray()
 
-        val builder = AlertDialog.Builder(this).setTitle("History")
+        val builder = AlertDialog.Builder(this, R.style.KineticAlertDialog).setTitle("History")
         if (items.isEmpty()) {
             builder.setMessage("No browsing history.")
         } else {
@@ -5947,7 +6194,7 @@ class MainActivity : AppCompatActivity() {
         val downloads = store.getDownloads()
         val items = downloads.map { "${it.title}\n${it.url}" }.toTypedArray()
 
-        val builder = AlertDialog.Builder(this).setTitle("Downloads")
+        val builder = AlertDialog.Builder(this, R.style.KineticAlertDialog).setTitle("Downloads")
         if (items.isEmpty()) {
             builder.setMessage("No downloads recorded yet.")
         } else {
@@ -5970,7 +6217,7 @@ class MainActivity : AppCompatActivity() {
     private fun showExtensionsDialog() {
         val labels = arrayOf("YouTube 0ms Ad-Skipper", "Tracker Shield (AdBlock)")
         val checked = booleanArrayOf(store.youtubeAdSkipEnabled, store.blockAdsAndTrackers)
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.KineticAlertDialog)
             .setTitle("KINETIC Extensions")
             .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
                 if (which == 0) {
@@ -6039,7 +6286,7 @@ class MainActivity : AppCompatActivity() {
                 isPrivate = true
             )
             dialog.dismiss()
-            renderActiveTab(animateDirection = 1)
+            renderActiveTab(animateDirection = 2)
             Toast.makeText(this, "Isolated Private Mode active (Shield Gecko)", Toast.LENGTH_SHORT).show()
         }
 
@@ -6048,7 +6295,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun confirmBurnSession(onConfirmed: (() -> Unit)? = null) {
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.KineticAlertDialog)
             .setTitle("Burn Session?")
             .setMessage("Burn Session? This will close all tabs and wipe all cookies, cache, and storage.")
             .setPositiveButton("Burn") { _, _ ->
@@ -6108,7 +6355,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkPreviousCrashLog() {
         val crashLog = KineticApplication.consumeCrashLog(this) ?: return
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.KineticAlertDialog)
             .setTitle("KINETIC Recovered From Crash")
             .setMessage(crashLog.take(2500))
             .setPositiveButton("Copy Log") { _, _ ->
@@ -6210,6 +6457,27 @@ class MainActivity : AppCompatActivity() {
             })();
         """
 
+        private const val PRIMARY_MEDIA_PLAY_JS = """
+            (function(){
+              var list = Array.prototype.slice.call(document.querySelectorAll('video,audio'));
+              var m = list.find(function(el){ return el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0); }) || list[0];
+              if (m && m.paused) {
+                var p = m.play();
+                if (p && p.catch) p.catch(function(){});
+              }
+            })();
+        """
+
+        private const val PRIMARY_MEDIA_PAUSE_JS = """
+            (function(){
+              var list = Array.prototype.slice.call(document.querySelectorAll('video,audio'));
+              var m = list.find(function(el){ return !el.paused && (el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0)); })
+                || list.find(function(el){ return el.readyState >= 2 || (isFinite(el.duration) && el.duration > 0); })
+                || list[0];
+              if (m && !m.paused) m.pause();
+            })();
+        """
+
         private const val YOUTUBE_AD_SKIP_JS = """
             (function() {
               if (window !== window.top) return;
@@ -6251,7 +6519,7 @@ class MainActivity : AppCompatActivity() {
                 (document.head || document.documentElement).appendChild(s);
               }
               var prevMuted = null;
-              var scheduled = false;
+              var sweepTimer = null;
               function bindVideos() {
                 var vids = document.querySelectorAll('video');
                 for (var i = 0; i < vids.length; i++) {
@@ -6262,39 +6530,45 @@ class MainActivity : AppCompatActivity() {
                   }
                 }
               }
+              function hasActiveAdOverlay() {
+                return !!(
+                  document.querySelector('.ytp-ad-player-overlay') ||
+                  document.querySelector('.ytp-ad-preview-container') ||
+                  document.querySelector('.ytp-ad-skip-button') ||
+                  document.querySelector('.ytp-ad-skip-button-modern') ||
+                  document.querySelector('.ytp-skip-ad-button')
+                );
+              }
               function sweep() {
-                scheduled = false;
+                sweepTimer = null;
                 try {
                   injectCss();
                   bindVideos();
+                  var adOverlayPresent = hasActiveAdOverlay();
+                  var v = document.querySelector('video.html5-main-video') || document.querySelector('video');
+                  if (!adOverlayPresent) {
+                    if (v && prevMuted !== null) {
+                      v.muted = prevMuted;
+                      prevMuted = null;
+                    }
+                    return;
+                  }
                   var sels = ['.ytp-ad-skip-button','.ytp-ad-skip-button-modern','.ytp-skip-ad-button','.ytp-ad-skip-button-slot button'];
                   for (var i = 0; i < sels.length; i++) {
                     var b = document.querySelector(sels[i]);
                     if (b && b.offsetParent !== null) b.click();
                   }
                   var p = document.querySelector('.html5-video-player');
-                  var v = document.querySelector('video.html5-main-video') || document.querySelector('video');
-                  if (p && v) {
-                    var ad = p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting');
-                    if (ad) {
-                      if (prevMuted === null) prevMuted = v.muted;
-                      v.muted = true;
-                      if (isFinite(v.duration) && v.duration > 0) v.currentTime = v.duration;
-                    } else if (prevMuted !== null) {
-                      v.muted = prevMuted;
-                      prevMuted = null;
-                    }
+                  if (p && v && (p.classList.contains('ad-showing') || p.classList.contains('ad-interrupting'))) {
+                    if (prevMuted === null) prevMuted = v.muted;
+                    v.muted = true;
+                    if (isFinite(v.duration) && v.duration > 0) v.currentTime = v.duration;
                   }
                 } catch (e) {}
               }
               function scheduleSweep() {
-                if (scheduled) return;
-                scheduled = true;
-                if (typeof requestAnimationFrame === 'function') {
-                  requestAnimationFrame(sweep);
-                } else {
-                  setTimeout(sweep, 16);
-                }
+                if (sweepTimer !== null) return;
+                sweepTimer = setTimeout(sweep, 250);
               }
               try {
                 if (document.documentElement && typeof MutationObserver !== 'undefined') {
@@ -6314,4 +6588,4 @@ class MainActivity : AppCompatActivity() {
 }
 EOF
 
-echo "KINETIC v2.0.2 (Build 5) Ultraviolet project generated successfully!"
+echo "KINETIC v2.0.3 (Build 6) Ultraviolet project generated successfully!"
