@@ -10184,7 +10184,7 @@ class MainActivity : AppCompatActivity() {
                         val dm = getSystemService(Context.DOWNLOAD_SERVICE) as? DownloadManager
                         val fileUri = dm?.getUriForDownloadedFile(entry.downloadId)
                         if (fileUri != null) {
-                            val mime = dm.getMimeTypeForDownloadedFile(entry.downloadId) ?: "*/*"
+                            val mime = dm?.getMimeTypeForDownloadedFile(entry.downloadId) ?: "*/*"
                             val intent = Intent(Intent.ACTION_VIEW).apply {
                                 setDataAndType(fileUri, mime)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
